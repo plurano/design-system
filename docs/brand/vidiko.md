@@ -26,6 +26,10 @@ Status: decided record as of 2026-11-03.
 - Type: DM Sans with DM Mono. (ledger: brand-visual-vidiko)
 - Wordmarks are used now; the designed marks come with the shared design system. (ledger: org-marks)
 
+## How the organisations relate
+
+- vmafx stays in Vidiko as the scoring library and tools; the encode service torcul is its own Vidiko repository. This placement is specific to vmafx and sets no general rule for other libraries. (ledger: vidiko-encode-service-placement-20261027)
+
 ## Previous organisation
 
 - Vidiko is the successor organisation of VMAFx. (ledger: vidiko-encode-service-placement-20261027)
