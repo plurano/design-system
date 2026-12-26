@@ -150,6 +150,11 @@ class Signs(unittest.TestCase):
     def setUp(self):
         self.places = {p.id: p for p in places.load_places()}
 
+    def test_every_project_file_is_known(self):
+        """a name in capitals is a project too"""
+        files = {f.stem for f in (kit.places.HERE / "projects").iterdir() if f.suffix == ".py"}
+        self.assertEqual(files - {"__init__"}, set(kit.PROJECTS))
+
     def test_every_sign_keeps_to_its_places(self):
         """each project, each place that shows a sign"""
         for name in kit.PROJECTS:
@@ -265,6 +270,25 @@ class Build(unittest.TestCase):
             for place in table:
                 with self.subTest(project=name, place=place.id):
                     places.check_text(place, shapes.words(kit.load_project(name), shapes.SHAPES[place.file])[1])
+
+    def test_nothing_dark_stands_under_the_text(self):
+        """README views of every project; the build checks every shape"""
+        for name in kit.PROJECTS:
+            for shape in ("readme", "readme-phone"):
+                with self.subTest(project=name, shape=shape):
+                    kit.check_text_clear(kit.load_project(name), shape)
+
+    def test_tagline_that_runs_into_the_scene_is_refused(self):
+        """the long tagline of plugin-lastfm reached the gramophone before it was set smaller"""
+        p = copy.copy(kit.load_project("plugin-lastfm"))
+        p.tagw = 0.95
+        with self.assertRaisesRegex(LookError, "as dark as the text"):
+            kit.check_text_clear(p, "readme")
+
+    def test_contrast_at_the_ends(self):
+        """black on white and a colour on itself"""
+        self.assertAlmostEqual(kit.contrast((0, 0, 0), (255, 255, 255)), 21)
+        self.assertAlmostEqual(kit.contrast((9, 99, 199), (9, 99, 199)), 1)
 
     def test_wrong_size_and_file_at_the_limit_are_refused(self):
         """size and weight are read from the finished file"""

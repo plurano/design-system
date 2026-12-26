@@ -1,0 +1,23 @@
+pal a=21
+................................................................................................
+................................................................................................
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aa..aaaa..aaaa..aaaa..aaaa..aaaa..aaaa..aaaa..aaaa..aaaa..aaaa..aaaa..aaaa..aaaa..aaaa..aaaa..aa
+a....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....a
+a....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....a
+a....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....a
+a....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....aa....a
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaa....aaaaaaaa....aaaaaaaa....aaaaaaaa....aaaaaaaa....aaaaaaaa....aaaaaaaa....aaaaaaaa....aaaa
+aaa......aaaaaa......aaaaaa......aaaaaa......aaaaaa......aaaaaa......aaaaaa......aaaaaa......aaa
+aa........aaaa........aaaa........aaaa........aaaa........aaaa........aaaa........aaaa........aa
+aa........aaaa........aaaa........aaaa........aaaa........aaaa........aaaa........aaaa........aa
+aa........aaaa........aaaa........aaaa........aaaa........aaaa........aaaa........aaaa........aa
+aa........aaaa........aaaa........aaaa........aaaa........aaaa........aaaa........aaaa........aa
+aa........aaaa........aaaa........aaaa........aaaa........aaaa........aaaa........aaaa........aa
+aa........aaaa........aaaa........aaaa........aaaa........aaaa........aaaa........aaaa........aa

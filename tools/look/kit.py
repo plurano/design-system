@@ -18,7 +18,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageColor, ImageDraw, ImageFilter
 
 import marks
 import places
@@ -28,7 +28,9 @@ import sheet
 from eras import DMG, NES, LookError
 
 RENDERER = "rsvg-convert"
-PROJECTS = tuple(sorted(f.stem for f in (places.HERE / "projects").glob("[a-z]*.py")))
+CONTRAST = 3  # least contrast between ink and ground, WCAG 2.2 criterion 1.4.3 for large text
+HIDDEN = 0.001  # share of the ground under the text that may miss it: one cell that touches the margin
+PROJECTS = tuple(sorted(f.stem for f in (places.HERE / "projects").glob("[!_]*.py")))
 
 
 def load_project(name):
@@ -79,9 +81,14 @@ def foreign(era, pixel):
     return pixel[3] != 255 or not allowed(era, pixel[:3])
 
 
-def check_old_side(p, name):
+def scene(p, name):
+    """The rendered picture without name and tagline."""
+    return Image.open(io.BytesIO(render(shapes.draw(p, name, text=False).svg))).convert("RGBA")
+
+
+def check_old_side(p, name, ground=None):
     """Every pixel of the three old parts has a colour of its machine: no blur, no mixed edge, no gap."""
-    image = Image.open(io.BytesIO(render(shapes.draw(p, name, text=False).svg))).convert("RGBA")
+    image = (ground or scene(p, name)).copy()
     s = shapes.SHAPES[name].side
     for box in shapes.corners(shapes.SHAPES[name]):
         image.paste(next(iter(DMG.values())), box)  # the rim cuts these cells; any other gap is a fault
@@ -92,6 +99,39 @@ def check_old_side(p, name):
         wrong = [c for _, c in part.getcolors(1 << 24) if foreign(era, c)]
         if wrong:
             raise LookError(f"{p.name}/{name}: {len(wrong)} colours outside the palette of part {era}: {wrong[:3]}")
+
+
+def light(colour):
+    """relative luminance of WCAG 2.2, 0 = black, 1 = white"""
+    parts = [c / 255 / 12.92 if c / 255 <= 0.04045 else ((c / 255 + 0.055) / 1.055) ** 2.4 for c in colour[:3]]
+    return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+
+
+def contrast(one, two):
+    """contrast ratio of WCAG 2.2, 1 to 21"""
+    low, high = sorted((light(one), light(two)))
+    return (high + 0.05) / (low + 0.05)
+
+
+def hidden_text(p, name, ground=None):
+    """Share of the ground under the letters, one cell of margin included, that is too close to their ink."""
+    shape = shapes.SHAPES[name]
+    ground = (ground or scene(p, name)).copy()
+    size = f'width="{shape.w}" height="{shape.h}"'
+    letters = f'<svg xmlns="http://www.w3.org/2000/svg" {size}><path d="{shapes.words(p, shape)[0]}"/></svg>'
+    mask = Image.open(io.BytesIO(render(letters))).convert("RGBA").getchannel("A")
+    mask = mask.filter(ImageFilter.MaxFilter(2 * shape.side + 1)).point(lambda a: 255 if a > 127 else 0)
+    ground.putalpha(mask)
+    under = [(count, c) for count, c in ground.getcolors(1 << 24) if c[3]]
+    ink = ImageColor.getrgb(p.ink)
+    return sum(count for count, c in under if contrast(c, ink) < CONTRAST) / sum(count for count, _ in under)
+
+
+def check_text_clear(p, name, ground=None):
+    """Nothing dark of the scene stands under the name or the tagline."""
+    share_hidden = hidden_text(p, name, ground)
+    if share_hidden > HIDDEN:
+        raise LookError(f"{p.name}/{name}: {share_hidden:.2%} of the ground under the text is as dark as the text")
 
 
 def check_file(place, path):
@@ -136,7 +176,9 @@ def build(name, out, table):
         picture = shapes.draw(p, shape)
         text[shape] = picture.text
         write(folder / shape, picture.svg)
-        check_old_side(p, shape)
+        ground = scene(p, shape)
+        check_old_side(p, shape, ground)
+        check_text_clear(p, shape, ground)
     signs = marks.files(p)
     for sign, svg in signs.items():
         write(folder / "mark" / sign, svg)
