@@ -56,7 +56,7 @@ def words(p, shape):
     size = FONT.fit(p.name, width, largest)
     path, right = FONT.text(p.name, x, y, size)
     low = y + size * 0.1
-    if shape.tag:
+    if shape.tag and p.tag:
         tag = FONT.fit(p.tag, width * p.tagw, shape.tag, 0.2)
         base = y + size * (0.24 if set(p.name) & set("gyjpq") else 0.06) + tag * 1.25
         more, tag_right = FONT.text(p.tag, x + size * 0.02, base, tag, 0.2)
@@ -98,6 +98,6 @@ def draw(p, name, text=True):
         body, defs = f'<g clip-path="url(#rim)">{body}</g>', defs + rim(w, h, s)
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
-        f'aria-labelledby="t"><title id="t">{p.name}: {p.tag}</title><defs>{defs}</defs>{body}</svg>\n'
+        f'aria-labelledby="t"><title id="t">{p.name}: {p.tag or p.says}</title><defs>{defs}</defs>{body}</svg>\n'
     )
     return Picture(svg, box)
