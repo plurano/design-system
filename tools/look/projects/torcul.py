@@ -31,6 +31,7 @@ class Torcul(Project):
     peak = -60
     mark = (59, -58)
     span = (0, 127)
+    whole = 129
     more = [(2, "cans", 1), (40, "barrel", 1)]
     more_w = 72
 

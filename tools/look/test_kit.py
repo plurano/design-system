@@ -227,6 +227,16 @@ class Build(unittest.TestCase):
                 with self.subTest(project=name, size=(shape.w, shape.h)):
                     self.assertGreaterEqual(min(left - x, top - y, x + w - right, y + h - bottom), -0.1)
 
+    def test_whole_scene_is_shown_in_every_shape(self):
+        """a project that asks for its whole scene has that many columns right of the start"""
+        p = copy.copy(kit.load_project("torcul"))
+        for shape, s in shapes.SHAPES.items():
+            with self.subTest(shape=shape):
+                self.assertGreaterEqual(s.w // s.side - shapes.view(p, shape).hx, p.whole)
+        p.whole = 0
+        s = shapes.SHAPES["discord-banner"]
+        self.assertLess(s.w // s.side - shapes.view(p, "discord-banner").hx, 129)
+
     def test_long_name_takes_two_lines(self):
         """larger letters than on one line, ink inside the box of the name; three lines are refused"""
         p = copy.copy(kit.load_project("goenvoy"))

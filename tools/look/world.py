@@ -61,6 +61,7 @@ class Project:
     items = more = ()
     more_w = 78
     span = (0, 122)  # hero from, to
+    whole = 0  # columns right of the hero's start that every shape must show; 0 = the shape decides
     mark = (66, -54)  # centre column and top row of the sign
 
     def sp(self, name, era):

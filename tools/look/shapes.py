@@ -54,6 +54,9 @@ class Picture:
 
 
 LEAD = 0.9  # from one base line to the next, in letter sizes
+LIFT = (
+    0.62  # share of the second line that goes above the base line of a short name, so the tagline stays off the scene
+)
 
 
 def title(p, shape):
@@ -64,7 +67,7 @@ def title(p, shape):
         raise LookError(f"{p.name}: a name takes one or two lines, not {len(lines)}")
     cap = largest if len(lines) == 1 else largest * 0.66
     size = min(FONT.fit(line, width * p.namew, cap) for line in lines)
-    first = y - LEAD * size / 2 * (len(lines) - 1)
+    first = y - LIFT * LEAD * size * (len(lines) - 1)
     path, right = "", x
     for i, line in enumerate(lines):
         more, end = FONT.text(line, x, first + i * LEAD * size, size)
@@ -112,7 +115,10 @@ def view(p, name):
         raise LookError(f"unknown shape {name}")
     shape = SHAPES[name]
     cuts = [(START, 0)] + [(x, i + 1) for i, x in enumerate(p.cuts)]
-    v = View(shape.w, shape.h, shape.side, shape.col + p.dx, max(shape.row, -p.peak), cuts)
+    col = shape.col + p.dx
+    if p.whole:
+        col = min(col, shape.w // shape.side - p.whole)
+    v = View(shape.w, shape.h, shape.side, col, max(shape.row, -p.peak), cuts)
     v.clear += shape.clear
     return v
 
