@@ -1,0 +1,420 @@
+# Every place where a project shows its look, one entry per picture. docs/brand/places.md is generated from this file.
+#
+# size      exact size of the file in pixels
+# arrange   icon = mark only; beside = name and scene side by side; stack = scene above name; backdrop = scene, no text
+# crop      none, circle or maskable (W3C: circle with a radius of 40 percent); safe boxes have to lie inside it
+# safe      boxes [x, y, width, height] for everything important; backdrop fills all, the others use the first
+# covered   boxes where the service puts its own parts on top; safe boxes never touch them
+# limit     largest file in bytes; 0 = the source names none
+# themes    one file per theme
+# read      page = read on the page itself; index = page refuses automated readers, read through a search index
+# says      what the source states
+# own       what the source does not state and this repository chose
+
+[[place]]
+id = "github-avatar"
+service = "GitHub"
+place = "Organisation picture"
+size = [500, 500]
+arrange = "icon"
+crop = "circle"
+safe = [[74, 74, 352, 352]]
+covered = []
+limit = 1_000_000
+themes = ["light"]
+source = "https://docs.github.com/en/account-and-profile/reference/profile-reference"
+read = "page"
+checked = "2026-12-26"
+says = "PNG, JPG or GIF; less than 1 MB; smaller than 3000 by 3000; about 500 by 500 recommended."
+own = "The page speaks of profile pictures; the organisation page names no size. The mark stays inside a circle so that it survives round and square display."
+
+[[place]]
+id = "github-social"
+service = "GitHub"
+place = "Repository social preview"
+size = [1280, 640]
+arrange = "beside"
+crop = "none"
+safe = [[80, 80, 1120, 480]]
+covered = []
+limit = 1_000_000
+themes = ["light"]
+source = "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview"
+read = "page"
+checked = "2026-12-26"
+says = "PNG, JPG or GIF under 1 MB; at least 640 by 320, 1280 by 640 for best display; a solid background is the safe choice."
+own = "Margin of 80 pixels."
+
+[[place]]
+id = "readme-header"
+service = "GitHub"
+place = "README header"
+size = [1660, 592]
+arrange = "beside"
+crop = "none"
+safe = [[64, 64, 1532, 464]]
+covered = []
+limit = 0
+themes = ["light", "dark"]
+source = "https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/quickstart-for-writing-on-github"
+read = "page"
+checked = "2026-12-26"
+says = "The picture element with prefers-color-scheme shows one image in light mode and another in dark mode."
+own = "No page names a size: 1660 by 592 is twice the 830 by 296 of the design rounds. Margin of 64 pixels."
+
+[[place]]
+id = "discord-icon"
+service = "Discord"
+place = "Server icon"
+size = [1024, 1024]
+arrange = "icon"
+crop = "circle"
+safe = [[151, 151, 722, 722]]
+covered = []
+limit = 0
+themes = ["light"]
+source = "https://docs.discord.com/developers/resources/guild"
+read = "page"
+checked = "2026-12-26"
+says = "1024x1024 PNG, JPEG or GIF; animated only with the ANIMATED_ICON feature."
+own = "The mark stays inside a circle so that it survives round and square display."
+
+[[place]]
+id = "discord-invite"
+service = "Discord"
+place = "Invite background"
+size = [1920, 1080]
+arrange = "backdrop"
+crop = "none"
+safe = [[60, 200, 580, 680], [1280, 200, 580, 680]]
+covered = [[680, 110, 560, 860]]
+limit = 0
+themes = ["light"]
+source = "https://support.discord.com/hc/en-us/articles/4415841146391-Server-Invite-Background"
+read = "index"
+checked = "2026-12-26"
+says = "1920x1080, JPG or PNG, not animated; the invite is an upright pop-up in the middle of the window; avoid logos and text; needs boost level 1."
+own = "The size of the pop-up (560 by 860) is an estimate; measure it on a live invite before rollout."
+
+[[place]]
+id = "discord-banner"
+service = "Discord"
+place = "Server banner"
+size = [960, 540]
+arrange = "beside"
+crop = "none"
+safe = [[60, 90, 840, 390]]
+covered = [[0, 0, 960, 48]]
+limit = 0
+themes = ["light"]
+source = "https://support.discord.com/hc/en-us/articles/360028716472-Server-Banners"
+read = "index"
+checked = "2026-12-26"
+says = "At least 960x540 at 16:9; keep the top 48 pixels simple for the server title; avoid logos and text."
+own = "The name is still in the picture although Discord advises against text; the design round decides."
+
+[[place]]
+id = "open-graph"
+service = "Web"
+place = "Open Graph image"
+size = [1200, 630]
+arrange = "beside"
+crop = "none"
+safe = [[75, 75, 1050, 480]]
+covered = []
+limit = 1_000_000
+themes = ["light"]
+source = "https://developers.facebook.com/docs/sharing/webmasters/images/"
+read = "page"
+checked = "2026-12-26"
+says = "At least 1200 x 630 for high resolution, close to 1.91:1, at most 8 MB. The protocol itself (https://ogp.me/) names no size and asks for og:image:alt."
+own = "Limit of 1 MB instead of 8 MB, because a Bluesky link card takes at most 1,000,000 bytes."
+
+[[place]]
+id = "x-avatar"
+service = "X"
+place = "Profile picture"
+size = [400, 400]
+arrange = "icon"
+crop = "circle"
+safe = [[59, 59, 282, 282]]
+covered = []
+limit = 2_000_000
+themes = ["light"]
+source = "https://help.x.com/en/managing-your-account/common-issues-when-uploading-profile-photo"
+read = "index"
+checked = "2026-12-26"
+says = "400x400; JPG, GIF or PNG, not animated; at most 2 MB."
+own = "The mark stays inside a circle so that it survives round and square display."
+
+[[place]]
+id = "x-header"
+service = "X"
+place = "Header"
+size = [1500, 500]
+arrange = "beside"
+crop = "none"
+safe = [[420, 60, 1000, 380]]
+covered = [[0, 330, 400, 170]]
+limit = 2_000_000
+themes = ["light"]
+source = "https://help.x.com/en/managing-your-account/common-issues-when-uploading-profile-photo"
+read = "index"
+checked = "2026-12-26"
+says = "1500x500; 60 pixels at the top and at the bottom can be cropped."
+own = "No limit is named for headers; the 2 MB of the profile picture is used. The covered corner is an estimate of where the profile picture sits; measure it before rollout."
+
+[[place]]
+id = "mastodon-avatar"
+service = "Mastodon"
+place = "Profile picture"
+size = [400, 400]
+arrange = "icon"
+crop = "circle"
+safe = [[59, 59, 282, 282]]
+covered = []
+limit = 2_000_000
+themes = ["light"]
+source = "https://docs.joinmastodon.org/user/profile/"
+read = "page"
+checked = "2026-12-26"
+says = "WEBP, PNG, GIF or JPG up to 2 MB; downscaled to 400x400."
+own = "The server code on the main branch allows 8 MB; the lower, documented limit is used. The mark stays inside a circle so that it survives round and square display."
+
+[[place]]
+id = "mastodon-header"
+service = "Mastodon"
+place = "Header"
+size = [1500, 500]
+arrange = "beside"
+crop = "none"
+safe = [[420, 60, 1000, 380]]
+covered = [[0, 330, 400, 170]]
+limit = 2_000_000
+themes = ["light"]
+source = "https://docs.joinmastodon.org/user/profile/"
+read = "page"
+checked = "2026-12-26"
+says = "WEBP, PNG, GIF or JPG up to 2 MB; downscaled to 1500x500."
+own = "The covered corner is an estimate of where the profile picture sits; measure it before rollout."
+
+[[place]]
+id = "bluesky-avatar"
+service = "Bluesky"
+place = "Profile picture"
+size = [1000, 1000]
+arrange = "icon"
+crop = "circle"
+safe = [[147, 147, 706, 706]]
+covered = []
+limit = 1_000_000
+themes = ["light"]
+source = "https://github.com/bluesky-social/atproto/blob/main/packages/api/lexicons/app/bsky/actor/profile.json"
+read = "page"
+checked = "2026-12-26"
+says = "PNG or JPEG, at most 1,000,000 bytes; no size in pixels."
+own = "Size of 1000 by 1000. The mark stays inside a circle so that it survives round and square display."
+
+[[place]]
+id = "bluesky-banner"
+service = "Bluesky"
+place = "Banner"
+size = [1500, 500]
+arrange = "beside"
+crop = "none"
+safe = [[420, 60, 1000, 380]]
+covered = [[0, 330, 400, 170]]
+limit = 1_000_000
+themes = ["light"]
+source = "https://github.com/bluesky-social/social-app/blob/main/src/view/com/util/UserBanner.tsx"
+read = "page"
+checked = "2026-12-26"
+says = "The app crops banners to 3:1 and compresses them to at most 2000 pixels and 1,000,000 bytes."
+own = "1500 by 500, the same picture as on X and Mastodon. The covered corner is an estimate of where the profile picture sits; measure it before rollout."
+
+[[place]]
+id = "reddit-icon"
+service = "Reddit"
+place = "Community icon"
+size = [300, 300]
+arrange = "icon"
+crop = "circle"
+safe = [[44, 44, 212, 212]]
+covered = []
+limit = 0
+themes = ["light"]
+source = "https://support.reddithelp.com/hc/en-us/articles/15484265952660-Community-icon"
+read = "index"
+checked = "2026-12-26"
+says = "300x300."
+own = "An older moderator page says 256x256. The mark stays inside a circle so that it survives round and square display."
+
+[[place]]
+id = "reddit-banner"
+service = "Reddit"
+place = "Community banner"
+size = [1080, 128]
+arrange = "beside"
+crop = "none"
+safe = [[160, 14, 760, 100]]
+covered = [[0, 64, 150, 64]]
+limit = 0
+themes = ["light"]
+source = "https://support.reddithelp.com/hc/en-us/articles/15484339588884-Banner"
+read = "index"
+checked = "2026-12-26"
+says = "1080 x 128 recommended, at least 1072 x 128 on desktop."
+own = "An older moderator page asks for a width of 4000 pixels, and for 1600 by 480 on phones. The covered corner is an estimate of where the icon sits; measure it before rollout."
+
+[[place]]
+id = "linkedin-logo"
+service = "LinkedIn"
+place = "Page logo"
+size = [400, 400]
+arrange = "icon"
+crop = "none"
+safe = [[40, 40, 320, 320]]
+covered = []
+limit = 3_000_000
+themes = ["light"]
+source = "https://www.linkedin.com/help/linkedin/answer/a563309/image-specifications-for-your-linkedin-pages-and-career-pages"
+read = "page"
+checked = "2026-12-26"
+says = "400 x 400 recommended, at least 268 x 268; PNG or JPEG, at most 3 MB; shown on light and dark backgrounds."
+own = "Margin of 40 pixels."
+
+[[place]]
+id = "linkedin-cover"
+service = "LinkedIn"
+place = "Page cover"
+size = [1512, 256]
+arrange = "beside"
+crop = "none"
+safe = [[420, 28, 780, 200]]
+covered = [[0, 90, 400, 166], [1212, 176, 300, 80]]
+limit = 3_000_000
+themes = ["light"]
+source = "https://www.linkedin.com/help/linkedin/answer/a563309/image-specifications-for-your-linkedin-pages-and-career-pages"
+read = "page"
+checked = "2026-12-26"
+says = "1512 x 256; PNG or JPEG, at most 3 MB; edges can be trimmed, so keep details away from them and above all from the lower right corner."
+own = "A search index still shows 1128 x 191 and 4200 x 700 for this help article; the live page counts. The sizes of both covered corners are estimates; measure them before rollout."
+
+[[place]]
+id = "youtube-banner"
+service = "YouTube"
+place = "Channel banner"
+size = [2560, 1440]
+arrange = "beside"
+crop = "none"
+safe = [[509, 509, 1542, 422]]
+covered = []
+limit = 6_000_000
+themes = ["light"]
+source = "https://support.google.com/youtube/answer/10456525?hl=en"
+read = "page"
+checked = "2026-12-26"
+says = "2560 x 1440 recommended, at least 2048 x 1152; at most 6 MB; safe area of 1235 x 338 at the smallest size."
+own = "The safe area is scaled by 1.25 and taken as centred; the page does not state its position."
+
+[[place]]
+id = "youtube-avatar"
+service = "YouTube"
+place = "Channel picture"
+size = [800, 800]
+arrange = "icon"
+crop = "circle"
+safe = [[118, 118, 564, 564]]
+covered = []
+limit = 15_000_000
+themes = ["light"]
+source = "https://support.google.com/youtube/answer/10456525?hl=en"
+read = "page"
+checked = "2026-12-26"
+says = "Shown at 98 x 98; at most 15 MB."
+own = "Size of 800 by 800. The mark stays inside a circle so that it survives round and square display."
+
+[[place]]
+id = "youtube-watermark"
+service = "YouTube"
+place = "Video watermark"
+size = [150, 150]
+arrange = "icon"
+crop = "none"
+safe = [[10, 10, 130, 130]]
+covered = []
+limit = 1_000_000
+themes = ["light"]
+source = "https://support.google.com/youtube/answer/10456525?hl=en"
+read = "page"
+checked = "2026-12-26"
+says = "Square, at least 150 x 150, less than 1 MB."
+own = "Margin of 10 pixels."
+
+[[place]]
+id = "post"
+service = "Social feeds"
+place = "Square post"
+size = [1200, 1200]
+arrange = "stack"
+crop = "none"
+safe = [[100, 100, 1000, 1000]]
+covered = []
+limit = 2_000_000
+themes = ["light"]
+source = "https://github.com/bluesky-social/social-app/blob/main/src/lib/constants.ts"
+read = "page"
+checked = "2026-12-26"
+says = "Bluesky takes at most 4000 pixels and 2,000,000 bytes per picture; Mastodon allows 16 MB (https://docs.joinmastodon.org/user/posting/)."
+own = "One square file under the stricter of the two limits. Margin of 100 pixels."
+
+[[place]]
+id = "favicon"
+service = "Web"
+place = "Favicon"
+size = [96, 96]
+arrange = "icon"
+crop = "none"
+safe = [[8, 8, 80, 80]]
+covered = []
+limit = 0
+themes = ["light"]
+source = "https://developers.google.com/search/docs/appearance/favicon-in-search"
+read = "page"
+checked = "2026-12-26"
+says = "Square, larger than 48x48 recommended; PNG is among the formats."
+own = "Size of 96 by 96, margin of 8 pixels."
+
+[[place]]
+id = "app-icon"
+service = "Web"
+place = "Installed app icon"
+size = [512, 512]
+arrange = "icon"
+crop = "maskable"
+safe = [[112, 112, 288, 288]]
+covered = []
+limit = 0
+themes = ["light"]
+source = "https://www.w3.org/TR/appmanifest/"
+read = "page"
+checked = "2026-12-26"
+says = "A maskable icon keeps a circle with a radius of 40 percent of its size visible."
+own = "Size of 512 by 512."
+
+[[place]]
+id = "site-hero"
+service = "Web"
+place = "Site hero"
+size = [1920, 900]
+arrange = "beside"
+crop = "none"
+safe = [[120, 120, 1680, 660]]
+covered = []
+limit = 300_000
+themes = ["light", "dark"]
+source = "https://web.dev/articles/lcp"
+read = "page"
+checked = "2026-12-26"
+says = "The largest part of a page should show within 2.5 seconds; no size in pixels."
+own = "Size, margin and the limit of 300,000 bytes."

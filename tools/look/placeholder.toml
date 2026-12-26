@@ -1,0 +1,39 @@
+# Placeholder project: neutral shapes that prove the frame. This is no design, and no file built from it goes live.
+name = "placeholder"
+tagline = "Frame test, not a design"
+
+[colours.light]
+ground = "#e6e6e6"
+ink = "#222222"
+
+[colours.dark]
+ground = "#1c1c1c"
+ink = "#eeeeee"
+
+# One character is one pixel; "." is empty. The frame only enlarges by whole numbers.
+[art.palette]
+a = "#777777"
+b = "#a9a9a9"
+c = "#c4662b"
+
+[art]
+mark = """
+cccccccc
+c......c
+c.aabb.c
+c.aabb.c
+c.bbaa.c
+c.bbaa.c
+c......c
+cccccccc
+"""
+scene = """
+c..............c
+................
+....aaaabbbb....
+....aaaabbbb....
+....bbbbaaaa....
+....bbbbaaaa....
+................
+c..............c
+"""
