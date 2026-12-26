@@ -325,6 +325,7 @@ class Share(unittest.TestCase):
 
     def test_project_can_name_its_repository(self):
         """a personal account has its page in the repository of the same name"""
+        self.assertEqual(share.repository(kit.load_project("lusoris")), "lusoris/lusoris")
         p = copy.copy(kit.load_project("vidiko"))
         p.repo = "vidiko/vidiko"
         self.assertEqual(share.repository(p), "vidiko/vidiko")

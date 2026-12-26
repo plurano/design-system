@@ -10,6 +10,7 @@ class Lusoris(Project):
     """the workbench with its models, the figure, and the wall behind them"""
 
     name, tag, org = "lusoris", "", "lusoris"
+    repo = "lusoris/lusoris"
     says = "A workshop for software that can be checked."
     accent = "#b4562c"
     ink = "#152a34"
