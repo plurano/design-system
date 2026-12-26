@@ -2,11 +2,12 @@
 # requires-python = ">=3.12"
 # dependencies = ["fonttools==4.69.1", "pillow==13.0.0"]
 # ///
-"""Tests of the picture kit: uv run tools/look/test_kit.py"""
+"""Tests of the picture kit: uv run tools/look/test_kit.py runs all of them, LOOK_QUICK=1 leaves out the slow ones"""
 
 import contextlib
 import copy
 import io
+import os
 import tempfile
 import unittest
 from dataclasses import replace
@@ -24,6 +25,10 @@ import places
 import shapes
 import share
 from eras import LookError
+
+QUICK = os.environ.get("LOOK_QUICK", "") == "1"
+builds = unittest.skipIf(QUICK, "builds many pictures: make test-pictures")
+asks = unittest.skipIf(QUICK, "asks GitHub: make test-pictures")
 
 
 def quiet(call, *args):
@@ -108,6 +113,7 @@ class Palettes(unittest.TestCase):
         self.assertTrue(kit.allowed(2, (8, 16, 248)))
         self.assertFalse(kit.allowed(2, (8, 16, 255)))
 
+    @builds
     def test_mixed_colour_on_the_old_side_is_refused(self):
         """a colour between two shades stops the build"""
         p = copy.copy(kit.load_project("goenvoy"))
@@ -190,6 +196,7 @@ class Signs(unittest.TestCase):
             with self.assertRaisesRegex(LookError, "transparent spot"):
                 kit.check_filled(path)
 
+    @builds
     def test_open_edge_stops_the_build(self):
         """the sky of the signs as it was, too small for the app icon"""
         small = '<path fill="url(#s)" d="M14-9h30v35H14z"/>'
@@ -211,12 +218,14 @@ class Signs(unittest.TestCase):
 class Build(unittest.TestCase):
     """the command as a whole"""
 
+    @builds
     def test_build_checks_the_colours_of_every_shape(self):
         """no shape is written without the check"""
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(kit, "check_old_side") as check:
             kit.build("goenvoy", tmp, places.load_places())
         self.assertEqual([call.args[1] for call in check.call_args_list], list(shapes.SHAPES))
 
+    @builds
     def test_text_box_holds_the_ink(self):
         """letters below the base line are inside the box, with and without a tagline"""
         for name in kit.PROJECTS:
@@ -282,6 +291,7 @@ class Build(unittest.TestCase):
             with self.assertRaisesRegex(LookError, "transparent spot"):
                 kit.check_filled(path)
 
+    @builds
     def test_two_runs_give_identical_files(self):
         """same source, same bytes"""
         table = places.load_places()
@@ -293,6 +303,7 @@ class Build(unittest.TestCase):
         self.assertEqual(count, len(shapes.SHAPES) + len(marks.files(kit.load_project("goenvoy"))))
         self.assertEqual(len(first), 2 * count + len(table) + 1)
 
+    @builds
     def test_every_project_keeps_its_name_in_the_safe_area(self):
         """every project against every shape in the table"""
         table = [p for p in places.load_places() if p.file in shapes.SHAPES]
@@ -301,6 +312,7 @@ class Build(unittest.TestCase):
                 with self.subTest(project=name, place=place.id):
                     places.check_text(place, shapes.words(kit.load_project(name), shapes.SHAPES[place.file])[1])
 
+    @builds
     def test_nothing_dark_stands_under_the_text(self):
         """README views of every project; the build checks every shape"""
         for name in kit.PROJECTS:
@@ -400,6 +412,7 @@ class Share(unittest.TestCase):
         (self.out / "goenvoy" / "github-social.png").unlink()
         self.assertEqual(self.run_kit("share"), 1)
 
+    @asks
     def test_every_repository_answers_under_its_present_name(self):
         """asks GitHub: a former owner answers with a redirect and is refused"""
         names = {share.repository(kit.load_project(name)) for name in kit.PROJECTS}

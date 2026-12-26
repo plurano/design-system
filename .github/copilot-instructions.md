@@ -81,7 +81,8 @@ Register follows the audience, then the task label of your brief (`register:` in
 
 ```bash
 # Fast local test suite
-# Build and test targets not applicable: no build system; verify-all checks agent context, caveman sources and audit.
+make test            # site check + quick kit tests; verify-all runs it
+make test-pictures   # all kit tests, ~4 min, needs rsvg-convert + GitHub; run remote before tools/look change lands
 
 # Recompile and verify cross-agent context outputs
 praetorctl compile-context --verify
