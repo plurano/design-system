@@ -1,0 +1,13 @@
+pal P=25 T=2C V=22 Y=38 k=0F p=15 s=37 t=1C v=12 w=30 y=27
+..kkkkkkk.....kkkkkkk.....kkkkkkk.....kkkkkkk..
+.ksssssssk...ksssssssk...ksssssssk...ksssssssk.
+.kpPPPPPpk...kyYYYYYyk...ktTTTTTtk...kvVVVVVvk.
+kwpppppppwk.kwyyyyyyywk.kwtttttttwk.kwvvvvvvvwk
+kwwPPwwwwwk.kwwYYwwwwwk.kwwTTwwwwwk.kwwVVwwwwwk
+.kwPPwwppk...kwYYwwyyk...kwTTwwttk...kwVVwwvvk.
+.kPPPPPppk...kYYYYYyyk...kTTTTTttk...kVVVVVvvk.
+.kPPPPPppk...kYYYYYyyk...kTTTTTttk...kVVVVVvvk.
+.kPPPPPppk...kYYYYYyyk...kTTTTTttk...kVVVVVvvk.
+.kPPPPPppk...kYYYYYyyk...kTTTTTttk...kVVVVVvvk.
+.kwwwwwppk...kwwwwwyyk...kwwwwwttk...kwwwwwvvk.
+..kkkkkkk.....kkkkkkk.....kkkkkkk.....kkkkkkk..

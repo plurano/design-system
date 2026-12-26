@@ -18,6 +18,8 @@ The last line you see is `vmafx: 45 pictures, sheet: pictures/vmafx/sheet.png`. 
 
 ## What you find here
 
+The [documentation site](https://plurano.github.io/design-system/) has a short guide to the colours and typefaces. The pages behind it:
+
 | You want | Read |
 | :--- | :--- |
 | Colours, typeface and tagline of Plurano, the libraries | [Plurano](docs/brand/plurano.md) |
@@ -35,7 +37,7 @@ Questions and ideas are welcome as [issues](https://github.com/plurano/design-sy
 
 ## Licence
 
-The code is under the EUPL-1.2, see [LICENSE](LICENSE). The licence does not cover names and logos. The font in `tools/look/fonts/` is under the SIL Open Font License 1.1, see [the note next to it](tools/look/fonts/README.md). The blue figure in the `lusoris` pictures is based on the Go gopher, designed by Renee French and licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The code is under the EUPL-1.2, see [LICENSE](LICENSE). The licence does not cover names and logos. The font in `tools/look/fonts/` is under the SIL Open Font License 1.1, see [the note next to it](tools/look/fonts/README.md).
 
 ## Name
 

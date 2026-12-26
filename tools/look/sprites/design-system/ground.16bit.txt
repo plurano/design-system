@@ -1,0 +1,13 @@
+pal A=#f8a0c0 B=#f8f090 C=#88f0d8 D=#c0a8f8 G=#80c858 P=#f05090 T=#20c0b0 V=#8870e8 Y=#f8c838 f=#b8e898 g=#408858 p=#b02860 t=#107880 v=#5040a0 y=#e88028
+ApPgApPgApPgApPgApPgApPgApPgApPg
+PPpgPPpgPPpgPPpgPPpgPPpgPPpgPPpg
+GggfGggfGggfGggfGggfGggfGggfGggf
+YgByYgByYgByYgByYgByYgByYgByYgBy
+ygYYygYYygYYygYYygYYygYYygYYygYY
+gfGggfGggfGggfGggfGggfGggfGggfGg
+CtTgCtTgCtTgCtTgCtTgCtTgCtTgCtTg
+TTtgTTtgTTtgTTtgTTtgTTtgTTtgTTtg
+GggfGggfGggfGggfGggfGggfGggfGggf
+VgDvVgDvVgDvVgDvVgDvVgDvVgDvVgDv
+vgVVvgVVvgVVvgVVvgVVvgVVvgVVvgVV
+gfGggfGggfGggfGggfGggfGggfGggfGg

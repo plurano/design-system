@@ -22,6 +22,7 @@ import kit
 import marks
 import places
 import shapes
+import share
 from eras import LookError
 
 
@@ -120,8 +121,17 @@ class Palettes(unittest.TestCase):
                     self.assertRaisesRegex(LookError, "palette", kit.check_old_side, p, name)
 
     def test_only_a_cut_corner_may_be_transparent(self):
-        """a half transparent pixel is a blurred edge"""
-        self.assertFalse(kit.foreign(0, (0, 0, 0, 0)))
+        """the cells of the rim pass, one more cell next to them is a gap"""
+        p, steps = kit.load_project("goenvoy"), shapes.STEPS
+        kit.check_old_side(p, "readme")
+        with mock.patch.object(shapes, "STEPS", (steps[0] - 1, *steps[1:])):
+            with self.assertRaisesRegex(LookError, "outside the palette of part 0"):
+                kit.check_old_side(p, "readme")
+        self.assertEqual(shapes.corners(shapes.SHAPES["post-square"]), [])
+
+    def test_see_through_pixel_is_foreign(self):
+        """a half transparent pixel is a blurred edge, a clear one a gap"""
+        self.assertTrue(kit.foreign(0, (0, 0, 0, 0)))
         self.assertTrue(kit.foreign(0, (0x08, 0x18, 0x20, 128)))
         self.assertFalse(kit.foreign(0, (0x08, 0x18, 0x20, 255)))
 
@@ -217,6 +227,31 @@ class Build(unittest.TestCase):
                 with self.subTest(project=name, size=(shape.w, shape.h)):
                     self.assertGreaterEqual(min(left - x, top - y, x + w - right, y + h - bottom), -0.1)
 
+    def test_id_given_twice_is_refused(self):
+        """a project that takes the id of the rim would lose its round corners"""
+        kit.check_ids('<path id="rim"/><path id="sky"/>')
+        p = kit.load_project("goenvoy")
+        svg = shapes.draw(p, "readme").svg.replace("<defs>", '<defs><linearGradient id="rim"/>', 1)
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(LookError, "id given twice: rim"):
+            kit.write(Path(tmp) / "readme", svg)
+
+    def test_app_icon_is_filled_to_its_edges(self):
+        """the largest margin of all signs: a sky that starts too low leaves a clear strip at the top"""
+        file = marks.MASKABLE[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / f"{file}.png"
+            for name in kit.PROJECTS:
+                with self.subTest(project=name):
+                    path.write_bytes(kit.render(marks.files(kit.load_project(name))[file]))
+                    kit.check_filled(path)
+            p = copy.copy(kit.load_project("design-system"))
+            defs, body = p.sign()
+            low = f'{defs}<clipPath id="low"><path d="M0-10H45V45H0z"/></clipPath>'
+            p.sign = lambda: (low, f'<g clip-path="url(#low)">{body}</g>')
+            path.write_bytes(kit.render(marks.files(p)[file]))
+            with self.assertRaisesRegex(LookError, "transparent spot"):
+                kit.check_filled(path)
+
     def test_two_runs_give_identical_files(self):
         """same source, same bytes"""
         table = places.load_places()
@@ -259,6 +294,78 @@ class Build(unittest.TestCase):
         self.assertEqual(quiet(kit.main, []), 2)
         self.assertEqual(quiet(kit.main, ["build"]), 2)
         self.assertEqual(quiet(kit.main, ["build", "out", "no-such-project"]), 1)
+
+
+class Share(unittest.TestCase):
+    """the list for the upload of share pictures"""
+
+    def setUp(self):
+        """two projects with a plain picture of the right size"""
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.out = Path(tmp.name)
+        for name in ("vidiko", "goenvoy"):
+            (self.out / name).mkdir()
+            Image.new("RGB", (1280, 640)).save(self.out / name / "github-social.png")
+
+    def run_kit(self, command, *names):
+        """exit code of one command on the two projects"""
+        return quiet(kit.main, [command, str(self.out), *(names or ("vidiko", "goenvoy"))])
+
+    def test_list_names_the_repository_and_reads_back(self):
+        """an organisation is shown by its .github repository"""
+        self.assertEqual(self.run_kit("share"), 0)
+        text = (self.out / "share.md").read_text("utf-8")
+        self.assertIn("| vidiko/.github | vidiko/github-social.png | ", text)
+        self.assertIn("| plurano/goenvoy | goenvoy/github-social.png | ", text)
+        self.assertEqual(self.run_kit("share-check"), 0)
+
+    def test_changed_picture_is_refused(self):
+        """a picture built again after the list was written"""
+        self.run_kit("share")
+        Image.new("RGB", (1280, 640), "red").save(self.out / "goenvoy" / "github-social.png")
+        self.assertEqual(self.run_kit("share-check"), 1)
+
+    def test_missing_extra_and_double_rows_are_refused(self):
+        """the list holds exactly the projects asked for"""
+        self.assertEqual(self.run_kit("share-check"), 1)
+        self.run_kit("share", "vidiko")
+        self.assertEqual(self.run_kit("share-check"), 1)
+        self.run_kit("share")
+        self.assertEqual(self.run_kit("share-check", "vidiko"), 1)
+        path = self.out / "share.md"
+        path.write_text(path.read_text("utf-8") + path.read_text("utf-8").splitlines()[-1] + "\n", "utf-8")
+        self.assertEqual(self.run_kit("share-check"), 1)
+
+    def test_wrong_size_and_missing_picture_are_refused(self):
+        """nothing gets on the list that GitHub would not take"""
+        Image.new("RGB", (640, 320)).save(self.out / "goenvoy" / "github-social.png")
+        self.assertEqual(self.run_kit("share"), 1)
+        (self.out / "goenvoy" / "github-social.png").unlink()
+        self.assertEqual(self.run_kit("share"), 1)
+
+    def test_every_repository_answers_under_its_present_name(self):
+        """asks GitHub: a former owner answers with a redirect and is refused"""
+        names = {share.repository(kit.load_project(name)) for name in kit.PROJECTS}
+        for repo in sorted(names):
+            with self.subTest(repository=repo):
+                share.check_live(repo)
+        with self.assertRaisesRegex(LookError, "answers 301"):
+            share.check_live("golusoris/goenvoy")
+
+    def test_project_can_name_its_repository(self):
+        """a personal account has its page in the repository of the same name"""
+        self.assertEqual(share.repository(kit.load_project("lusoris")), "lusoris/lusoris")
+        p = copy.copy(kit.load_project("vidiko"))
+        p.repo = "vidiko/vidiko"
+        self.assertEqual(share.repository(p), "vidiko/vidiko")
+
+    def test_project_without_owner_is_refused(self):
+        """a new project file that forgot its owner"""
+        p = copy.copy(kit.load_project("goenvoy"))
+        p.org = ""
+        with self.assertRaisesRegex(LookError, "no owner"):
+            share.repository(p)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,22 @@
+{
+  "name": "@fontsource-variable/plus-jakarta-sans",
+  "family": "Plus Jakarta Sans",
+  "version": "5.3.1",
+  "license": "OFL-1.1",
+  "license_file": "LICENSE",
+  "source_url": "https://registry.npmjs.org/@fontsource-variable/plus-jakarta-sans/-/plus-jakarta-sans-5.3.1.tgz",
+  "files": [
+    {
+      "file": "plus-jakarta-sans-latin-wght-normal.woff2",
+      "sha256": "153fc85b70298beeb1d61a5f723331649e7f23bb77302a66e61cb3e2fbdb5e79"
+    },
+    {
+      "file": "plus-jakarta-sans-latin-ext-wght-normal.woff2",
+      "sha256": "38e3b8fd8045048eb311d90170a4429ed2c8f405852dc3d91b5af8452758703f"
+    },
+    {
+      "file": "LICENSE",
+      "sha256": "e07fd1167c2aaaa6fb965dd66e1e73b13c9c95b76b2d648b6e938780f30b37af"
+    }
+  ]
+}

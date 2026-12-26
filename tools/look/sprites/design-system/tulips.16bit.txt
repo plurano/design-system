@@ -1,0 +1,11 @@
+pal G=#80c858 P=#f05090 T=#20c0b0 Y=#f8c838 e=#583048 f=#b8e898 g=#408858 i=#f8f8f8
+.....eYeYe.....
+.....giYYg.....
+.e.e..gYg......
+ePePe.ege..g.g.
+giPPg.geg.gTgTg
+egPgegegegeiTTe
+gegefggegfgeTef
+efegegfgggefege
+.eGe..gGg..eGe.
+.gGg..eGe..gGg.
