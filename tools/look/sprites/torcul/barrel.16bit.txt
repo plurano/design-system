@@ -1,0 +1,19 @@
+pal 2=#c88058 3=#e8a870 4=#985028 5=#885038 6=#884018 7=#582008 8=#b8b8c8 9=#787888 A=#f8b078 E=#986048 H=#d89058 J=#582008 K=#784028 N=#683018 O=#b87048 W=#a86038 k=#281820 s=#683018 w=#784028
+..............
+..............
+....kkkkkk....
+...k233332k...
+..k2Ww4WW52k..
+.k2W4w666762k.
+.kk899kkkkkkk.
+k2kkkkkkkkkk2k
+k22A2E222EEE6k
+k2WH45ss4www6k
+k24HWwJKWwNw6k
+k2OH4wWW45ww6k
+k26HOw6667776k
+.kk899kkkkkkk.
+.kkkkkkkkkkkk.
+..k22E222E2k..
+...k276667k...
+....kkkkkk....

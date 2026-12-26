@@ -1,0 +1,16 @@
+pal A=11 D=20 H=27 N=00 a=21 k=0F o=10 w=07 x=0C
+...kkkkkkkkkkkkk...
+..kaaaaaaaaaaaaak..
+..kaAAAAAAAAAAAxk..
+..kaAAAAAAAAAAAxk..
+..kaAAAAAAAAAAAxk..
+.kNkAAAAAAAAAAAkNk.
+.kNkAAAAAAAAAAAkNk.
+.kNkAAAAAAAAAAAkNk.
+.kNkkkkkkkkkkkkkNk.
+kHkkkkHHHHHHHkkkkHk
+kHkNNNkwwwwwkNNNkwk
+.kNoNNNkkkkkNoNNNk.
+.kNNDNNk...kNNDNNk.
+.kNNNNNk...kNNNNNk.
+..kNNNk.....kNNNk..
