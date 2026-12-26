@@ -3,7 +3,8 @@
 # file      picture of the kit; several places can share one
 # size      exact size of the file in pixels
 # crop      none, circle or maskable (W3C: circle with a radius of 40 percent); safe boxes have to lie inside it
-# safe      boxes [x, y, width, height] for everything important, and the name lies inside one of them
+# safe      boxes [x, y, width, height] for everything important: the name, or the whole sign, lies inside one of them;
+#           empty = the round crop itself: the sign keeps inside the circle, only its ground runs to the edge
 # covered   boxes where the service puts its own parts on top; safe boxes never touch them
 # limit     largest file in bytes; 0 = the source names none
 # read      page = read on the page itself; index = page refuses automated readers, read through a search index;
@@ -18,7 +19,7 @@ place = "Organisation picture"
 file = "mark/github-500"
 size = [500, 500]
 crop = "circle"
-safe = [[74, 74, 352, 352]]
+safe = []
 covered = []
 limit = 1_000_000
 source = "https://docs.github.com/en/account-and-profile/reference/profile-reference"
@@ -66,7 +67,7 @@ place = "Server icon"
 file = "mark/discord-1024"
 size = [1024, 1024]
 crop = "circle"
-safe = [[151, 151, 722, 722]]
+safe = []
 covered = []
 limit = 0
 source = "https://docs.discord.com/developers/resources/guild"
@@ -130,7 +131,7 @@ place = "Profile picture"
 file = "mark/linkedin-mastodon-x-400"
 size = [400, 400]
 crop = "circle"
-safe = [[59, 59, 282, 282]]
+safe = []
 covered = []
 limit = 2_000_000
 source = "https://help.x.com/en/managing-your-account/common-issues-when-uploading-profile-photo"
@@ -162,7 +163,7 @@ place = "Profile picture"
 file = "mark/linkedin-mastodon-x-400"
 size = [400, 400]
 crop = "circle"
-safe = [[59, 59, 282, 282]]
+safe = []
 covered = []
 limit = 2_000_000
 source = "https://docs.joinmastodon.org/user/profile/"
@@ -194,7 +195,7 @@ place = "Profile picture"
 file = "mark/docker-hub-1000"
 size = [1000, 1000]
 crop = "circle"
-safe = [[147, 147, 706, 706]]
+safe = []
 covered = []
 limit = 1_000_000
 source = "https://github.com/bluesky-social/atproto/blob/main/packages/api/lexicons/app/bsky/actor/profile.json"
@@ -226,7 +227,7 @@ place = "Community icon"
 file = "mark/reddit-300"
 size = [300, 300]
 crop = "circle"
-safe = [[44, 44, 212, 212]]
+safe = []
 covered = []
 limit = 0
 source = "https://support.reddithelp.com/hc/en-us/articles/15484265952660-Community-icon"
@@ -258,14 +259,14 @@ place = "Page logo"
 file = "mark/linkedin-mastodon-x-400"
 size = [400, 400]
 crop = "none"
-safe = [[40, 40, 320, 320]]
+safe = [[8, 8, 384, 384]]
 covered = []
 limit = 3_000_000
 source = "https://www.linkedin.com/help/linkedin/answer/a563309/image-specifications-for-your-linkedin-pages-and-career-pages"
 read = "page"
 checked = "2026-12-26"
 says = "400 x 400 recommended, at least 268 x 268; PNG or JPEG, at most 3 MB; shown on light and dark backgrounds."
-own = "Margin of 40 pixels."
+own = "Margin of 8 pixels."
 
 [[place]]
 id = "linkedin-cover"
@@ -306,7 +307,7 @@ place = "Channel picture"
 file = "mark/youtube-800"
 size = [800, 800]
 crop = "circle"
-safe = [[118, 118, 564, 564]]
+safe = []
 covered = []
 limit = 15_000_000
 source = "https://support.google.com/youtube/answer/10456525?hl=en"
@@ -322,14 +323,14 @@ place = "Video watermark"
 file = "mark/youtube-watermark-150"
 size = [150, 150]
 crop = "none"
-safe = [[10, 10, 130, 130]]
+safe = [[11, 11, 128, 128]]
 covered = []
 limit = 1_000_000
 source = "https://support.google.com/youtube/answer/10456525?hl=en"
 read = "page"
 checked = "2026-12-26"
 says = "Square, at least 150 x 150, less than 1 MB."
-own = "Margin of 10 pixels."
+own = "Margin of 11 pixels."
 
 [[place]]
 id = "post"
@@ -354,14 +355,14 @@ place = "Favicon"
 file = "mark/favicon-96"
 size = [96, 96]
 crop = "none"
-safe = [[8, 8, 80, 80]]
+safe = [[0, 0, 96, 96]]
 covered = []
 limit = 0
 source = "https://developers.google.com/search/docs/appearance/favicon-in-search"
 read = "page"
 checked = "2026-12-26"
 says = "Square, larger than 48x48 recommended; PNG is among the formats."
-own = "Size of 96 by 96, margin of 8 pixels."
+own = "Size of 96 by 96, without a margin."
 
 [[place]]
 id = "app-icon"
@@ -482,7 +483,7 @@ place = "Organisation picture"
 file = "mark/docker-hub-1000"
 size = [1000, 1000]
 crop = "none"
-safe = [[147, 147, 706, 706]]
+safe = [[4, 4, 992, 992]]
 covered = []
 limit = 5000000
 source = "https://docs.docker.com/docker-hub/repos/manage/trusted-content/dsos-program/"

@@ -6,7 +6,10 @@ the 4 shades for the left half, colour a 16 bit colour for the right half, ink 1
 one colour.
 """
 
+import math
+
 from eras import DMG, SPRITES, LookError, snes
+from places import inside
 from stage import squares
 
 INK, PAPER = "#0d1117", "#f0f6fc"  # signs in one colour, on light and on dark pages
@@ -23,6 +26,7 @@ PLAIN = {
     "discord-1024": 1024,
     "favicon-96": 96,
 }
+GROUND = 23  # from this row down a 32 pixel map holds the ground, which runs to the edge and may be cut
 MASKABLE = ("app-icon-512", 512, 9)  # name, side, pixels per cell: the sign fits the circle that always stays visible
 
 
@@ -68,10 +72,36 @@ def big(p, px, k=0):
     defs, body = p.sign()
     o = pad - m * k
     return (
-        f'<defs>{defs}<clipPath id="z"><path d="M16-9H44V44H16z"/></clipPath></defs>'
+        f'<defs>{defs}<clipPath id="z"><path d="M16-13H45V45H16z"/></clipPath></defs>'
         f'<g transform="translate({pad:g} {pad:g})scale({k})"><g clip-path="url(#z)">{body}</g></g>'
         f'<g transform="translate({o:g} {o:g})scale({k})" shape-rendering="crispEdges">{squares(left, size)}</g>'
     )
+
+
+def scale(file, px):
+    """pixels per cell in a file of the sign"""
+    return MASKABLE[2] if file == f"mark/{MASKABLE[0]}" else px // 32
+
+
+def cut(rows, pal, radius):
+    """Cells of the sign with more than half outside a circle, radius in cells. The ground rows are not looked at."""
+    cells = ((x, y) for y in range(GROUND) for x in range(32) if pal[rows[y][x]][2])
+    return [(x, y) for x, y in cells if math.hypot(x - 15.5, y - 15.5) > radius]
+
+
+def check_sign(name, place):
+    """The sign lies in a safe box of the place; without a box it keeps inside the round crop. Read from the map, which
+    the drawing on the right follows by eye."""
+    px = place.size[0]
+    k = scale(place.file, px)
+    pad = (px - 32 * k) / 2
+    if place.safe:
+        if not any(inside((pad, pad, 32 * k, 32 * k), s) for s in place.safe):
+            raise LookError(f"{name}, {place.id}: the sign with margin {pad:g} leaves the safe area {place.safe}")
+        return
+    lost = cut(*read(name, 32), px / 2 / k)
+    if lost:
+        raise LookError(f"{name}, {place.id}: the circle cuts the sign at {lost[:4]}")
 
 
 def rounded(px):

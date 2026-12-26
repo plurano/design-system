@@ -183,7 +183,7 @@ def sign():
         + fade("y", "#ffdb74", "#e79c34")
     )
     b += sign_cloud(25.500, 5)
-    b += '<path stroke="#40324f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M16-9V2.500L23.800 6"/><rect x="14" y="1.600" width="4" height="1.800" rx=".6" fill="#40324f"/>'
+    b += '<path stroke="#40324f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M16-13V2.500L23.800 6"/><rect x="14" y="1.600" width="4" height="1.800" rx=".6" fill="#40324f"/>'
     # the room on the crane, with its plug
     b += '<path fill="url(#y)" d="M19.500 13h3v2.700q0 .8-.8.800h-1.400q-.8 0-.8-.800z"/><path fill="#7a4a1c" opacity=".35" d="M19.500 13.800h3v.8h-3z"/>'
     b += '<path fill="url(#r)" d="M12 6H23.600q1.200 0 1.200 1.200V12.700q0 1.200-1.200 1.200H12z"/><path fill="#fff" opacity=".45" d="M12 6.500H23.800v.5H12z"/><path fill="#6e1f34" opacity=".3" d="M12 12.400H24.800v.3q0 1.200-1.200 1.200H12z"/>'
@@ -191,7 +191,7 @@ def sign():
     # the room that waits for it, with its socket
     b += '<path fill="#40324f" opacity=".3" d="M14 25.500H29.600v.8H14z"/><rect x="16.300" y="18" width="12.600" height="8" rx="1.100" fill="url(#v)"/><path fill="#fff" opacity=".45" d="M17.200 18.400h10.800v.5H17.200z"/><path fill="#2c5a34" opacity=".25" d="M16.300 24.600h12.600v.3q0 1.100-1.100 1.100H17.400q-1.100 0-1.100-1.100z"/>'
     b += '<path fill="#33502c" d="M19.300 18h3.400v1.900q0 .6-.6.600h-2.200q-.6 0-.6-.600z"/><rect x="23.200" y="20.300" width="4.200" height="3.700" rx=".5" fill="#fff"/><path fill="url(#l)" d="M23.800 20.900h3v2.500h-3z"/><path fill="#fff" opacity=".6" d="M24.200 23.400l1.300-2.500h.8L25 23.400z"/>'
-    b += '<path fill="url(#u)" d="M14 26H44V44H14z"/><path fill="#fff" opacity=".6" d="M14 26H44v.5H14z"/><path stroke="#5d5676" stroke-width=".35" d="M20.500 26.500V29M28.500 26.500V29M14 29.200H44M24 29.500V34"/>'
+    b += '<path fill="url(#u)" d="M14 26H45V45H14z"/><path fill="#fff" opacity=".6" d="M14 26H45v.5H14z"/><path stroke="#5d5676" stroke-width=".35" d="M20.500 26.500V29M28.500 26.500V29M14 29.200H45M24 29.500V34"/>'
     return d, b
 
 

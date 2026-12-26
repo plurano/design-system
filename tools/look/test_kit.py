@@ -13,6 +13,8 @@ from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.svgLib.path import parse_path
 from PIL import Image
 
 import eras
@@ -27,6 +29,13 @@ def quiet(call, *args):
     """call without its printed lines"""
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         return call(*args)
+
+
+def ink(path):
+    """the box of an outline, measured on the finished path"""
+    pen = BoundsPen(None)
+    parse_path(path, pen)
+    return pen.bounds
 
 
 def contents(folder):
@@ -70,6 +79,14 @@ class Table(unittest.TestCase):
         with self.assertRaisesRegex(LookError, "source"):
             places.check_place(replace(self.places["post"], source=""))
 
+    def test_broken_table_is_named(self):
+        """a syntax error in the table is a named fault"""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "places.toml"
+            path.write_text("[[place]\n", "utf-8")
+            with self.assertRaisesRegex(LookError, "TOML"):
+                places.load_places(path)
+
     def test_text_outside_the_safe_area_is_refused(self):
         """a drawn name is compared with the safe box"""
         p = replace(self.places["post"], safe=[[10, 10, 100, 100]])
@@ -93,12 +110,29 @@ class Palettes(unittest.TestCase):
     def test_mixed_colour_on_the_old_side_is_refused(self):
         """a colour between two shades stops the build"""
         p = copy.copy(kit.load_project("goenvoy"))
-        kit.check_old_side(p, "cover")
-        picture = shapes.draw(p, "cover", text=False)
-        shade = next(c for c in eras.DMG.values() if c in picture.svg)
-        blurred = shapes.Picture(picture.svg.replace(shade, "#123456"), picture.text)
-        with mock.patch.object(shapes, "draw", return_value=blurred), self.assertRaisesRegex(LookError, "palette"):
-            kit.check_old_side(p, "cover")
+        for name in shapes.SHAPES:
+            with self.subTest(shape=name):
+                kit.check_old_side(p, name)
+                picture = shapes.draw(p, name, text=False)
+                shade = next(c for c in eras.DMG.values() if c in picture.svg)
+                blurred = shapes.Picture(picture.svg.replace(shade, "#123456"), picture.text)
+                with mock.patch.object(shapes, "draw", return_value=blurred):
+                    self.assertRaisesRegex(LookError, "palette", kit.check_old_side, p, name)
+
+    def test_only_a_cut_corner_may_be_transparent(self):
+        """the cells of the rim pass, one more cell next to them is a gap"""
+        p, steps = kit.load_project("goenvoy"), shapes.STEPS
+        kit.check_old_side(p, "readme")
+        with mock.patch.object(shapes, "STEPS", (steps[0] - 1, *steps[1:])):
+            with self.assertRaisesRegex(LookError, "outside the palette of part 0"):
+                kit.check_old_side(p, "readme")
+        self.assertEqual(shapes.corners(shapes.SHAPES["post"]), [])
+
+    def test_see_through_pixel_is_foreign(self):
+        """a half transparent pixel is a blurred edge, a clear one a gap"""
+        self.assertTrue(kit.foreign(0, (0, 0, 0, 0)))
+        self.assertTrue(kit.foreign(0, (0x08, 0x18, 0x20, 128)))
+        self.assertFalse(kit.foreign(0, (0x08, 0x18, 0x20, 255)))
 
     def test_sprite_with_unknown_letter_or_colour_is_refused(self):
         """a typing error in a sprite file is named"""
@@ -109,8 +143,83 @@ class Palettes(unittest.TestCase):
                     eras.load("a", 0)
 
 
+class Signs(unittest.TestCase):
+    """the signs against the safe areas of the table"""
+
+    def setUp(self):
+        self.places = {p.id: p for p in places.load_places()}
+
+    def test_every_sign_keeps_to_its_places(self):
+        """each project, each place that shows a sign"""
+        for name in kit.PROJECTS:
+            for p in self.places.values():
+                if p.file.startswith("mark/"):
+                    with self.subTest(project=name, place=p.id):
+                        marks.check_sign(name, p)
+
+    def test_wrong_margin_is_refused(self):
+        """the stated box is compared with the drawn margin of 8 pixels"""
+        p = self.places["linkedin-logo"]
+        marks.check_sign("vmafx", replace(p, safe=[[8, 8, 384, 384]]))
+        with self.assertRaisesRegex(LookError, "leaves the safe area"):
+            marks.check_sign("vmafx", replace(p, safe=[[9, 9, 382, 382]]))
+
+    def test_only_ground_may_leave_the_circle(self):
+        """row 23 is ground and may be cut, row 22 belongs to the sign; the widest row fits the circle"""
+        pal = {".": (0, 0, 0), "k": (0, 0, 1)}
+        for y, lost in ((23, []), (22, [(0, 22), (31, 22)]), (15, [])):
+            with self.subTest(y=y):
+                rows = ["k" * 32 if i == y else "." * 32 for i in range(32)]
+                self.assertEqual(marks.cut(rows, pal, 16), lost)
+
+    def test_transparent_spot_is_refused(self):
+        """one see-through pixel in a square sign is named"""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "sign.png"
+            image = Image.new("RGBA", (8, 8), (10, 20, 30, 255))
+            image.save(path)
+            kit.check_filled(path)
+            image.putpixel((7, 7), (10, 20, 30, 254))
+            image.save(path)
+            with self.assertRaisesRegex(LookError, "transparent spot"):
+                kit.check_filled(path)
+
+    def test_open_edge_stops_the_build(self):
+        """the sky of the signs as it was, too small for the app icon"""
+        small = '<path fill="url(#s)" d="M14-9h30v35H14z"/>'
+        defs, body = kit.load_project("vidiko").sign()
+        look = mock.patch.object(
+            type(kit.load_project("vidiko")), "sign", lambda _: (defs, small + body.split("/>", 1)[1])
+        )
+        with tempfile.TemporaryDirectory() as folder, look, self.assertRaisesRegex(LookError, "transparent spot"):
+            kit.build("vidiko", folder, places.load_places())
+
+    def test_cut_sign_is_refused(self):
+        """a sign cell in the corner stops the build"""
+        rows, pal = marks.read("vmafx", 32)
+        with mock.patch.object(marks, "read", return_value=(["k" + rows[0][1:], *rows[1:]], pal)):
+            with self.assertRaisesRegex(LookError, "the circle cuts the sign"):
+                marks.check_sign("vmafx", self.places["discord-icon"])
+
+
 class Build(unittest.TestCase):
     """the command as a whole"""
+
+    def test_build_checks_the_colours_of_every_shape(self):
+        """no shape is written without the check"""
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(kit, "check_old_side") as check:
+            kit.build("goenvoy", tmp, places.load_places())
+        self.assertEqual([call.args[1] for call in check.call_args_list], list(shapes.SHAPES))
+
+    def test_text_box_holds_the_ink(self):
+        """letters below the base line are inside the box, with and without a tagline"""
+        for name in kit.PROJECTS:
+            p = kit.load_project(name)
+            for shape in shapes.SHAPES.values():
+                path, (x, y, w, h) = shapes.words(p, shape)
+                left, top, right, bottom = ink(path)
+                with self.subTest(project=name, size=(shape.w, shape.h)):
+                    self.assertGreaterEqual(min(left - x, top - y, x + w - right, y + h - bottom), -0.1)
 
     def test_two_runs_give_identical_files(self):
         """same source, same bytes"""
