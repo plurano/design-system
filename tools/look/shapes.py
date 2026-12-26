@@ -53,19 +53,37 @@ class Picture:
     text: tuple  # box of name and tagline in pixels: x, y, width, height
 
 
+LEAD = 0.9  # from one base line to the next, in letter sizes
+
+
+def title(p, shape):
+    """Outline of the name, its right end, its size, its first and its last base line; two lines share one size."""
+    x, y, width, largest = shape.name
+    lines = p.lines or (p.name,)
+    if len(lines) > 2:
+        raise LookError(f"{p.name}: a name takes one or two lines, not {len(lines)}")
+    cap = largest if len(lines) == 1 else largest * 0.66
+    size = min(FONT.fit(line, width * p.namew, cap) for line in lines)
+    first = y - LEAD * size / 2 * (len(lines) - 1)
+    path, right = "", x
+    for i, line in enumerate(lines):
+        more, end = FONT.text(line, x, first + i * LEAD * size, size)
+        path, right = path + more, max(right, end)
+    return path, right, size, first, first + (len(lines) - 1) * LEAD * size
+
+
 def words(p, shape):
     """Outlines of name and tagline and the box they fill."""
-    x, y, width, largest = shape.name
-    width *= p.namew
-    size = FONT.fit(p.name, width, largest)
-    path, right = FONT.text(p.name, x, y, size)
-    low = y + FONT.depth(p.name, size)
+    x, _, width, _ = shape.name
+    path, right, size, first, y = title(p, shape)
+    last = p.lines[-1] if p.lines else p.name
+    low = y + FONT.depth(last, size)
     if shape.tag and p.tag:
-        tag = FONT.fit(p.tag, width * p.tagw, shape.tag, 0.2)
-        base = y + size * (0.24 if set(p.name) & set("gyjpq") else 0.06) + tag * 1.25
+        tag = FONT.fit(p.tag, width * p.namew * p.tagw, shape.tag, 0.2)
+        base = y + size * (0.24 if set(last) & set("gyjpq") else 0.06) + tag * 1.25
         more, tag_right = FONT.text(p.tag, x + size * 0.02, base, tag, 0.2)
         path, right, low = path + more, max(right, tag_right), base + FONT.depth(p.tag, tag)
-    top = y - size * 0.75
+    top = first - size * 0.75
     return path, (x, top, right - x, low - top)
 
 

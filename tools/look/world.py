@@ -16,6 +16,7 @@ class Project:
     """what a picture shows; a project overrides the parts that are its own"""
 
     name = tag = org = says = ""
+    lines = ()  # a long name on two lines, for example ("one half", "other half"); empty = the name on one line
     repo = ""  # owner/name on GitHub where the usual rule does not fit, see share.py
     accent = "#0b1f2e"
     ink = "#0b1f2e"

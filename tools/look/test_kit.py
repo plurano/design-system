@@ -227,6 +227,23 @@ class Build(unittest.TestCase):
                 with self.subTest(project=name, size=(shape.w, shape.h)):
                     self.assertGreaterEqual(min(left - x, top - y, x + w - right, y + h - bottom), -0.1)
 
+    def test_long_name_takes_two_lines(self):
+        """larger letters than on one line, ink inside the box of the name; three lines are refused"""
+        p = copy.copy(kit.load_project("goenvoy"))
+        p.name, p.lines = "twenty-letters-long", ()
+        for name, shape in shapes.SHAPES.items():
+            p.lines = ()
+            one = shapes.title(p, shape)[2]
+            p.lines = ("twenty", "letters long")
+            path, (x, y, w, h) = shapes.words(p, shape)
+            left, top, right, bottom = ink(path)
+            with self.subTest(shape=name):
+                self.assertGreater(shapes.title(p, shape)[2], one)
+                self.assertGreaterEqual(min(left - x, top - y, x + w - right, y + h - bottom), -0.1)
+        p.lines = ("a", "b", "c")
+        with self.assertRaisesRegex(LookError, "one or two lines"):
+            shapes.title(p, shapes.SHAPES["readme"])
+
     def test_id_given_twice_is_refused(self):
         """a project that takes the id of the rim would lose its round corners"""
         kit.check_ids('<path id="rim"/><path id="sky"/>')
