@@ -1,0 +1,13 @@
+pal A=#f8a0c0 B=#f8f090 C=#88f0d8 D=#c0a8f8 P=#f05090 T=#20c0b0 V=#8870e8 Y=#f8c838 d=#9888a0 i=#f8f8f8 k=#302038 p=#b02860 s=#e0c0a0 t=#107880 v=#5040a0 w=#f8f0d8 y=#e88028
+..kkkkkkk.....kkkkkkk.....kkkkkkk.....kkkkkkk..
+.ksssssssk...ksssssssk...ksssssssk...ksssssssk.
+.kpAAAPPdk...kyBBBYYdk...ktCCCTTdk...kvDDDVVdk.
+kiiiipppdwk.kiiiiyyydwk.kiiiitttdwk.kiiiivvvdwk
+kwwPPwwwdwk.kwwYYwwwdwk.kwwTTwwwdwk.kwwVVwwwdwk
+.kwAPwpppk...kwBYwyyyk...kwCTwtttk...kwDVwvvvk.
+.kPAPApppk...kYBYByyyk...kTCTCtttk...kVDVDvvvk.
+.kPAPApppk...kYBYByyyk...kTCTCtttk...kVDVDvvvk.
+.kPAPApppk...kYBYByyyk...kTCTCtttk...kVDVDvvvk.
+.kPAPPpppk...kYBYYyyyk...kTCTTtttk...kVDVVvvvk.
+.kpppppppk...kyyyyyyyk...ktttttttk...kvvvvvvvk.
+..kkkkdddk....kkkkdddk....kkkkdddk....kkkkdddk.

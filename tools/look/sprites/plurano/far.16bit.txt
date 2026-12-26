@@ -1,0 +1,15 @@
+pal H=#e0a880 L=#d0c088 n=#d08048 v=#f8d8a8
+vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
+HHHHHHHHnnHHHHHHHHHHHHHHnnHHHHHHHHHHHHHHnnHHHHHH
+nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+HHHH........nnHHHHHH........nnHHHHHH........nnHH
+HHH..........nnHHHH..........nnHHHH..........nnH
+HH............nnHH............nnHH............nn
+HH............nnHH............nnHH............nn
+HH............nnHH............nnHH............nn
+HH............nnHH............nnHH............nn
+HH......LLLLLLnnHH............nnHH............nn
+HH..LLLLLLLLLLnnHHLL..........nnHH............nn
+HHLLLLLLLLLLLLnnHHLLLLLL......nnHH......LLLLLLnn
+HHLLLLLLLLLLLLnnHHLLLLLLLLLL..nnHHLLLLLLLLLLLLnn
+HHLLLLLLLLLLLLnnHHLLLLLLLLLLLLnnHHLLLLLLLLLLLLnn

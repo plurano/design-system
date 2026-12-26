@@ -1,0 +1,13 @@
+pal D=0C S=10 b=07 k=0F m=17 n=27 s=00 w=30
+wwwwwwwwwwwwwwwwwwwwwwww
+DDDDDDDDDDDDDDDDDDDDDDDD
+DDDDDDDDDDDDDDDDDDDDDDDD
+knnknnnkknnknnnkknnknnnk
+kmmmmmmkkmmmmmmkkmmmmmmk
+kbbbbbbkkbbbbbbkkbbbbbbk
+ssssssssssSSSsssssssssss
+sSSSsssssssDDsssssssSSSs
+ssDDsssssssssssSSSsssDDs
+ssssssSSSsssssssDDssssss
+ssSSSssDDsssSSSssssssSSS
+sssDDssssssssDDsssssssDD

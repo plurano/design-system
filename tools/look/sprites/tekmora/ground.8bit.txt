@@ -1,0 +1,13 @@
+pal G=2B L=39 d=0C g=1B h=32 m=00 r=10 s=10 v=01
+GggGGGGGGggGGGGGGGGGggGGGGggGGGG
+GGLGGGGGGGLGGGGGGGGGGLGGGGGLGGGG
+rshhhhsrrshhhhhhhsrrshhhsrshhhsr
+rssssssrrsssssssssrrsssssrsssssr
+rmmmmmmrrmmmmmmmmmrrmmmmmrmmmmmr
+vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
+mmmmmmmmvvvvvvvvvvmmmmmmmmmvvvvv
+vdddddddvvmmmmmmvvvddddddddvmmmm
+vvvvvvvvvvvdddddvvvvvvvvvvvvvddd
+vvvvvvvvvvvvvvvvvvvvvvvvmmmmmmvv
+vvvvmmmmmmmmvvvmmmmmmvvvvdddddvv
+vvvvvdddddddvvvvdddddvvvvvvvvvvv

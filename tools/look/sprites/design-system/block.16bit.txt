@@ -1,0 +1,23 @@
+pal e=#583048 h=#f8d888 k=#302038 m=#a85838 n=#e89850 u=#f8e0b8
+...kkkkkkkkkkkkkkkkkkkk.
+..kuuuuuuuuuuhhhhhhhhhmk
+.knnnnnnnnnnnnnnnnnnnnek
+khnnnnnnnnnnnnnnnnnnmmek
+khmmmmmmmmmmmmmmmmmnmmek
+khmuuuuuuuuuuuuuuumnnnek
+khmuuuukkkkkkuuuuumnmmek
+khmuuukkkkkkkkuuuumnmmek
+khmhuhkkuhuhkkkhuhmnmmek
+khmuhuhuhuhukkkuhumnmmek
+khmhhhhhkkkkkkkhhhmnmmek
+khmhhhkkkkkkkkkhhhmnmmek
+khmhhkkkhhhhkkkhhhmnnnek
+khmhhkkkhhhhkkkhhhmnmmek
+khmhhkkkhhhkkkkhhhmnnnek
+khmhhhkkkkkkhkkkhhmnmmek
+khmhhhhkkkkhhkkkhhmnmmek
+khmnnnnnnnnnnnnnnnmnmmek
+khmnnnnnnnnnnnnnnnmnnnek
+knmmmmmmmmmmmmmmmmmnmmek
+knnneeeeeeeeeeennnnnmmmk
+.kkkkkkkkkkkkkkkkkkkkkk.
