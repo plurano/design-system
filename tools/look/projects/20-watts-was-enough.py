@@ -129,7 +129,7 @@ def glass():
     s = f'<path fill="#e8f4ff" fill-opacity=".16" d="{shape}z"/>'
     s += f'<path fill="none" stroke="{K}" stroke-width="1.800" d="{shape}"/>'
     s += f'<path fill="none" stroke="#f0f8ff" stroke-width=".8" d="{shape}"/>'
-    s += '<path fill="none" stroke="#fff" stroke-width="1.300" stroke-linecap="round" d="M25 -20V-38q.5-6 7-10.500M25.500 -16.500v.5"/>'
+    s += '<path fill="none" stroke="#fff" stroke-width="1.300" stroke-linecap="round" d="M25 -20v-7M25 -34.500V-38q.5-6 7-10.500M25.500 -16.500v.5"/>'
     s += '<path fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".6" d="M71 -34v6"/>'
     return s + box(45, -61, 6, 4.5, "url(#gk)", 1.8)
 
