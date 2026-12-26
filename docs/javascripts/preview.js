@@ -78,6 +78,9 @@ function createEl(tag, attrs = {}, children = []) {
   return node;
 }
 
+/** The running label reset of each copy button. */
+const labelResets = new WeakMap();
+
 /** Copy a hex value, show it on the button for 1.6 s and announce success or failure. */
 async function copyHexToClipboard(hex, button, announce) {
   const original = `Copy ${hex}`;
@@ -92,11 +95,13 @@ async function copyHexToClipboard(hex, button, announce) {
     button.textContent = `Copy failed: select ${hex}`;
     announce(`Copy failed. Select ${hex} on the page and copy it by hand.`);
   }
-  window.setTimeout(() => {
+  window.clearTimeout(labelResets.get(button));
+  const reset = window.setTimeout(() => {
     if (button.isConnected) {
       button.textContent = original;
     }
   }, 1600);
+  labelResets.set(button, reset);
 }
 
 /** Build the card of one brand accent in one mode, with its contrast values and copy button. */
