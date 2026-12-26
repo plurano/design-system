@@ -1,12 +1,14 @@
 """tornus: geometry checks for CAD. Hero = treadle lathe with a turned solid; test solids and calipers beside it."""
 
 import math
+from functools import partial
 
-from stage import grad, rect
+from stage import block, grad, rect
 from world import Project, fade, sign_cloud, sign_sky
 
 K = "#281820"
 LINE = f' stroke="{K}" stroke-width=".9" stroke-linejoin="round"'
+box = partial(block, LINE)
 SOLIDS = (("cube", 88), ("cylinder", 99), ("cone", 108), ("ring", 118))
 TOP = -18  # the bench top the test solids stand on
 
@@ -35,7 +37,6 @@ class Tornus(Project):
     peak = -58
     mark = (55, -56)
     span = (0, 127)
-    whole = 129
     items = [(1, "blocks", 1), (21, "curls", 2), (88, "oilcan", 2), (106, "curls", 2)]
     more = [(6, "oilcan", 1), (30, "blocks", 1), (54, "curls", 2)]
     more_w = 72
@@ -75,11 +76,6 @@ class Tornus(Project):
     def defs(self):
         """gradients and reusable parts of the newest era"""
         return DEFS
-
-
-def box(x, y, w, h, fill, rx=0.6):
-    """one outlined block"""
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"{LINE}/>'
 
 
 def dot(x, y, r, fill):

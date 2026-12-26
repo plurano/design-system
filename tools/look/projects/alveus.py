@@ -1,10 +1,13 @@
 """alveus: a media framework. Hero = wooden sluice gate on a stone channel that leaves in three clean lanes."""
 
-from stage import grad, rect
+from functools import partial
+
+from stage import block, grad, rect
 from world import Project, fade, sign_cloud, sign_sky
 
 K = "#281820"
 LINE = f' stroke="{K}" stroke-width=".9" stroke-linejoin="round"'
+box = partial(block, LINE)
 FOOT = -7  # row under the small things: they stand on the stone rim behind the water
 
 
@@ -32,7 +35,6 @@ class Alveus(Project):
     peak = -63
     mark = (61, -63)
     span = (0, 127)
-    whole = 129
     items = [(2, "reeds", 1), (14, "stones", 1), (120, "bucket", 1)]
     more = [(10, "reeds", 1), (44, "stones", 1)]
     more_w = 72
@@ -72,11 +74,6 @@ class Alveus(Project):
     def defs(self):
         """gradients and reusable parts of the newest era"""
         return DEFS
-
-
-def box(x, y, w, h, fill, rx=0.6):
-    """one outlined block"""
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"{LINE}/>'
 
 
 def turf(x0, w):

@@ -5,14 +5,13 @@ from world import Project, fade, sign_cloud, sign_sky
 
 K = "#181830"
 BLOCKS = (
-    "RCTYRTYR",
-    "TYRCTCRO",
-    "CRTYCRTC",
-    "YTCRYTCR",
+    "RTYR",
+    "TCRR",
+    "CRTC",
+    "YTCR",
 )
 FILLS = {
     "R": "url(#br)",
-    "O": "url(#br)",
     "Y": "url(#by)",
     "T": "url(#bt)",
     "C": "url(#bc)",
@@ -100,11 +99,11 @@ def loom_cloth():
     s += f'<rect x="44" y="-44.2" width="57" height="2" rx=".6" fill="url(#wd)" stroke="{K}" stroke-width=".8"/>'
     s += f'<g stroke="{K}" stroke-width=".8" stroke-linejoin="round">'
     for row_idx, pat in enumerate(BLOCKS):
-        for col_idx in range(4, 8):
-            bx, by = 45 + 7 * col_idx, -39 + 7 * row_idx
-            top_off = 3 if row_idx == 0 and col_idx >= 6 else 0
+        for col_idx, colour in enumerate(pat):
+            bx, by = 73 + 7 * col_idx, -39 + 7 * row_idx
+            top_off = 3 if row_idx == 0 and col_idx >= 2 else 0
             h = 7 - top_off
-            s += f'<rect x="{bx}" y="{by + top_off}" width="7" height="{h}" fill="{FILLS[pat[col_idx]]}"/>'
+            s += f'<rect x="{bx}" y="{by + top_off}" width="7" height="{h}" fill="{FILLS[colour]}"/>'
             s += rect(bx + 0.6, by + top_off + 0.6, 5.6, 0.7, "#ffffff", ' opacity=".28"')
     return s + "</g>"
 

@@ -1,10 +1,13 @@
 """horistes: one check for many projects. Hero = brass theodolite; a stencil and three equal gates beside it."""
 
-from stage import grad, rect
+from functools import partial
+
+from stage import block, grad, rect
 from world import Project, fade, sign_cloud, sign_sky
 
 K = "#281820"
 LINE = f' stroke="{K}" stroke-width=".9" stroke-linejoin="round"'
+box = partial(block, LINE)
 FOOT = -4  # row under the small things: they stand on the wall
 GATES = (86, 99, 112)
 POLES = (18,)
@@ -34,7 +37,6 @@ class Horistes(Project):
     peak = -61
     mark = (51, -60)
     span = (0, 127)
-    whole = 129
     items = [(2, "boundary", 1), (10, "shrub", 1), (25, "boundary", 1)]
     more = [(4, "boundary", 1), (30, "shrub", 1), (52, "boundary", 1)]
     more_w = 72
@@ -78,11 +80,6 @@ class Horistes(Project):
     def defs(self):
         """gradients and reusable parts of the newest era"""
         return DEFS
-
-
-def box(x, y, w, h, fill, rx=0.6):
-    """one outlined block"""
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"{LINE}/>'
 
 
 def dot(x, y, r, fill):
