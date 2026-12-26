@@ -1,0 +1,17 @@
+pal L=30 M=00 S=10 k=0F s=00
+...........
+....kkk....
+...kSSSk...
+..kSSSSSk..
+.kLSSSMLsk.
+.kLSSMLssk.
+.kLSSMLssk.
+.kLSMLSssk.
+.kLSSMLssk.
+.kLSSMLssk.
+.kLSSSMLsk.
+.kLSSMSssk.
+.kLSSSSssk.
+kSSSSSSsssk
+ksssssssssk
+.kkkkkkkkk.
