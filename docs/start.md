@@ -45,7 +45,7 @@ python3 scripts/check_site.py --check-values
 python3 -m unittest discover -s tests -v
 ```
 
-`scripts/check_site.py --check-values` parses `docs/brand/*.md` directly and checks that every field in [`docs/reference/brands.json`](reference/brands.json), the static table in [`docs/reference/index.md`](reference/index.md) and the SHA-256 digests in `docs/assets/fonts/*/vendor.json` match the source files and meet the `4.5:1` WCAG 2.2 contrast floor.
+`scripts/check_site.py --check-values` parses `docs/brand/*.md` directly and compares them with the brand fields in [`docs/reference/brands.json`](reference/brands.json) and with the summary table in [`docs/reference/index.md`](reference/index.md). It also compares the font files with the SHA-256 digests in `docs/assets/fonts/*/vendor.json`, and fails if an accent or the preview's text colour falls below the `4.5:1` WCAG 2.2 contrast floor.
 
 ## 3. Build the documentation site locally
 
@@ -58,4 +58,4 @@ python3 -m venv /tmp/design-system-docs-venv
 python3 scripts/check_site.py --check-site site
 ```
 
-`scripts/check_site.py --check-site site` verifies that no generated HTML, CSS, JavaScript or SVG file in `site/` loads any stylesheet, font, script, image or frame from an external host.
+`scripts/check_site.py --check-site site` scans the generated HTML, CSS, JavaScript and SVG files in `site/` and fails when one names an external host as the source of a stylesheet, font, script, image or frame. It skips the theme's own bundled scripts in `assets/javascripts/`, and it cannot see an address that a script puts together while the page runs.

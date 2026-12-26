@@ -40,7 +40,10 @@ ENTRY_RE = re.compile(r"^([A-Za-z][A-Za-z0-9-]*)(?:\s+\(working name\))?[,;]")
 CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
 CSS_URL_RE = re.compile(r"url\(\s*(['\"]?)(.*?)\1\s*\)", re.IGNORECASE)
 CSS_IMPORT_RE = re.compile(r"@import\s+(?:url\()?\s*(['\"])(.*?)\1", re.IGNORECASE)
+CSS_IMAGE_SET_RE = re.compile(r"image-set\(((?:[^()]|\([^()]*\))*)\)", re.IGNORECASE)
+CSS_STRING_RE = re.compile(r"(['\"])(.*?)\1")
 META_REFRESH_URL_RE = re.compile(r"url\s*=\s*(['\"]?)([^'\";\s]+)\1", re.IGNORECASE)
+JS_EXTERNAL_TEMPLATE_RE = re.compile(r"`((?:https?:)?//[^`\s]*\$\{[^`]*)`", re.IGNORECASE)
 JS_EXTERNAL_URL_RE = re.compile(r"""(['"`])((?:https?:)?//[A-Za-z0-9._~:/?#\[\]@!$&()*+,;=%-]+)\1""")
 
 TAG_URL_ATTRS: dict[str, tuple[str, ...]] = {
@@ -284,6 +287,36 @@ def check_brand_contrasts(data: dict[str, object]) -> list[str]:
     return errors
 
 
+def _check_summary_row(text: str, brand: dict[str, object]) -> list[str]:
+    """Compare one brand's row of the summary table, column by column."""
+    name = str(brand["name"])
+    accent: dict[str, str] = brand["accent"]  # type: ignore[assignment]
+    btype: dict[str, str] = brand["type"]  # type: ignore[assignment]
+    mark: dict[str, str] = brand["mark"]  # type: ignore[assignment]
+    rows = [
+        [cell.strip() for cell in line.strip().strip("|").split("|")]
+        for line in text.splitlines()
+        if line.startswith(f"| [{name}](")
+    ]
+    summary = [row for row in rows if len(row) == 9]
+    if len(summary) != 1:
+        return [f"docs/reference/index.md: expected one summary row for {name}, found {len(summary)}"]
+    row = summary[0]
+    expected = {
+        "tagline": (row[2], str(brand["tagline"])),
+        "focus": (row[3], str(brand["focus"])),
+        "light accent": (row[4], f"`{accent['light']}`"),
+        "dark accent": (row[5], f"`{accent['dark']}`"),
+        "primary type": (row[6], f"`{btype['primary']}`"),
+        "mark": (row[8].split(" ")[0], f"`{mark['name']}`"),
+    }
+    return [
+        f"docs/reference/index.md: {name} {column}: {found!r} != {want!r}"
+        for column, (found, want) in expected.items()
+        if found != want
+    ]
+
+
 def check_reference_page_and_fonts(repo_root: Path, brands: list[dict[str, object]]) -> list[str]:
     """Verify ``docs/reference/index.md`` values and vendored font SHA-256 hashes."""
     errors: list[str] = []
@@ -291,19 +324,7 @@ def check_reference_page_and_fonts(repo_root: Path, brands: list[dict[str, objec
     if ref_md.is_file():
         text = ref_md.read_text(encoding="utf-8")
         for brand in brands:
-            accent: dict[str, str] = brand["accent"]  # type: ignore[assignment]
-            btype: dict[str, str] = brand["type"]  # type: ignore[assignment]
-            mark: dict[str, str] = brand["mark"]  # type: ignore[assignment]
-            for token in (
-                str(brand["name"]),
-                str(brand["tagline"]),
-                accent["light"],
-                accent["dark"],
-                str(btype["primary"]),
-                mark["name"],
-            ):
-                if token not in text:
-                    errors.append(f"docs/reference/index.md: missing decided token {token!r}")
+            errors.extend(_check_summary_row(text, brand))
     fonts_dir = repo_root / "docs" / "assets" / "fonts"
     if fonts_dir.is_dir():
         for vendor_file in sorted(fonts_dir.glob("*/vendor.json"))[:32]:
@@ -358,6 +379,8 @@ def check_brand_values(repo_root: Path) -> list[str]:
 def is_external_url(raw_url: str) -> bool:
     """Return True if ``raw_url`` points to a remote host or protocol-relative URL."""
     candidate = raw_url.strip().strip("'\"")
+    if not candidate.lower().startswith("data:"):
+        candidate = candidate.replace("\\", "/")  # browsers read a backslash as a slash
     if not candidate or candidate.startswith(("#", "data:", "blob:", "mailto:", "tel:")):
         return False
     if candidate.startswith("//"):
@@ -380,6 +403,10 @@ def scan_css_text(css_text: str, source_label: str) -> list[str]:
         target = match.group(2).strip()
         if is_external_url(target):
             errors.append(f"{source_label}: external CSS url({target!r})")
+    for image_set in CSS_IMAGE_SET_RE.finditer(cleaned):
+        for match in CSS_STRING_RE.finditer(CSS_URL_RE.sub("", image_set.group(1))):
+            if is_external_url(match.group(2)):
+                errors.append(f"{source_label}: external CSS image-set {match.group(2)!r}")
     return errors
 
 
@@ -392,6 +419,8 @@ def scan_js_text(js_text: str, source_label: str) -> list[str]:
         if url in ALLOWED_JS_NAMESPACES:
             continue
         errors.append(f"{source_label}: external URL in script {url!r}")
+    for match in JS_EXTERNAL_TEMPLATE_RE.finditer(cleaned):
+        errors.append(f"{source_label}: external URL in script {match.group(1)!r}")
     return errors
 
 
@@ -444,6 +473,9 @@ class _ExternalLoadHTMLParser(HTMLParser):
             self._check_srcset_value(tag, attr_map["srcset"])
         elif tag == "link":
             self._check_link_tag(attr_map)
+            self._check_srcset_value(tag, attr_map.get("imagesrcset", ""))
+        elif tag == "iframe" and attr_map.get("srcdoc"):
+            self._check_srcdoc(attr_map["srcdoc"])
         elif tag == "meta" and attr_map.get("http-equiv", "").lower() == "refresh":
             m = META_REFRESH_URL_RE.search(attr_map.get("content", ""))
             if m and is_external_url(m.group(2)):
@@ -455,6 +487,17 @@ class _ExternalLoadHTMLParser(HTMLParser):
             candidate = item.strip().split(" ")[0]
             if candidate and is_external_url(candidate):
                 self.errors.append(f"{self.source_label}: external <{tag} srcset={candidate!r}>")
+
+    def _check_srcdoc(self, srcdoc: str) -> None:
+        """Scan the page held in ``<iframe srcdoc>``; a frame inside that page is refused."""
+        label = f"{self.source_label} <iframe srcdoc>"
+        if "srcdoc" in srcdoc.lower():
+            self.errors.append(f"{label}: nested srcdoc is not checked")
+            return
+        inner = _ExternalLoadHTMLParser(label, self.canonical_prefix)
+        inner.feed(srcdoc)
+        inner.close()
+        self.errors.extend(inner.errors)
 
     def _check_link_tag(self, attr_map: dict[str, str]) -> None:
         """Reject external ``<link>`` loads while permitting own canonical URLs."""

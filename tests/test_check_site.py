@@ -73,6 +73,27 @@ class BrandValuesTest(unittest.TestCase):
             self.assertTrue(any("tekmora: tagline" in err for err in errors), errors)
             self.assertTrue(any("vidiko: type.primary" in err for err in errors), errors)
 
+    def test_summary_table_drift_fails(self) -> None:
+        """Negative and boundary tests: each summary column and the row itself are compared."""
+        cases = (
+            ("| `#9C4221` | `#F07A48` |", "| `#123456` | `#F07A48` |", "Plurano light accent"),
+            ("Equal peers from the start:", "Equal peers:", "Plurano focus"),
+            ("| Evidence before compute. |", "| Evidence first. |", "Tekmora tagline"),
+            ("| `Space Grotesk` |", "| `DM Sans` |", "Tekmora primary type"),
+            ("| `Raster` (", "| `Horos` (", "Vidiko mark"),
+            ("| [Vidiko](../brand/vidiko.md) | video organisation |", "| Vidiko | video organisation |", "for Vidiko, found 0"),
+        )
+        for old, new, message in cases:
+            with self.subTest(message), tempfile.TemporaryDirectory() as raw:
+                root = self._copy_minimal_repo(Path(raw))
+                page = root / "docs" / "reference" / "index.md"
+                text = page.read_text(encoding="utf-8")
+                self.assertEqual(text.count(old), 1)
+                page.write_text(text.replace(old, new), encoding="utf-8")
+                errors = check_site.check_brand_values(root)
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn(message, errors[0])
+
     def test_private_repository_regression_fails(self) -> None:
         """Negative test: reverting plurano.md back to 'private repository' fails."""
         with tempfile.TemporaryDirectory() as raw:
@@ -161,6 +182,12 @@ class SiteExternalLoadsTest(unittest.TestCase):
             '<img src="local.png" srcset="local.png 1x, https://cdn.example.com/2x.png 2x">',
             '<meta http-equiv="refresh" content="0; url=https://example.com/">',
             '<div style="background-image: url(https://cdn.example.com/bg.png)"></div>',
+            '<link rel="preload" as="image" imagesrcset="https://cdn.example.com/2x.png 2x">',
+            '<img src="\\\\cdn.example.com\\a.png">',
+            "<iframe srcdoc=\"<img src='https://cdn.example.com/a.png'>\"></iframe>",
+            "<iframe srcdoc=\"<iframe srcdoc='x'></iframe>\"></iframe>",
+            '<style>.a { background: image-set("https://cdn.example.com/a.png" 1x); }</style>',
+            "<script>fetch(`https://api.example.com/${name}`);</script>",
             '<pre class="mermaid">flowchart TD; A-->B;</pre>',
             '<a data-md-component="source" href="https://github.com/plurano/design-system">R</a>',
         )

@@ -80,7 +80,7 @@ function createEl(tag, attrs = {}, children = []) {
 
 /** Copy a hex value, show it on the button for 1.6 s and announce success or failure. */
 async function copyHexToClipboard(hex, button, announce) {
-  const original = button.textContent;
+  const original = `Copy ${hex}`;
   try {
     if (!navigator.clipboard || !navigator.clipboard.writeText) {
       throw new Error("clipboard unavailable");
@@ -89,8 +89,8 @@ async function copyHexToClipboard(hex, button, announce) {
     button.textContent = `Copied ${hex}`;
     announce(`Copied ${hex} to clipboard.`);
   } catch {
-    announce(`Select and copy ${hex} manually (clipboard permission unavailable).`);
-    return;
+    button.textContent = `Copy failed: select ${hex}`;
+    announce(`Copy failed. Select ${hex} on the page and copy it by hand.`);
   }
   window.setTimeout(() => {
     if (button.isConnected) {
@@ -119,7 +119,7 @@ function buildSwatchCard(brand, mode, surfacePalette, announce) {
   const copyBtn = createEl("button", {
     type: "button",
     className: "ds-copy-btn",
-    "aria-label": `Copy ${brand.name} ${mode} accent ${hex}`,
+    "aria-label": `Copy ${hex}, ${brand.name} ${mode} accent`,
     text: `Copy ${hex}`,
   });
   copyBtn.addEventListener("click", () => {

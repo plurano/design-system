@@ -1021,6 +1021,26 @@
   outline-offset: 0.12rem;
 }
 
+/* These areas are dark in both schemes, so the ring takes the light accent there. */
+.md-header,
+.md-tabs,
+.md-footer,
+.md-typeset .ds-hero {
+  --ds-focus: var(--ds-hero-accent);
+}
+
+/* The theme colours the ring of these links and of the scheme switch itself. */
+.md-footer a:focus-visible,
+.md-header .md-option.focus-visible + label,
+.md-typeset .ds-hero a:focus-visible {
+  outline-color: var(--ds-focus);
+}
+
+/* The search results open from the header but follow the page's scheme. */
+.md-search__output {
+  --ds-focus: var(--ds-accent);
+}
+
 .md-typeset .ds-sample-btn:focus-visible {
   outline: 0.12rem solid var(--stage-ink);
   outline-offset: 0.14rem;

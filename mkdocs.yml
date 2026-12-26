@@ -4,7 +4,7 @@ site_description: "Decided brand platforms, colour and typography previews for t
 repo_url: https://github.com/plurano/design-system
 repo_name: plurano/design-system
 edit_uri: edit/main/docs/
-copyright: 'Code and docs: EUPL-1.2 (<a href="https://github.com/plurano/design-system/blob/main/LICENSE">LICENSE</a>); vendored fonts: SIL OFL 1.1; names and marks excluded (trademark policy open).'
+copyright: 'Code: EUPL-1.2 (<a href="https://github.com/plurano/design-system/blob/main/LICENSE">LICENSE</a>); vendored fonts: SIL OFL 1.1; names and marks excluded (trademark policy open).'
 
 docs_dir: docs
 site_dir: site
