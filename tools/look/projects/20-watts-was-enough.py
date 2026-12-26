@@ -49,7 +49,6 @@ class TwentyWatts(Project):
     peak = -61
     mark = (66, -58)
     span = (0, 127)
-    whole = 129
     more = [(8, "mushrooms", 1), (38, "fern", 1), (64, "tray", 1)]
     more_w = 82
 

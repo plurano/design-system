@@ -20,6 +20,7 @@ class Golusoris(Project):
     deep16 = ("#686080", "#484060", "#302840")
     deep = ("#6d6484", "#2a2138")
     span = (4, 124)
+    whole = 124  # the full hero, no free columns: README and share picture stay as they are
     mark = (48, -58)
     cuts = (24, 46, 68)
     seam = 68

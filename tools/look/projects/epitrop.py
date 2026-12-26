@@ -31,7 +31,6 @@ class Epitrop(Project):
     peak = -60
     mark = (76, -56)
     span = (-30, 127)
-    whole = 129
     more = [(6, "lantern", 1)]
     more_w = 72
 
