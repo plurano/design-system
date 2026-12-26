@@ -88,6 +88,14 @@ def check_file(place, path):
         raise LookError(f"{path}: {used} bytes, limit {place.limit}")
 
 
+def check_filled(path):
+    """A square sign has no transparent spot: the service would show its own background there."""
+    with Image.open(path) as back:
+        lowest = back.convert("RGBA").getextrema()[3][0]
+    if lowest < 255:
+        raise LookError(f"{path}: the picture has a transparent spot (alpha {lowest})")
+
+
 def guide(place, image):
     """Copy with the safe boxes in green, the covered boxes in red and the crop in blue."""
     out = image.convert("RGB")
@@ -116,6 +124,8 @@ def build(name, out, table):
     signs = marks.files(p)
     for sign, svg in signs.items():
         write(folder / "mark" / sign, svg)
+        if sign in marks.PLAIN or sign == marks.MASKABLE[0]:
+            check_filled(folder / "mark" / f"{sign}.png")
     (folder / "guides").mkdir(exist_ok=True)
     for place in table:
         path = folder / f"{place.file}.png"

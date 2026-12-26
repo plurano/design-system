@@ -163,6 +163,28 @@ class Signs(unittest.TestCase):
                 rows = ["k" * 32 if i == y else "." * 32 for i in range(32)]
                 self.assertEqual(marks.cut(rows, pal, 16), lost)
 
+    def test_transparent_spot_is_refused(self):
+        """one see-through pixel in a square sign is named"""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "sign.png"
+            image = Image.new("RGBA", (8, 8), (10, 20, 30, 255))
+            image.save(path)
+            kit.check_filled(path)
+            image.putpixel((7, 7), (10, 20, 30, 254))
+            image.save(path)
+            with self.assertRaisesRegex(LookError, "transparent spot"):
+                kit.check_filled(path)
+
+    def test_open_edge_stops_the_build(self):
+        """the sky of the signs as it was, too small for the app icon"""
+        small = '<path fill="url(#s)" d="M14-9h30v35H14z"/>'
+        defs, body = kit.load_project("vidiko").sign()
+        look = mock.patch.object(
+            type(kit.load_project("vidiko")), "sign", lambda _: (defs, small + body.split("/>", 1)[1])
+        )
+        with tempfile.TemporaryDirectory() as folder, look, self.assertRaisesRegex(LookError, "transparent spot"):
+            kit.build("vidiko", folder, places.load_places())
+
     def test_cut_sign_is_refused(self):
         """a sign cell in the corner stops the build"""
         rows, pal = marks.read("vmafx", 32)

@@ -181,11 +181,11 @@ def sign():
         + fade("y", "#ffcf5e", "#f0a93a")
         + fade("gr", "#5fbf62", "#2c8154")
     )
-    b += sign_cloud(24.500, 11) + '<path fill="#9db4d6" opacity=".7" d="M22 23.500Q28 17 32 19.500T44 17V24H22z"/>'
+    b += sign_cloud(24.500, 11) + '<path fill="#9db4d6" opacity=".7" d="M22 23.500Q28 17 32 19.500T45 17V24H22z"/>'
     b += '<path fill="url(#m)" d="M16 7 20 11.200 22.300 14.500 25 17 30.200 23.800H14V7z"/><path fill="#3f2f5e" opacity=".55" d="M16 15 18.500 17.500 20.500 23.800H25L21 18.500 19.500 14.500z"/><path fill="#c98a7c" opacity=".7" d="M22.500 16.500 25 19 28 23.800H26.500z"/>'
     b += '<path fill="url(#n)" d="M16 7 20 11.200 22.300 14.500 23.600 15.800 21.800 15.500 20.500 13.900 19.800 16.800 18.200 14.300 17 17.300 16 15.200 14 17V7z"/><path fill="#8ea3e0" opacity=".6" d="M16 7 20 11.200 22.300 14.500 20.500 13.900 18.500 11z"/>'
     b += '<path fill="#4a2f38" d="M16 1.200q.45-.500.900 0V8H16z"/><path fill="url(#f)" d="M16.900 1.300q2 1 3.600.2t3.500.2L22.400 3.300 24 5.200q-1.900-.8-3.500 0t-3.600 0z"/>'
-    b += '<path fill="url(#gr)" d="M14 23.300q3-.7 6-.2t7-.2T44 23.200V25H14z"/><path fill="url(#y)" d="M14 24.600H44V44H14z"/><path fill="#fff" opacity=".45" d="M14 24.600H44v.4H14z"/><path stroke="#5a3a2c" stroke-width=".6" stroke-linecap="round" d="M19.500 25v2.800M22.500 25v1.500M25.500 25v2.800M28.500 25v1.500M31.500 25v2.800"/>'
+    b += '<path fill="url(#gr)" d="M14 23.300q3-.7 6-.2t7-.2T45 23.200V25H14z"/><path fill="url(#y)" d="M14 24.600H45V45H14z"/><path fill="#fff" opacity=".45" d="M14 24.600H45v.4H14z"/><path stroke="#5a3a2c" stroke-width=".6" stroke-linecap="round" d="M19.500 25v2.800M22.500 25v1.500M25.500 25v2.800M28.500 25v1.500M31.500 25v2.800"/>'
     b += '<path fill="#1f6b50" d="M28 15.800 30.600 20.200H29.800L31.600 23.700H24.400L26.200 20.200H25.400z"/><path fill="#58b45c" d="M28 15.800V23.700H24.400L26.200 20.200H25.400z"/>'
     return d, b
 
