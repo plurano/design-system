@@ -11,7 +11,7 @@ FISH = [(130, -8), (190, -10)]
 class Pelorus(Project):
     """early morning at the pier: the leap, the sighting instrument, mooring posts"""
 
-    name, tag, org = "pelorus", "clean frames before the encoder", "vmafx"
+    name, tag, org = "pelorus", "clean frames before the encoder", "vidiko"
     says = "Cleans up video on the graphics card before the encoder sees it."
     accent = "#1c8884"
     ink = "#0c2440"
