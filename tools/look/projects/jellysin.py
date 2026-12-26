@@ -32,7 +32,7 @@ class Jellysin(Project):
     items = [(-9, "grass", 1), (35, "coral", 1), (52, "grass", 2), (95, "coral", 2), (112, "grass", 1)]
 
     def hero_old(self, era, c, v):
-        """bubbles and fish where nothing covers the name, then the jellyfish"""
+        """bubbles and fish where nothing covers the name"""
         for name, spots in (("bubble", BUBBLES), ("fish", FISH)):
             for x, y in spots:
                 sp = self.sp(name, era)

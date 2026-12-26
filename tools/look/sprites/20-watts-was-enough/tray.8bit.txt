@@ -1,0 +1,11 @@
+pal H=27 J=2A W=17 j=1A k=0F o=0A w=07
+....................
+..kk.kkk.kkk.kkk.kk.
+.kJJkkJJkkJJkkJJkJjk
+..kkokkkokkkokkkokk.
+.kkkkkkkkkkkkkkkkkk.
+kHHHHHHHHHHHHHHHHHHk
+kHWWWWWWWWWWWWWWWWwk
+kHWWWWWWWWWWWWWWWWwk
+kHwwwwwwwwwwwwwwwwwk
+.kkkkkkkkkkkkkkkkkk.

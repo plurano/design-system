@@ -1,0 +1,16 @@
+pal N=00 P=30 k=0F o=10 u=16 y=28
+...........
+.kkk.......
+kyyyk......
+yyyyyk.....
+yyuyyk.kkk.
+yyyyykkPPPk
+kyyyk.kPPPk
+.kkkk..kkk.
+...kk...k..
+....kk..k..
+...kkkkkk..
+..kookkook.
+..koNNNNNk.
+..koNNNNNk.
+...kkkkkk..

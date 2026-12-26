@@ -61,6 +61,10 @@ class Sheet:
         """a line of text from its upper left corner"""
         self.d.text((x, y), text, font=font(size, bold), fill=fill)
 
+    def fit(self, text, size, width):
+        """the size at which a bold line of text stays inside a width"""
+        return min(size, size * width / self.d.textlength(text, font=font(size, True)))
+
     def label(self, x, y, text, fill="#57606a"):
         """the small grey line that names a place"""
         self.text(x, y, text, 14, fill)
@@ -189,7 +193,8 @@ def posts(s, y, p):
     s.put("discord-invite", 40, y + 770, 3, 8)
     s.box(280, y + 840, 160, 220, "#2f3239", 8)
     s.put("mark/64-round", 328, y + 858)
-    s.d.text((360, y + 944), p.name, font=font(18, True), fill="#f2f3f5", anchor="mm")
+    size = s.fit(p.name, 18, 144)
+    s.d.text((360, y + 944), p.name, font=font(size, True), fill="#f2f3f5", anchor="mm")
     s.box(300, y + 968, 120, 10, "#4a4e57", 5)
     s.box(300, y + 1010, 120, 32, "#5a78d8", 5)
     s.label(740, y + 742, "Site hero, 1440 x 560 at one half")

@@ -1,0 +1,11 @@
+pal 2=#588858 3=#f8b078 4=#a8d878 5=#b87048 6=#78b068 7=#985028 8=#582008 W=#a86038 k=#281820
+....................
+..kk.kkk.kkk.kkk.kk.
+.k44kk44kk44kk44k46k
+..kk2kkk2kkk2kkk2kk.
+.kkkkkkkkkkkkkkkkkk.
+k333333333333333333k
+k37WWW7W5W7WWW75WW8k
+k3W57WWW7W5W7WWW758k
+k388888888888888888k
+.kkkkkkkkkkkkkkkkkk.

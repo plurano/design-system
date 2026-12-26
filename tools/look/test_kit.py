@@ -227,6 +227,36 @@ class Build(unittest.TestCase):
                 with self.subTest(project=name, size=(shape.w, shape.h)):
                     self.assertGreaterEqual(min(left - x, top - y, x + w - right, y + h - bottom), -0.1)
 
+    def test_whole_scene_is_shown_in_every_shape(self):
+        """two columns stay free right of the hero, unless the project sets its own width"""
+        for name in kit.PROJECTS:
+            p = kit.load_project(name)
+            for shape, s in shapes.SHAPES.items():
+                with self.subTest(project=name, shape=shape):
+                    seen = s.w // s.side - shapes.view(p, shape).hx
+                    self.assertGreaterEqual(seen, p.whole or p.span[1] + 2)
+        p = copy.copy(kit.load_project("torcul"))
+        p.whole = 100
+        s = shapes.SHAPES["discord-banner"]
+        self.assertEqual(s.w // s.side - shapes.view(p, "discord-banner").hx, 122)
+
+    def test_long_name_takes_two_lines(self):
+        """larger letters than on one line, ink inside the box of the name; three lines are refused"""
+        p = copy.copy(kit.load_project("goenvoy"))
+        p.name, p.lines = "twenty-letters-long", ()
+        for name, shape in shapes.SHAPES.items():
+            p.lines = ()
+            one = shapes.title(p, shape)[2]
+            p.lines = ("twenty", "letters long")
+            path, (x, y, w, h) = shapes.words(p, shape)
+            left, top, right, bottom = ink(path)
+            with self.subTest(shape=name):
+                self.assertGreater(shapes.title(p, shape)[2], one)
+                self.assertGreaterEqual(min(left - x, top - y, x + w - right, y + h - bottom), -0.1)
+        p.lines = ("a", "b", "c")
+        with self.assertRaisesRegex(LookError, "one or two lines"):
+            shapes.title(p, shapes.SHAPES["readme"])
+
     def test_id_given_twice_is_refused(self):
         """a project that takes the id of the rim would lose its round corners"""
         kit.check_ids('<path id="rim"/><path id="sky"/>')
@@ -355,6 +385,13 @@ class Share(unittest.TestCase):
         path = self.out / "share.md"
         path.write_text(path.read_text("utf-8") + path.read_text("utf-8").splitlines()[-1] + "\n", "utf-8")
         self.assertEqual(self.run_kit("share-check"), 1)
+
+    def test_project_named_twice_is_refused(self):
+        """the same picture would be on the list two times"""
+        self.assertEqual(self.run_kit("share", "vidiko", "vidiko"), 1)
+        self.assertFalse((self.out / "share.md").exists())
+        self.run_kit("share", "vidiko")
+        self.assertEqual(self.run_kit("share-check", "vidiko", "vidiko"), 1)
 
     def test_wrong_size_and_missing_picture_are_refused(self):
         """nothing gets on the list that GitHub would not take"""

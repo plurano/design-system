@@ -1,0 +1,17 @@
+pal N=00 P=30 k=0F o=10 y=28
+...kk...
+.kNNNNk.
+kNNNNNNk
+kNPPyyNk
+kNPPyyNk
+kNyyyyNk
+kNyyyyNk
+kNNNNNNk
+.kkkkkk.
+..koNk..
+..koNk..
+..koNk..
+..koNk..
+..kkkk..
+.kNNNNk.
+..kkkk..
