@@ -119,7 +119,7 @@ class Plurano(Project):
             + fade("orange", "#ffaf55", "#e0612c")
             + fade("rust", "#cd6947", "#923526")
         )
-        s = rect(12, -10, 32, 55, "url(#sun)")
+        s = rect(12, -13, 33, 58, "url(#sun)")
         s += box(21.1, 9.5, 9.4, 13, "url(#rust)", 1.1)
         s += poly("M10 9.5H20.4V14H21.5a2.8 2.8 0 1 1 0 4H20.4V22.5H10Z", "url(#orange)", EDGE)
         s += '<path stroke="#ffdaa1" stroke-width=".8" d="M15 10.6h4.5M22.4 10.6h7"/><path fill="#873428" d="M22 20.5h8V22h-8Z"/>'

@@ -126,7 +126,7 @@ class Palettes(unittest.TestCase):
         with mock.patch.object(shapes, "STEPS", (steps[0] - 1, *steps[1:])):
             with self.assertRaisesRegex(LookError, "outside the palette of part 0"):
                 kit.check_old_side(p, "readme")
-        self.assertEqual(shapes.corners(shapes.SHAPES["post"]), [])
+        self.assertEqual(shapes.corners(shapes.SHAPES["post-square"]), [])
 
     def test_see_through_pixel_is_foreign(self):
         """a half transparent pixel is a blurred edge, a clear one a gap"""
@@ -220,6 +220,31 @@ class Build(unittest.TestCase):
                 left, top, right, bottom = ink(path)
                 with self.subTest(project=name, size=(shape.w, shape.h)):
                     self.assertGreaterEqual(min(left - x, top - y, x + w - right, y + h - bottom), -0.1)
+
+    def test_id_given_twice_is_refused(self):
+        """a project that takes the id of the rim would lose its round corners"""
+        kit.check_ids('<path id="rim"/><path id="sky"/>')
+        p = kit.load_project("goenvoy")
+        svg = shapes.draw(p, "readme").svg.replace("<defs>", '<defs><linearGradient id="rim"/>', 1)
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(LookError, "id given twice: rim"):
+            kit.write(Path(tmp) / "readme", svg)
+
+    def test_app_icon_is_filled_to_its_edges(self):
+        """the largest margin of all signs: a sky that starts too low leaves a clear strip at the top"""
+        file = marks.MASKABLE[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / f"{file}.png"
+            for name in kit.PROJECTS:
+                with self.subTest(project=name):
+                    path.write_bytes(kit.render(marks.files(kit.load_project(name))[file]))
+                    kit.check_filled(path)
+            p = copy.copy(kit.load_project("design-system"))
+            defs, body = p.sign()
+            low = f'{defs}<clipPath id="low"><path d="M0-10H45V45H0z"/></clipPath>'
+            p.sign = lambda: (low, f'<g clip-path="url(#low)">{body}</g>')
+            path.write_bytes(kit.render(marks.files(p)[file]))
+            with self.assertRaisesRegex(LookError, "transparent spot"):
+                kit.check_filled(path)
 
     def test_two_runs_give_identical_files(self):
         """same source, same bytes"""

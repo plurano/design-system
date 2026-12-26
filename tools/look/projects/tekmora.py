@@ -146,7 +146,7 @@ class Tekmora(Project):
         """Pair the open dome with one star in the square evening sky."""
         d = fade("dusk", "#587bcb", "#f9c5b7") + BLUE + HALO
         s = (
-            rect(12, -10, 32, 55, "url(#dusk)")
+            rect(12, -13, 33, 58, "url(#dusk)")
             + '<circle cx="23.5" cy="5.5" r="7" fill="url(#halo)"/><path fill="#fffbc8" stroke="#fff" stroke-width=".5" d="M23.5 2Q24 5 27 5.5Q24 6 23.5 9Q23 6 20 5.5Q23 5 23.5 2Z"/>'
         )
         s += rect(4, 20, 22.5, 7.5, "#b7bade", EDGE) + rect(12.5, 22, 5, 5.4, "#ffe26f", EDGE)

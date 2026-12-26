@@ -110,7 +110,7 @@ class DesignSystem(Project):
     def sign(self):
         """Show the four sails and their brass fastener against the morning sky."""
         d = paints() + fade("day", "#82cdf4", "#ffefcd")
-        b = rect(12, -10, 32, 55, "url(#day)")
+        b = rect(12, -13, 33, 58, "url(#day)")
         for j in (0, 1):
             b += f'<g transform="translate(16 16) rotate({90 * j})">'
             b += poly("M0 0 8-12.5 12.5-8 7-2 3-1Z", f"url(#p{j})", EDGE)
