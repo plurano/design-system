@@ -83,6 +83,8 @@ def load_places(path=PLACES):
     """all rows of the table, checked"""
     try:
         places = [Place(**row) for row in tomllib.loads(path.read_text("utf-8"))["place"]]
+    except tomllib.TOMLDecodeError as exc:
+        raise LookError(f"{path}: not valid TOML: {exc}") from exc
     except (TypeError, KeyError) as exc:
         raise LookError(f"{path}: missing or unknown field: {exc}") from exc
     if len({p.id for p in places}) != len(places):
@@ -94,7 +96,7 @@ def load_places(path=PLACES):
 
 HEAD = """# Picture sizes
 
-Every project has a picture kit: one small world, arranged anew for each place where people meet the project. This page lists every place with its exact size, safe area, crop and file limit, and the source of each number.
+A picture kit is one small world for a project, arranged anew for each place where people meet it. The projects drawn so far are the files in `tools/look/projects/`. This page lists every place with its exact size, safe area, crop and file limit, and the source of each number.
 
 This page is generated. Change `tools/look/places.toml`, then run `uv run tools/look/kit.py table`.
 

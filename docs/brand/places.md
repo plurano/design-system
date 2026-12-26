@@ -1,6 +1,6 @@
 # Picture sizes
 
-Every project has a picture kit: one small world, arranged anew for each place where people meet the project. This page lists every place with its exact size, safe area, crop and file limit, and the source of each number.
+A picture kit is one small world for a project, arranged anew for each place where people meet it. The projects drawn so far are the files in `tools/look/projects/`. This page lists every place with its exact size, safe area, crop and file limit, and the source of each number.
 
 This page is generated. Change `tools/look/places.toml`, then run `uv run tools/look/kit.py table`.
 
