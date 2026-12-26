@@ -22,7 +22,7 @@ class SnatchArr(Project):
     deep16 = ("#586888", "#384060", "#202840")
     deep = ("#56647e", "#1c2236")
     farw = 96
-    tagw = 0.95
+    tagw = 0.74
     cuts = (28, 54, 80)
     seam = 80
     mark = (61, -61)
