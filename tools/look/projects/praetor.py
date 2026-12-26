@@ -23,7 +23,7 @@ class Praetor(Project):
     deep16 = ("#887870", "#585060", "#383048")
     deep = ("#807068", "#2a2036")
     farw = 96
-    tagw = 0.95
+    tagw = 0.7
     cuts = (28, 54, 80)
     seam = 80
     mark = (58, -56)
