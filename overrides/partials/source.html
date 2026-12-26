@@ -1,0 +1,16 @@
+{#-
+  Repository link in the header. Material for MkDocs marks this link with
+  data-md-component="source", and its script then asks api.github.com for stars
+  and releases on every page view. This copy leaves the marker out, so the site
+  makes no request to another host.
+  Origin: Material for MkDocs, templates/partials/source.html (MIT).
+-#}
+<a href="{{ config.repo_url }}" title="{{ lang.t('source') }}" class="md-source">
+  <div class="md-source__icon md-icon">
+    {% set icon = config.theme.icon.repo or "fontawesome/brands/git-alt" %}
+    {% include ".icons/" ~ icon ~ ".svg" %}
+  </div>
+  <div class="md-source__repository">
+    {{ config.repo_name }}
+  </div>
+</a>
