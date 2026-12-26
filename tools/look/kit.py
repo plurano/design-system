@@ -61,14 +61,16 @@ def allowed(era, colour):
 
 
 def foreign(era, pixel):
-    """Is the pixel visible and not a full colour of its machine? The cut corners are fully transparent."""
-    return pixel[3] != 0 and (pixel[3] != 255 or not allowed(era, pixel[:3]))
+    """Is the pixel transparent, half transparent or not a colour of its machine?"""
+    return pixel[3] != 255 or not allowed(era, pixel[:3])
 
 
 def check_old_side(p, name):
-    """Every pixel of the three old parts has a colour of its machine: no blur, no mixed edge."""
+    """Every pixel of the three old parts has a colour of its machine: no blur, no mixed edge, no gap."""
     image = Image.open(io.BytesIO(render(shapes.draw(p, name, text=False).svg))).convert("RGBA")
     s = shapes.SHAPES[name].side
+    for box in shapes.corners(shapes.SHAPES[name]):
+        image.paste(next(iter(DMG.values())), box)  # the rim cuts these cells; any other gap is a fault
     for era, first, last in shapes.view(p, name).spans():
         if era > 2:
             continue

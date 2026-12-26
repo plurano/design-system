@@ -1,0 +1,9 @@
+pal B=1C D=0C W=30 e=0F k=0F
+....kkk.....
+...kDDDk..k.
+..kDBBBBkkDk
+.kBeBBBBBDDk
+..kWWWWBkkDk
+...kkWWk..k.
+.....kk.....
+............

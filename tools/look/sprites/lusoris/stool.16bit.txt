@@ -1,0 +1,15 @@
+pal 1=#f8c880 2=#a86030 3=#583028 A=#e8a860 B=#c07838 C=#804828 k=#302030
+..............
+.kkkkkkkkkkkk.
+k1111111AAAAAk
+k2B2B2B2B2B2Bk
+.k2Bkkkkkk3Ck.
+.kB2k....kC3k.
+.k2Bk....k3Ck.
+.kB2kkkkkkC3k.
+.k2B3C3C3C3Ck.
+.kB2kkkkkkC3k.
+.k2Bk....k3Ck.
+.kB2k....kC3k.
+.k2Bk....k3Ck.
+..kk......kk..

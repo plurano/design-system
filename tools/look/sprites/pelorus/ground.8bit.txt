@@ -1,0 +1,13 @@
+pal a=2C b=1C c=3C d=0C
+cccccccccc....cccccccc..
+cccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaaaaaaaa
+aaacccccccaaaaaaaaaaaaaa
+aaaabbbbbaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaccccccaa
+aaaaaaaaaaaaaaaaabbbbaaa
+bbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbcccccbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbb
+ccccbbbbbbbbbbbbbbbccccb
+dddddddddddddddddddddddd

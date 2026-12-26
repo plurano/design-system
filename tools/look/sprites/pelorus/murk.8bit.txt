@@ -1,0 +1,13 @@
+pal m=00 n=1C o=31 q=10
+qqqqqq...qqqqqqqq...qqqq
+qqqqqqqqqqqqqqqqqqqqqqqq
+mnmnmnmnmnmnmnmnonmnmnmn
+nmomnmnmnmnmnmnmnmnmnmnm
+mnmnmnmnmnmnmnmqqnmnmnon
+nmnmnmnmnonmnmnmnmnmnmnm
+mnmnmnmnmnmnmnmnmnmnmnmn
+nmnmnmnmqqnmnmnmnmnmomnm
+mnmnmomnmnmnmnmnmnmnmnmn
+nmnmnmnmnmnmnonmnmnmnmnm
+momnmnmnmnmnmnmnmomnmnmn
+nmnmnmnmnmnmnmnmnmnmnmnm

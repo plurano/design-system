@@ -1,0 +1,16 @@
+pal R=16 Y=38 a=26 k=0F r=06 s=00
+..................
+.....kkkkkkkk.....
+....kssssssssk....
+....kskkkkkksk....
+....ksk....ksk....
+.kkkkkkkkkkkkkkkk.
+kaaaaaaaaaaaaaaaak
+kRRRRRRRRRRRRRRRRk
+kRRRRRRRYYRRRRRRRk
+krrrrrrrYYrrrrrrrk
+kRRRRRRRRRRRRRRRRk
+kRRRRRRRRRRRRRRRRk
+kRRRRRRRRRRRRRRRRk
+kRRRRRRRRRRRRRRRRk
+.kkkkkkkkkkkkkkkk.

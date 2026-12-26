@@ -1,0 +1,16 @@
+pal 9=#a02838 R=#d84840 Y=#f8d060 a=#f87860 b=#b0b8c8 k=#302030 r=#982838 s=#8088a0
+..................
+.....kkkkkkkk.....
+....kbbbbbsssk....
+....kbkkkkkksk....
+....kbk....ksk....
+.kkkkkkkkkkkkkkkk.
+kaaaaaaaaaaaaaaaak
+kRaRaRaRRRRRRRR99k
+kaRaRaRaYYRRRRR99k
+krrrrrrrYYrrrrrrrk
+kRRRRRRRRRRRRRR99k
+kR9R9R9R9R9R9R999k
+k9R9R9R9R9R9R9R99k
+kR9R9R9R9R9R9R999k
+.kkkkkkkkkkkkkkkk.
