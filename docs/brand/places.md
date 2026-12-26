@@ -18,7 +18,7 @@ Leave out the project name to build all projects. For each project you get:
 - `guides/`: each place with the safe area in green, covered parts in red and the crop in blue
 - `sheet.png`: the pictures in drawn pages, at exact size or at a whole fraction of it
 
-The command stops when a picture has the wrong size, a file is too large, a name or a sign leaves the safe area, or the old side of a picture uses a colour that its machine did not have. `make test` runs the quick tests, and `make test-pictures` runs all of them in about four minutes.
+The command stops when a picture has the wrong size, a file is too large, a name or a sign leaves the safe area, or the old side of a picture uses a colour that its machine did not have. `make test` runs the quick tests, and `make test-pictures` runs all of them in one to four minutes.
 
 ## Share pictures for GitHub
 

@@ -27,7 +27,7 @@ test: build
 	@python3 -m unittest discover -s tests -p "test_*.py"
 	@echo "test: picture kit, quick part (tools/look/test_kit.py)"
 	@LOOK_QUICK=1 uv run tools/look/test_kit.py
-	@echo "test: the skipped kit tests build every picture or ask GitHub (4 minutes); before a change of tools/look lands run: praetorctl admit --remote --label test -- make test-pictures"
+	@echo "test: the skipped kit tests take longer or ask GitHub (all: 1 to 4 minutes, needs rsvg-convert); before a change of tools/look lands run: make test-pictures"
 
 test-pictures:
 	@uv run tools/look/test_kit.py

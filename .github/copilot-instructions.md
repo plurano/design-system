@@ -82,7 +82,7 @@ Register follows the audience, then the task label of your brief (`register:` in
 ```bash
 # Fast local test suite
 make test            # site check + quick kit tests; verify-all runs it
-make test-pictures   # all kit tests, ~4 min, needs rsvg-convert + GitHub; run remote before tools/look change lands
+make test-pictures   # all kit tests, 1 to 4 min, needs rsvg-convert + GitHub; run before tools/look change lands
 
 # Recompile and verify cross-agent context outputs
 praetorctl compile-context --verify
