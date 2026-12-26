@@ -1,0 +1,9 @@
+pal p=0F r=16 s=06
+prrr...rr
+prrrrrrrr
+prrrrrrrr
+psrrrsrrs
+p.sss.ss.
+p........
+p........
+p........

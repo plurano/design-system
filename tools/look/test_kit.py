@@ -1,0 +1,137 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["fonttools==4.69.1", "pillow==13.0.0"]
+# ///
+"""Tests of the picture kit: uv run tools/look/test_kit.py"""
+
+import contextlib
+import copy
+import io
+import tempfile
+import unittest
+from dataclasses import replace
+from pathlib import Path
+from unittest import mock
+
+from PIL import Image
+
+import eras
+import kit
+import marks
+import places
+import shapes
+from eras import LookError
+
+
+def quiet(call, *args):
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        return call(*args)
+
+
+def contents(folder):
+    return {str(f.relative_to(folder)): f.read_bytes() for f in Path(folder).rglob("*") if f.is_file()}
+
+
+class Table(unittest.TestCase):
+    def setUp(self):
+        self.places = {p.id: p for p in places.load_places()}
+
+    def test_page_matches_the_table(self):
+        self.assertEqual(places.PAGE.read_text("utf-8"), places.page_text(list(self.places.values())))
+
+    def test_safe_box_on_covered_box_is_refused(self):
+        p = self.places["discord-invite"]
+        places.check_place(replace(p, safe=[[600, 200, 80, 680]]))
+        with self.assertRaisesRegex(LookError, "covered"):
+            places.check_place(replace(p, safe=[[600, 200, 81, 680]]))
+
+    def test_safe_box_outside_the_crop_is_refused(self):
+        with self.assertRaisesRegex(LookError, "crop"):
+            places.check_place(replace(self.places["github-avatar"], safe=[[60, 60, 380, 380]]))
+
+    def test_safe_box_outside_the_picture_is_refused(self):
+        p = self.places["post"]
+        places.check_place(replace(p, safe=[[0, 0, 1080, 1080]]))
+        with self.assertRaisesRegex(LookError, "picture"):
+            places.check_place(replace(p, safe=[[0, 0, 1081, 1080]]))
+
+    def test_missing_source_has_to_be_named(self):
+        places.check_place(replace(self.places["post"], source="", read="none"))
+        with self.assertRaisesRegex(LookError, "source"):
+            places.check_place(replace(self.places["post"], source=""))
+
+    def test_text_outside_the_safe_area_is_refused(self):
+        p = replace(self.places["post"], safe=[[10, 10, 100, 100]])
+        places.check_text(p, (10, 10, 100, 100))
+        with self.assertRaisesRegex(LookError, "leaves the safe area"):
+            places.check_text(p, (9, 10, 100, 100))
+
+
+class Palettes(unittest.TestCase):
+    def test_colours_of_each_machine(self):
+        self.assertTrue(kit.allowed(0, (0x08, 0x18, 0x20)))
+        self.assertFalse(kit.allowed(0, (0x08, 0x18, 0x21)))
+        self.assertTrue(kit.allowed(1, (0x4A, 0x9F, 0xFF)))
+        self.assertFalse(kit.allowed(1, (0x4A, 0x9F, 0xFE)))
+        self.assertTrue(kit.allowed(2, (8, 16, 248)))
+        self.assertFalse(kit.allowed(2, (8, 16, 255)))
+
+    def test_mixed_colour_on_the_old_side_is_refused(self):
+        p = copy.copy(kit.load_project("goenvoy"))
+        kit.check_old_side(p, "cover")
+        picture = shapes.draw(p, "cover", text=False)
+        shade = next(c for c in eras.DMG.values() if c in picture.svg)
+        blurred = shapes.Picture(picture.svg.replace(shade, "#123456"), picture.text)
+        with mock.patch.object(shapes, "draw", return_value=blurred), self.assertRaisesRegex(LookError, "palette"):
+            kit.check_old_side(p, "cover")
+
+    def test_sprite_with_unknown_letter_or_colour_is_refused(self):
+        for text, reason in (("pal dmg\n01x\n", "no colour"), ("pal a=31\n0\n", "pal dmg")):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp) / "a.4shade.txt").write_text(text, "utf-8")
+                with mock.patch.object(eras, "SPRITES", Path(tmp)), self.assertRaisesRegex(LookError, reason):
+                    eras.load("a", 0)
+
+
+class Build(unittest.TestCase):
+    def test_two_runs_give_identical_files(self):
+        table = places.load_places()
+        with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
+            count = kit.build("goenvoy", one, table)
+            kit.build("goenvoy", two, table)
+            first = contents(one)
+            self.assertEqual(first, contents(two))
+        self.assertEqual(count, len(shapes.SHAPES) + len(marks.files(kit.load_project("goenvoy"))))
+        self.assertEqual(len(first), 2 * count + len(table) + 1)
+
+    def test_every_project_keeps_its_name_in_the_safe_area(self):
+        table = [p for p in places.load_places() if p.file in shapes.SHAPES]
+        for name in kit.PROJECTS:
+            for place in table:
+                with self.subTest(project=name, place=place.id):
+                    places.check_text(place, shapes.words(kit.load_project(name), shapes.SHAPES[place.file])[1])
+
+    def test_wrong_size_and_file_at_the_limit_are_refused(self):
+        place = replace(places.load_places()[0], size=[8, 8], limit=0)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "a.png"
+            Image.new("RGB", (8, 8)).save(path)
+            used = path.stat().st_size
+            kit.check_file(replace(place, limit=used + 1), path)
+            with self.assertRaisesRegex(LookError, "limit"):
+                kit.check_file(replace(place, limit=used), path)
+            with self.assertRaisesRegex(LookError, "instead of"):
+                kit.check_file(replace(place, size=[8, 9]), path)
+
+    def test_missing_renderer_is_named(self):
+        with mock.patch.object(kit, "RENDERER", "no-such-renderer"), self.assertRaisesRegex(LookError, "librsvg"):
+            kit.render("<svg/>")
+
+    def test_exit_codes(self):
+        self.assertEqual(quiet(kit.main, []), 2)
+        self.assertEqual(quiet(kit.main, ["build"]), 2)
+        self.assertEqual(quiet(kit.main, ["build", "out", "no-such-project"]), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

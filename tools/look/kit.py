@@ -1,0 +1,148 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["fonttools==4.69.1", "pillow==13.0.0"]
+# ///
+"""The picture kit of every project.
+
+kit.py build OUT [PROJECT ...]   write every shape and sign, the guides and a contact sheet; default: all projects
+kit.py table                     write docs/brand/places.md from places.toml
+"""
+
+import importlib
+import io
+import subprocess
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+import marks
+import places
+import shapes
+import sheet
+from eras import DMG, NES, LookError
+
+RENDERER = "rsvg-convert"
+PROJECTS = tuple(sorted(f.stem for f in (places.HERE / "projects").glob("[a-z]*.py")))
+OLD_SIDE_SHAPES = ("cover", "post-square")
+
+
+def load_project(name):
+    if name not in PROJECTS:
+        raise LookError(f"unknown project {name}; known: {', '.join(PROJECTS)}")
+    return importlib.import_module(f"projects.{name}").LOOK
+
+
+def render(svg):
+    """PNG bytes of an SVG at its own size."""
+    try:
+        done = subprocess.run([RENDERER], input=svg.encode(), capture_output=True, check=True, timeout=60)
+    except FileNotFoundError as exc:
+        raise LookError(f"{RENDERER} is not installed; it is part of librsvg") from exc
+    except subprocess.SubprocessError as exc:
+        raise LookError(f"{RENDERER}: {exc} {getattr(exc, 'stderr', '') or ''}") from exc
+    return done.stdout
+
+
+def write(path, svg):
+    """SVG and PNG next to each other."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.with_name(path.name + ".svg").write_text(svg, "utf-8")
+    path.with_name(path.name + ".png").write_bytes(render(svg))
+
+
+def allowed(era, colour):
+    """Could the machine of this era show the colour?"""
+    if era == 0:
+        return "#%02x%02x%02x" % colour in DMG.values()
+    if era == 1:
+        return "#%02x%02x%02x" % colour in NES.values()
+    return not any(c % 8 for c in colour)
+
+
+def check_old_side(p, name):
+    """Every pixel of the three old parts has a colour of its machine: no blur, no mixed edge."""
+    image = Image.open(io.BytesIO(render(shapes.draw(p, name, text=False).svg))).convert("RGB")
+    s = shapes.SHAPES[name].side
+    for era, first, last in shapes.view(p, name).spans():
+        if era > 2:
+            continue
+        part = image.crop((first * s, 0, min(last * s, image.width), image.height))
+        wrong = [c for _, c in part.getcolors(1 << 24) if not allowed(era, c)]
+        if wrong:
+            raise LookError(f"{p.name}/{name}: {len(wrong)} colours outside the palette of part {era}: {wrong[:3]}")
+
+
+def check_file(place, path):
+    """Size and bytes of the finished file, read back from disk."""
+    with Image.open(path) as back:
+        if back.size != tuple(place.size):
+            raise LookError(f"{path}: {back.size} instead of {place.size}")
+    used = path.stat().st_size
+    if place.limit and used >= place.limit:
+        raise LookError(f"{path}: {used} bytes, limit {place.limit}")
+
+
+def guide(place, image):
+    """Copy with the safe boxes in green, the covered boxes in red and the crop in blue."""
+    out = image.convert("RGB")
+    pen = ImageDraw.Draw(out, "RGBA")
+    line = max(2, max(place.size) // 200)
+    for x, y, w, h in place.covered:
+        pen.rectangle((x, y, x + w - 1, y + h - 1), fill=(210, 30, 30, 110), outline=(210, 30, 30, 255), width=line)
+    for x, y, w, h in place.safe:
+        pen.rectangle((x, y, x + w - 1, y + h - 1), outline=(20, 150, 60, 255), width=line)
+    if place.crop in places.VISIBLE_RADIUS:
+        w, h = place.size
+        r = min(w, h) * places.VISIBLE_RADIUS[place.crop]
+        pen.ellipse((w / 2 - r, h / 2 - r, w / 2 + r - 1, h / 2 + r - 1), outline=(30, 80, 220, 255), width=line)
+    return out
+
+
+def build(name, out, table):
+    """The whole kit of one project; returns the number of pictures."""
+    p, folder = load_project(name), Path(out) / name
+    text = {}
+    for shape in shapes.SHAPES:
+        picture = shapes.draw(p, shape)
+        text[shape] = picture.text
+        write(folder / shape, picture.svg)
+    signs = marks.files(p)
+    for sign, svg in signs.items():
+        write(folder / "mark" / sign, svg)
+    for shape in OLD_SIDE_SHAPES:
+        check_old_side(p, shape)
+    (folder / "guides").mkdir(exist_ok=True)
+    for place in table:
+        path = folder / f"{place.file}.png"
+        if not path.is_file():
+            raise LookError(f"{place.id}: the kit has no file {place.file}")
+        check_file(place, path)
+        if place.file in text:
+            places.check_text(place, text[place.file])
+        with Image.open(path) as image:
+            guide(place, image).save(folder / "guides" / f"{place.id}.png")
+    sheet.draw(p, folder).save(folder / "sheet.png")
+    return len(text) + len(signs)
+
+
+def main(argv):
+    try:
+        if argv[:1] == ["build"] and len(argv) > 1:
+            table = places.load_places()
+            for name in argv[2:] or PROJECTS:
+                print(f"{name}: {build(name, argv[1], table)} pictures, sheet: {Path(argv[1]) / name / 'sheet.png'}")
+        elif argv == ["table"]:
+            places.PAGE.write_text(places.page_text(places.load_places()), "utf-8")
+            print(f"wrote {places.PAGE}")
+        else:
+            print(__doc__, file=sys.stderr)
+            return 2
+    except (LookError, OSError) as exc:
+        print(f"kit: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

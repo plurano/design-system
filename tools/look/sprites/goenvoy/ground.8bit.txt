@@ -1,0 +1,13 @@
+pal B=1C b=2C c=30
+..ccc.......ccc.........
+ccbbbcc...ccbbbccc...ccc
+bbbbbbbcccbbbbbbbbcccbbb
+bbbbbbbbbbbbbbbbbbbbbbbb
+bbbbBBBBBbbbbbbbbbbbbbbb
+bbbbbcccbbbbbbbBBBBBBbbb
+bbbbbbbbbbbbbbbbbbbbbccc
+BBBBbbbbbbccccbbbbbbbbbb
+bbbbbbbbbBBBBBBbbbbbBBBB
+bbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbBBBBBbbbbbbBBBBbbbb
+BBBBBBBBBBBBBBBBBBBBBBBB

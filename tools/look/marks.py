@@ -1,0 +1,111 @@
+"""The sign of a project: set by hand for 16 and 32 pixels; larger sizes repeat the 32 pixel map on the left and
+show the full drawing on the right.
+
+Map file sprites/<project>/mark16.map and mark32.map: first line 'mark', then letter=shade/colour/ink. Shade is one of
+the 4 shades for the left half, colour a 16 bit colour for the right half, ink 1 when the cell belongs to the sign in
+one colour.
+"""
+
+from eras import DMG, SPRITES, LookError, snes
+from stage import squares
+
+INK, PAPER = "#0d1117", "#f0f6fc"  # signs in one colour, on light and on dark pages
+THEMES = (("light", INK), ("dark", PAPER))
+SMALL, LARGE = (16, 32), (64, 128, 512)
+# square files without rounded corners, for places that cut the picture on their own: name, side
+PLAIN = {
+    "github-500": 500,
+    "linkedin-mastodon-x-400": 400,
+    "youtube-800": 800,
+    "youtube-watermark-150": 150,
+    "docker-hub-1000": 1000,
+    "reddit-300": 300,
+    "discord-1024": 1024,
+    "favicon-96": 96,
+}
+MASKABLE = ("app-icon-512", 512, 9)  # name, side, pixels per cell: the sign fits the circle that always stays visible
+
+
+def read(name, size):
+    head, *rows = (SPRITES / name / f"mark{size}.map").read_text("utf-8").splitlines()
+    pal = {}
+    for t in head.split()[1:]:
+        k, v = t.split("=", 1)
+        shade, colour, ink = v.split("/")
+        pal[k] = (DMG[shade], snes(colour), int(ink))
+    if len(rows) != size or {len(r) for r in rows} != {size}:
+        raise LookError(f"{name}: mark{size}.map is not {size} by {size}")
+    return rows, pal
+
+
+def two(name, size):
+    """left half 4 shades, right half colour"""
+    rows, pal = read(name, size)
+    return [[pal[k][0 if x < size // 2 else 1] for x, k in enumerate(r)] for r in rows]
+
+
+def one(name, size, ink):
+    rows, pal = read(name, size)
+    return [[ink if pal[k][2] else None for k in r] for r in rows]
+
+
+def cells(px, size, k):
+    return f'<g transform="scale({k})" shape-rendering="crispEdges">{squares(px, size)}</g>'
+
+
+def big(p, px, k=0):
+    """Square of px pixels: k whole pixels for each cell, the rest is margin on all sides."""
+    k = k or px // 32
+    pad = (px - 32 * k) / 2
+    m = int(-(-pad // k))
+    grid = two(p.name, 32)
+    size = 32 + 2 * m
+    near = [min(31, max(0, i - m)) for i in range(size)]
+    left = [[grid[y][x] if i < 16 + m else None for i, x in enumerate(near)] for y in near]
+    defs, body = p.sign()
+    o = pad - m * k
+    return (
+        f'<defs>{defs}<clipPath id="z"><path d="M16-9H44V44H16z"/></clipPath></defs>'
+        f'<g transform="translate({pad:g} {pad:g})scale({k})"><g clip-path="url(#z)">{body}</g></g>'
+        f'<g transform="translate({o:g} {o:g})scale({k})" shape-rendering="crispEdges">{squares(left, size)}</g>'
+    )
+
+
+def rounded(px):
+    """corners in the old and in the new way: steps on the left, a curve on the right"""
+    u = px // 32
+    r, a = 5 * u, 4 * u
+    return (
+        f'<path d="M{a} 0H{px - r}a{r} {r} 0 0 1 {r} {r}V{px - r}a{r} {r} 0 0 1-{r} {r}H{a}'
+        f'v-{u}h-{2 * u}v-{u}h-{u}v-{2 * u}h-{u}V{a}h{u}v-{2 * u}h{u}v-{u}h{2 * u}z"/>'
+    )
+
+
+def circle(px):
+    return f'<circle cx="{px // 2}" cy="{px // 2}" r="{px // 2}"/>'
+
+
+def svg(title, px, body, crop=""):
+    if crop:
+        body = f'<clipPath id="rd">{crop}</clipPath><g clip-path="url(#rd)">{body}</g>'
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{px}" height="{px}" viewBox="0 0 {px} {px}" role="img" '
+        f'aria-labelledby="t"><title id="t">{title}</title>{body}</svg>\n'
+    )
+
+
+def files(p):
+    """Every file of the sign as name and SVG."""
+    out = {}
+    for px in SMALL + LARGE:
+        size = min(px, 32)
+        body = cells(two(p.name, px), px, 1) if px in SMALL else big(p, px)
+        out[f"{px}"] = svg(p.name, px, body, "" if px in SMALL else rounded(px))
+        out[f"{px}-round"] = svg(p.name, px, body, circle(px))
+        for theme, ink in THEMES:
+            out[f"{px}-one-colour-on-{theme}"] = svg(p.name, px, cells(one(p.name, size, ink), size, px // size))
+    for name, px in PLAIN.items():
+        out[name] = svg(p.name, px, big(p, px))
+    name, px, k = MASKABLE
+    out[name] = svg(p.name, px, big(p, px, k))
+    return out

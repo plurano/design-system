@@ -6,15 +6,15 @@ You need it when you make a web page, a README or a picture for one of these pro
 
 ## Try it
 
-You need [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-started/installation/), which fetches Python and the one library for you.
+You need [Git](https://git-scm.com/), [uv](https://docs.astral.sh/uv/getting-started/installation/), which fetches Python and its libraries for you, and `rsvg-convert`, which comes with [librsvg](https://gitlab.gnome.org/GNOME/librsvg).
 
 ```bash
 git clone https://github.com/plurano/design-system.git
 cd design-system
-uv run tools/look/frame.py build tools/look/placeholder.toml pictures
+uv run tools/look/kit.py build pictures vmafx
 ```
 
-The last line you see is `26 pictures, sheet: pictures/sheet.png`. Open that file: it shows a grey test picture for every service, with the area that stays visible in green and the parts that get covered in red. To use your own name, colours and pixel art, copy `tools/look/placeholder.toml`, change it, and put your file in the command.
+The last line you see is `vmafx: 45 pictures, sheet: pictures/vmafx/sheet.png`. Open that file: it shows the pictures of one project, vmafx, as they look on a README page, in a chat, on a profile and in a post. The pictures themselves lie next to it, as SVG and as PNG.
 
 ## What you find here
 
@@ -23,11 +23,11 @@ The last line you see is `26 pictures, sheet: pictures/sheet.png`. Open that fil
 | Colours, typeface and tagline of Plurano, the libraries | [Plurano](docs/brand/plurano.md) |
 | Colours, typeface and tagline of Tekmora, the tools | [Tekmora](docs/brand/tekmora.md) |
 | Colours, typeface and tagline of Vidiko, the video projects | [Vidiko](docs/brand/vidiko.md) |
-| The right size for every picture, with sources | [Picture sizes](docs/brand/places.md) |
+| The right size for every picture, with sources, and how to build a picture kit | [Picture sizes](docs/brand/places.md) |
 
 ## Status
 
-Nothing is released yet: the colours and typefaces are decided, while logos, ready-made style files and a documentation theme are still to come.
+Nothing is released yet: the colours, the typefaces and the look of the pictures are decided, and five projects have their pictures. The other projects, ready-made style files and a documentation theme are still to come.
 
 ## Contribute
 
@@ -35,7 +35,7 @@ Questions and ideas are welcome as [issues](https://github.com/plurano/design-sy
 
 ## Licence
 
-The code is under the EUPL-1.2, see [LICENSE](LICENSE). The licence does not cover names and logos.
+The code is under the EUPL-1.2, see [LICENSE](LICENSE). The licence does not cover names and logos. The font in `tools/look/fonts/` is under the SIL Open Font License 1.1, see [the note next to it](tools/look/fonts/README.md).
 
 ## Name
 

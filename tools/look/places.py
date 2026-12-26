@@ -1,0 +1,150 @@
+"""The table of places: every place where a project shows its look, with size, safe area and source."""
+
+import math
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+
+from eras import LookError
+
+HERE = Path(__file__).resolve().parent
+PLACES = HERE / "places.toml"
+PAGE = HERE.parents[1] / "docs" / "brand" / "places.md"
+VISIBLE_RADIUS = {"circle": 0.5, "maskable": 0.4}
+
+
+@dataclass(frozen=True)
+class Place:
+    id: str
+    service: str
+    place: str
+    file: str
+    size: list
+    crop: str
+    safe: list
+    covered: list
+    limit: int
+    source: str
+    read: str
+    checked: str
+    says: str
+    own: str
+
+
+def overlap(a, b):
+    return a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]
+
+
+def inside(box, frame):
+    x, y, w, h = box
+    fx, fy, fw, fh = frame
+    return w > 0 and h > 0 and x >= fx and y >= fy and x + w <= fx + fw and y + h <= fy + fh
+
+
+def check_box(p, box):
+    """Refuse a safe box that leaves the picture or the crop, or touches a covered box."""
+    w, h = p.size
+    x, y, bw, bh = box
+    if not inside(box, (0, 0, w, h)):
+        raise LookError(f"{p.id}: safe box {box} leaves the picture")
+    if any(overlap(box, c) for c in p.covered):
+        raise LookError(f"{p.id}: safe box {box} touches a covered box")
+    if p.crop in VISIBLE_RADIUS:
+        corners = [(cx - w / 2, cy - h / 2) for cx in (x, x + bw) for cy in (y, y + bh)]
+        if max(math.hypot(*c) for c in corners) > min(w, h) * VISIBLE_RADIUS[p.crop]:
+            raise LookError(f"{p.id}: safe box {box} leaves the {p.crop} crop")
+
+
+def check_place(p):
+    if p.crop not in ("none", *VISIBLE_RADIUS) or p.read not in ("page", "index", "none"):
+        raise LookError(f"{p.id}: unknown crop or read value")
+    if (p.read == "none") == bool(p.source):
+        raise LookError(f"{p.id}: a source is required, or read = 'none' without a source")
+    if p.source and not p.source.startswith("https://"):
+        raise LookError(f"{p.id}: source is not an https address")
+    if not p.says or not p.safe or not p.file:
+        raise LookError(f"{p.id}: file, says and safe are required")
+    for box in p.safe:
+        check_box(p, box)
+
+
+def check_text(p, box):
+    """The box of name and tagline lies in a safe box of the place."""
+    if not any(inside(box, s) for s in p.safe):
+        raise LookError(f"{p.id}: the text {tuple(round(v) for v in box)} leaves the safe area {p.safe}")
+
+
+def load_places(path=PLACES):
+    try:
+        places = [Place(**row) for row in tomllib.loads(path.read_text("utf-8"))["place"]]
+    except (TypeError, KeyError) as exc:
+        raise LookError(f"{path}: missing or unknown field: {exc}") from exc
+    if len({p.id for p in places}) != len(places):
+        raise LookError(f"{path}: an id is used twice")
+    for p in places:
+        check_place(p)
+    return places
+
+
+HEAD = """# Picture sizes
+
+Every project has a picture kit: one small world, arranged anew for each place where people meet the project. This page lists every place with its exact size, safe area, crop and file limit, and the source of each number.
+
+This page is generated. Change `tools/look/places.toml`, then run `uv run tools/look/kit.py table`.
+
+## Build the pictures
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and `rsvg-convert` from [librsvg](https://gitlab.gnome.org/GNOME/librsvg).
+
+```bash
+uv run tools/look/kit.py build pictures vmafx
+```
+
+Leave out the project name to build all projects. For each project you get:
+
+- one SVG and one PNG file for each shape, and the signs in `mark/`
+- `guides/`: each place with the safe area in green, covered parts in red and the crop in blue
+- `sheet.png`: the pictures in drawn pages, at exact size or at a whole fraction of it
+
+The command stops when a picture has the wrong size, a file is too large, a name leaves the safe area, or the old side of a picture uses a colour that its machine did not have. Run the tests with `uv run tools/look/test_kit.py`.
+
+## Add a project
+
+A project is one file in `tools/look/projects/` and its pixel art in `tools/look/sprites/<project>/`, written as rows of letters. Start with a copy of `projects/goenvoy.py`.
+
+## Sizes
+
+Boxes are given as width x height at x,y, in pixels from the upper left corner. "None named" means that the source states no limit.
+
+| Place | File | Size | Safe area | Covered | Crop | File limit |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+"""
+MIDDLE = """
+## Sources
+
+"Page" means that the page itself was read. "Index" means that the page refuses automated readers and its text was read through a search index; open those pages by hand before an upload. "None" means that no official source was found. The last column is what no source states and this repository chose.
+
+| Place | Source | Read | Checked | The source says | Chosen here |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+"""
+
+
+def boxes(rows):
+    return "<br>".join(f"{w}x{h} at {x},{y}" for x, y, w, h in rows) or "none"
+
+
+def size_row(p):
+    limit = f"{p.limit:,} bytes" if p.limit else "none named"
+    size = f"{p.size[0]}x{p.size[1]}"
+    cells = (f"{p.service}: {p.place}", f"`{p.file}.png`", size, boxes(p.safe), boxes(p.covered), p.crop, limit)
+    return "| " + " | ".join(cells) + " |\n"
+
+
+def source_row(p):
+    source = f"[{p.service}]({p.source})" if p.source else "none"
+    cells = (f"{p.service}: {p.place}", source, p.read, p.checked, p.says, p.own or "nothing")
+    return "| " + " | ".join(cells) + " |\n"
+
+
+def page_text(places):
+    return HEAD + "".join(map(size_row, places)) + MIDDLE + "".join(map(source_row, places))

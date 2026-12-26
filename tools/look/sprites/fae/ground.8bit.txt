@@ -1,0 +1,13 @@
+pal D=17 c=27 d=07 k=0F
+DccDDDccDDDccDDDccDD
+ccccDccccDccccDccccD
+cDDDdcDDDdcDDDdcDDDd
+DDddkDDddkDDddkDDddk
+dddddddddddddddddddd
+DDDDDDDDDDDDDDDDDDDD
+DDDcccDDDDDDDDDDDDDD
+DDDdddDDDDDDcccDDDDD
+DDDDDDDDDDDDdddDDDDD
+DDDDDDDcccDDDDDDDccc
+DDDDDDDdddDDDDDDDddd
+dddddddddddddddddddd

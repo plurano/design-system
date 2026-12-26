@@ -1,0 +1,13 @@
+pal B=#3888a0 G=#78c0d8 b=#58b0b8 c=#d8f0e8 h=#4080a8
+..ccc.......ccc.........
+ccbbbcc...ccbbbccc...ccc
+bbbBBBBcccbbbbBBBBcccbbb
+BBbbbbbbbbbbbbbbbbbbbBBB
+bbbbBBBBBbbbbbbbbGGGGbbb
+bbGGGcccbbbbbbbBBBBBBbbb
+bbbbbbbbGGGbbbbbbbbbbccc
+BBBBbbbbbbccccbbbbbbbbbb
+BbBbBbBbBBBBBBBbBbBbBBBB
+bGGGbBbBbBbBGGGGbBbBbBbB
+BBBBBBBBBBBBBBBBBBBBBBBB
+BhBhBhBhBhBhBhBhBhBhBhBh

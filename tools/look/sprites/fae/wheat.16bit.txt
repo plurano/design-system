@@ -1,0 +1,14 @@
+pal Y=#f8c850 q=#f8e080 u=#805030 y=#c88030
+....................
+....y........Y......
+...Yqy....q.qqY.....
+.Y.qqq...YqYYqY.Y...
+YqYyyY.Y.YqyYyYYqYq.
+YqY.y.yqYqyq.y.YqYqq
+Yyq.y.YqY.y..y.Yyyqy
+.y..y.YyY.y..y..yqyY
+.y..y..y..y..y..y.y.
+.y..u..y..u..y..u.u.
+.yu.uy.yu.uy.yu.uyuy
+.y..u..y..u..y..u.u.
+.y..u..y..u..y..u.u.

@@ -1,0 +1,19 @@
+pal T=#48a8a0 k=#302840 t=#80d0c0 u=#307880
+.........uuuuuuuuuk.........
+.........uttttttttk.........
+.uuuuuuuukTTTTTTTTkuuuuuuuu.
+uttttttttttttttttttttttttttk
+utttTtTtTtTtTtTtTtTtTtTtTuuk
+utTuTTTTTTTTTTTTTTTTTTTTuTuk
+utTTTTTTTTTTTTTTTTTTTTTTTuuk
+utuuTuuuuuuuuuuuuuuuuuuuuuuk
+utTTTTTTTTTTTTTTTTTTTTTTTuuk
+utTTTTTTTTTTTTTTTTTTTTTTTTuk
+utTTTuuuuuuuuuuuuuuuuuuTTuuk
+utTTuuuuuuuuTTTTuuuuuuuuTTuk
+uttTTTTTTTTTTTTTTTTTTTTtTuuk
+utTuTuuuuuuuuuuuuuuuuuuTuTuk
+utTuTuTuTukkkkkkkkTuTuTuTuuk
+uTuuuuuuuukkkkkkkkuuuuuuuuuk
+.kkkkkkkkkkkkkkkkkkkkkkkkkk.
+............................

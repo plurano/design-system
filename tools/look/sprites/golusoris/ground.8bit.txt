@@ -1,0 +1,13 @@
+pal F=30 f=10 k=0F
+kkkkkkkkkkkkkkkkkkkkkkkk
+FFFFFFFFkkkkkkkkFFFFFFFk
+fffffffffffffffffffffffk
+fffffffffffffffffffffffk
+fffffffffffffffffffffffk
+kkkkkkkkkkkkkkkkkkkkkkkk
+FFFkFFFFFFFkFFFFFFFFkFFF
+fffffffffffkffffffffffff
+fffffffffffkffffffffffff
+fffffffffffkffffffffffff
+fffffffffffkffffffffffff
+kkkkkkkkkkkkkkkkkkkkkkkk
