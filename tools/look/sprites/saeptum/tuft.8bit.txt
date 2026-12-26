@@ -1,0 +1,9 @@
+pal L=1A Q=30 k=0F y=29
+....k...
+..kkyk..
+.kQkLk..
+.kLyLQk.
+kyLLLLyk
+kLLLLLLk
+kLLLLLLk
+.kkkkkk.
