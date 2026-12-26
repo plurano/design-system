@@ -1,0 +1,210 @@
+"""Unit tests (positive, negative and boundary) for ``scripts/check_site.py``."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+
+from scripts import check_site
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+class BrandValuesTest(unittest.TestCase):
+    """Positive, negative and boundary tests for ``check_brand_values``."""
+
+    def _copy_minimal_repo(self, tmp: Path) -> Path:
+        """Copy brand pages and brands.json into an isolated temporary root."""
+        (tmp / "docs" / "brand").mkdir(parents=True)
+        (tmp / "docs" / "reference").mkdir(parents=True)
+        for name in ("plurano.md", "tekmora.md", "vidiko.md"):
+            shutil.copy2(REPO_ROOT / "docs" / "brand" / name, tmp / "docs" / "brand" / name)
+        shutil.copy2(
+            REPO_ROOT / "docs" / "reference" / "brands.json",
+            tmp / "docs" / "reference" / "brands.json",
+        )
+        shutil.copy2(
+            REPO_ROOT / "docs" / "reference" / "index.md",
+            tmp / "docs" / "reference" / "index.md",
+        )
+        return tmp
+
+    def test_repository_brand_values_pass(self) -> None:
+        """Real repository brand data, reference table and font manifests pass."""
+        self.assertEqual(check_site.check_brand_values(REPO_ROOT), [])
+        self.assertEqual(
+            check_site.main(["--repo-root", str(REPO_ROOT), "--check-values"]),
+            0,
+        )
+
+    def test_wcag_contrast_math_bounds(self) -> None:
+        """Boundary test: black/white is 21:1 and identical colours are 1:1."""
+        self.assertAlmostEqual(check_site.contrast_ratio("#000000", "#FFFFFF"), 21.0, places=2)
+        self.assertAlmostEqual(check_site.contrast_ratio("#9C4221", "#9C4221"), 1.0, places=4)
+        self.assertGreaterEqual(check_site.contrast_ratio("#9C4221", "#FCF9F6"), 4.5)
+        self.assertGreaterEqual(check_site.contrast_ratio("#F07A48", "#161210"), 4.5)
+
+    def test_accent_mismatch_against_brand_markdown_fails(self) -> None:
+        """Negative test: drifting a hex value in brands.json fails validation."""
+        with tempfile.TemporaryDirectory() as raw:
+            root = self._copy_minimal_repo(Path(raw))
+            data_path = root / "docs" / "reference" / "brands.json"
+            data = json.loads(data_path.read_text(encoding="utf-8"))
+            data["brands"][0]["accent"]["light"] = "#123456"
+            data_path.write_text(json.dumps(data), encoding="utf-8")
+
+            errors = check_site.check_brand_values(root)
+            self.assertTrue(any("plurano: accent.light" in err for err in errors), errors)
+
+    def test_tagline_or_type_mismatch_fails(self) -> None:
+        """Negative test: drifting tagline or typeface in brands.json fails."""
+        with tempfile.TemporaryDirectory() as raw:
+            root = self._copy_minimal_repo(Path(raw))
+            data_path = root / "docs" / "reference" / "brands.json"
+            data = json.loads(data_path.read_text(encoding="utf-8"))
+            data["brands"][1]["tagline"] = "Wrong tagline."
+            data["brands"][2]["type"]["primary"] = "Wrong Font"
+            data_path.write_text(json.dumps(data), encoding="utf-8")
+
+            errors = check_site.check_brand_values(root)
+            self.assertTrue(any("tekmora: tagline" in err for err in errors), errors)
+            self.assertTrue(any("vidiko: type.primary" in err for err in errors), errors)
+
+    def test_private_repository_regression_fails(self) -> None:
+        """Negative test: reverting plurano.md back to 'private repository' fails."""
+        with tempfile.TemporaryDirectory() as raw:
+            root = self._copy_minimal_repo(Path(raw))
+            plurano_md = root / "docs" / "brand" / "plurano.md"
+            plurano_md.write_text(
+                plurano_md.read_text(encoding="utf-8").replace(
+                    "the public repository that holds this page",
+                    "the private repository that holds this page",
+                ),
+                encoding="utf-8",
+            )
+            errors = check_site.check_brand_values(root)
+            self.assertTrue(any("private repository" in err for err in errors), errors)
+
+    def test_low_contrast_accent_fails(self) -> None:
+        """Negative test: accent failing the 4.5:1 WCAG 2.2 threshold is rejected."""
+        with tempfile.TemporaryDirectory() as raw:
+            root = self._copy_minimal_repo(Path(raw))
+            plurano_md = root / "docs" / "brand" / "plurano.md"
+            plurano_md.write_text(
+                plurano_md.read_text(encoding="utf-8").replace("#9C4221", "#E0B0A0"),
+                encoding="utf-8",
+            )
+            data_path = root / "docs" / "reference" / "brands.json"
+            data = json.loads(data_path.read_text(encoding="utf-8"))
+            data["brands"][0]["accent"]["light"] = "#E0B0A0"
+            data_path.write_text(json.dumps(data), encoding="utf-8")
+
+            errors = check_site.check_brand_values(root)
+            self.assertTrue(any("contrast" in err for err in errors), errors)
+
+    def test_missing_brands_json_fails(self) -> None:
+        """Boundary test: absent brands.json fails cleanly."""
+        with tempfile.TemporaryDirectory() as raw:
+            errors = check_site.check_brand_values(Path(raw))
+            self.assertEqual(len(errors), 1)
+            self.assertIn("missing brand data file", errors[0])
+
+
+class SiteExternalLoadsTest(unittest.TestCase):
+    """Positive, negative and boundary tests for ``check_site_external_loads``."""
+
+    def test_self_hosted_site_passes(self) -> None:
+        """Positive test: local assets, canonical link, SVG xmlns and external <a> pass."""
+        with tempfile.TemporaryDirectory() as raw:
+            site = Path(raw)
+            (site / "stylesheets").mkdir()
+            (site / "javascripts").mkdir()
+            (site / "assets").mkdir()
+            (site / "index.html").write_text(
+                '<!doctype html><html><head>'
+                '<link rel="canonical" href="https://plurano.github.io/design-system/">'
+                '<link rel="stylesheet" href="stylesheets/design-system.css">'
+                '<script type="module" src="javascripts/preview.js"></script>'
+                '</head><body>'
+                '<a href="https://github.com/plurano/design-system">Repository</a>'
+                '<img src="assets/picture.svg" alt="Picture">'
+                "</body></html>",
+                encoding="utf-8",
+            )
+            (site / "stylesheets" / "design-system.css").write_text(
+                '/* Licence: https://scripts.sil.org/OFL */\n'
+                '@font-face { src: url("../assets/fonts/font.woff2") format("woff2"); }\n',
+                encoding="utf-8",
+            )
+            (site / "javascripts" / "preview.js").write_text(
+                'const NS = "http://www.w3.org/2000/svg";\n'
+                'const DATA = new URL("../reference/brands.json", import.meta.url);\n',
+                encoding="utf-8",
+            )
+            (site / "assets" / "picture.svg").write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120">'
+                '<rect width="1200" height="120" fill="#181310"/></svg>',
+                encoding="utf-8",
+            )
+            self.assertEqual(check_site.check_site_external_loads(site), [])
+
+    def test_external_html_loads_fail(self) -> None:
+        """Negative test: external stylesheet, preconnect, script, img and srcset fail."""
+        cases = (
+            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter">',
+            '<link rel="preconnect" href="https://fonts.gstatic.com">',
+            '<script src="https://cdn.jsdelivr.net/npm/pkg@1/index.js"></script>',
+            '<img src="//img.shields.io/badge/test-blue">',
+            '<img src="local.png" srcset="local.png 1x, https://cdn.example.com/2x.png 2x">',
+            '<meta http-equiv="refresh" content="0; url=https://example.com/">',
+            '<div style="background-image: url(https://cdn.example.com/bg.png)"></div>',
+            '<pre class="mermaid">flowchart TD; A-->B;</pre>',
+            '<a data-md-component="source" href="https://github.com/plurano/design-system">R</a>',
+        )
+        for snippet in cases:
+            with self.subTest(snippet=snippet), tempfile.TemporaryDirectory() as raw:
+                site = Path(raw)
+                (site / "index.html").write_text(
+                    f"<!doctype html><html><head></head><body>{snippet}</body></html>",
+                    encoding="utf-8",
+                )
+                errors = check_site.check_site_external_loads(site)
+                self.assertTrue(errors, f"expected external load failure for {snippet}")
+
+    def test_external_css_js_and_svg_loads_fail(self) -> None:
+        """Negative test: external CSS @import/url, JS URL literal and SVG image fail."""
+        with tempfile.TemporaryDirectory() as raw:
+            site = Path(raw)
+            (site / "javascripts").mkdir()
+            (site / "index.html").write_text("<!doctype html><title>ok</title>", encoding="utf-8")
+            (site / "app.css").write_text(
+                '@import "https://fonts.googleapis.com/css";\n'
+                "body { background: url(//evil.example/a.woff2); }\n",
+                encoding="utf-8",
+            )
+            (site / "javascripts" / "preview.js").write_text(
+                'fetch("https://api.example.com/tokens.json");\n',
+                encoding="utf-8",
+            )
+            (site / "bad.svg").write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg">'
+                '<image href="https://example.com/logo.png"/></svg>',
+                encoding="utf-8",
+            )
+            errors = check_site.check_site_external_loads(site)
+            self.assertGreaterEqual(len(errors), 4, errors)
+
+    def test_empty_or_missing_site_dir_fails(self) -> None:
+        """Boundary test: missing or HTML-empty site directory fails closed."""
+        with tempfile.TemporaryDirectory() as raw:
+            empty_site = Path(raw)
+            self.assertIn("zero built HTML", check_site.check_site_external_loads(empty_site)[0])
+            missing = empty_site / "does-not-exist"
+            self.assertIn("does not exist", check_site.check_site_external_loads(missing)[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

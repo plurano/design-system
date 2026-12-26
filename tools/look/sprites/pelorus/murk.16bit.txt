@@ -1,0 +1,13 @@
+pal 0=#c0d8e0 1=#88a0a8 2=#507080 3=#b0c0c8 4=#305060 m=#688898 n=#486878 o=#c8d8e0 q=#a0b8c0
+000000...00000000...0000
+qq1qqq000q1qqq1qq000qq1q
+2mmm2mmm2mmm2mmm3mmm2mmm
+mm3mmm2mmm2mmm2mmm1mmm2m
+4qnm4mnm4mnm4mnq1mnm4mom
+mn2nmn2nmo2nmn2nmn2nmn2n
+4nnn4nnn4nnn4qnn4nnn4nnn
+nn4nnn4nqq4nnn4nnn4qon4n
+4nqn4onn4nnn4nnn4nnn4nnn
+nn4nnn4nqn4nno4nnn4nnn4n
+4onn4nnn4nnn4nqn4onn4nnn
+444444444444444444441444

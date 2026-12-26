@@ -10,7 +10,7 @@ class Vmafx(Project):
     """a mountain measured by a surveyor's instrument, over a ruler as ground"""
 
     peak = -61  # highest cell of the hero
-    name, tag, org = "vmafx", "video quality, measured", "vmafx"
+    name, tag, org = "vmafx", "video quality, measured", "vidiko"
     says = "Compare a video with its source and get one number for each frame."
     accent = "#f0a93a"
     haze_front = True

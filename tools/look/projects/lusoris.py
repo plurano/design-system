@@ -1,7 +1,4 @@
-"""lusoris: one workshop of one person. Hero = a long workbench with four models and a blue gopher behind it.
-
-The figure is based on the Go gopher, designed by Renee French, CC BY 4.0. A page that shows it keeps that credit line.
-"""
+"""lusoris: one workshop of one person. Hero = a long workbench with four models and a pine marten behind it."""
 
 from stage import grad, rect
 from world import Project, fade, sign_sky
@@ -13,6 +10,7 @@ class Lusoris(Project):
     """the workbench with its models, the figure, and the wall behind them"""
 
     name, tag, org = "lusoris", "", "lusoris"
+    repo = "lusoris/lusoris"
     says = "A workshop for software that can be checked."
     accent = "#b4562c"
     ink = "#152a34"
@@ -61,11 +59,11 @@ class Lusoris(Project):
 
     def front_new(self, v):
         """the bench, then what hangs above it and stands on it"""
-        hero = bench() + pegboard() + lamp() + gopher() + mountain() + crate() + tractor() + book()
+        hero = bench() + pegboard() + lamp() + marten() + mountain() + crate() + tractor() + book()
         return self.uses(v) + hero
 
     def sign(self):
-        """the head of the figure with a screwdriver"""
+        """the head of the pine marten with its ears, muzzle and throat bib"""
         return sign()
 
     def defs(self):
@@ -142,31 +140,64 @@ def lamp():
 
 
 def paw(x, y):
-    """one hand of the figure"""
-    s = path(f"M{x} {y}q0-3 3-3t3.200 2.600v1.800q-.5 1.600-3 1.600T{x} {y + 1.6}z", "url(#tn)")
-    return s + stroke(f"M{x + 1} {y - 0.4}h2.400M{x + 1} {y + 1.2}h2.400", "#a8704c", 0.5)
+    """one dark furred paw of the pine marten"""
+    s = path(f"M{x} {y}q0-2.400 2.500-2.400t2.600 2.200v1.400q-.4 1.300-2.500 1.300T{x} {y + 1.3}z", "url(#pw)", 0.7)
+    return s + stroke(f"M{x + 1.1} {y - 0.2}v1.400M{x + 2.6} {y - 0.3}v1.500", INK, 0.5)
 
 
-def gopher():
-    """the figure behind the bench, screwdriver raised"""
-    s = dot(51, -42.5, 2.8, "url(#go)", 0.8) + dot(65, -42.5, 2.8, "url(#go)", 0.8)
-    s += dot(51, -42.5, 1.3, "#3070b8") + dot(65, -42.5, 1.3, "#3070b8")
-    s += path("M47.500-16V-33Q47.500-44 58-44T68.500-33V-16z", "url(#go)")
-    s += stroke("M50.500-37q1.500-4 5.500-5.200", "#d4f4ff", 1)
-    for x, p in ((53.5, 54), (62.5, 63.3)):
-        s += dot(x, -35.5, 4, "#fff", 0.7) + dot(p, -35, 2, INK) + dot(p - 0.7, -35.8, 0.7, "#fff")
-    s += path("M58-31.500q5.500-.5 5.500 2.300T58-27t-5.500-2.200T58-31.500z", "url(#tn)", 0.6)
-    s += box(55.8, -27.2, 2.3, 3.4, "#fff", 0.5, 0.6) + box(58, -27.2, 2.3, 3.4, "#fff", 0.5, 0.6)
-    s += f'<ellipse cx="58" cy="-30.400" rx="2.100" ry="1.400" fill="{INK}"/>' + dot(57.3, -30.9, 0.45, "#fff")
-    return s + paw(47, -18.5) + driver()
+def ear(outer, rim, hollow):
+    """one upright rounded-triangle ear with a pale cream rim and warm hollow"""
+    return path(outer, "url(#fu)") + path(rim, "#fff4c4", 0) + path(hollow, "#9c6040", 0)
+
+
+def marten():
+    """the pine marten behind the bench: bushy tail, cream-yellow bib and screwdriver raised"""
+    s = path(
+        "M56.200-15.800c-4.200-2.400-6.800-7.800-6.600-13.400.1-2.800 1.500-4.400 3.300-4.100"
+        " 1.800.3 2.800 2.200 2.700 5.200-.1 3 1 5.800 2.400 8.200v4.100z",
+        "url(#tl)",
+    )
+    s += path(
+        "M50-31.300c.4-1.500 1.400-2.300 2.500-2.100 1.100.2 1.800 1.300 2 2.900-1.500-.6-3-.8-4.500-.8z", "#3c201c", 0
+    )
+    s += stroke("M50.300-30.800c-.4 2.600.2 6.800 2.300 11.200", "#b8d4d0", 0.75)
+    s += ear(
+        "M52.800-39.200c0-2.600.8-5.200 2.100-5.700 1.200-.4 2.700 1.200 3.600 3.800z",
+        "M53.800-39.700c.1-1.900.7-3.600 1.500-3.800.7-.2 1.600.9 2.200 2.800z",
+        "M54.400-39.900c.1-1.100.5-2.100 1-2.200.5-.1 1.100.6 1.500 1.700z",
+    )
+    s += ear(
+        "M59.800-41.100c.6-2.300 1.800-4.200 2.900-4.200 1.100 0 1.800 2 1.900 4.700z",
+        "M60.800-41c.5-1.500 1.300-2.900 1.900-2.900.6 0 1 1.300 1.100 3.200z",
+        "M61.300-40.800c.3-.9.8-1.800 1.300-1.800.4 0 .7.8.8 2z",
+    )
+    s += path(
+        "M54.200-15.800c.3-4.800 1.100-9.800 1.800-14.400-1.900-1.500-2.800-4-2.400-7 .5-3 2.700-4.800 6.100-4.800"
+        " 3.100 0 4.800 1.300 5.300 3.600l1.700 2.300q.8.9-.1 1.800c-1.100 1.100-2.500 2.100-4.100 2.600"
+        " 1.400 4.400 2.500 10.300 2.900 15.900z",
+        "url(#fu)",
+    )
+    s += path(
+        "M58.300-31.200h3.900c1.500 3.400 1.800 8.200.3 11.400-.7 1.400-1.800 2.100-2.700 2.100"
+        "-1.100 0-2-1.100-2.400-3.200-.5-2.800-.1-6.800.9-10.300z",
+        "url(#bi)",
+        0,
+    )
+    s += stroke("M58.100-31.200q2.300.5 4.400-.5", INK, 0.7)
+    s += stroke("M54.400-38.400q.7-2.400 3.600-2.900M55-17.200c.3-4 .9-8.100 1.500-11.600", "#b8d4d0", 0.7)
+    s += dot(56.8, -36.4, 1.15, INK) + dot(61.5, -36.4, 1.1, INK)
+    s += dot(56.4, -36.9, 0.45, "#fff") + dot(61.1, -36.9, 0.42, "#fff")
+    s += path("M65.100-35.400 66.900-34.600q.4.7-.4 1.200l-1.400.1z", INK, 0) + dot(65.8, -34.8, 0.28, "#c4e0dc")
+    s += stroke("M62.800-32.600q1.400.5 2.400-.3", INK, 0.55)
+    return s + paw(53.4, -17.3) + driver()
 
 
 def driver():
-    """raised paw with the screwdriver"""
+    """raised arm and paw with the screwdriver"""
     s = box(70, -43, 2, 9, "url(#st)", 0.3) + box(69, -44.5, 4, 2, "#e0e8f0", 0.3, 0.6)
     s += box(69, -35, 4, 8.5, "url(#rd)", 1.6) + rect(69.4, -34, 3.2, 1.1, "#f8d060")
-    s += path("M66-30q1 3 4 2.500l1 3q-6 2-6.500-3z", "url(#go)", 0.7)
-    return s + paw(67.6, -29.8)
+    s += path("M63.800-26.600q2.200.8 4.800-.8l.7 2.800q-3.600 2-5.700.9z", "url(#fu)", 0.7)
+    return s + paw(67.8, -30.2)
 
 
 def mountain():
@@ -264,8 +295,10 @@ DEFS = (
     + fade("vi", "#a888e0", "#5c4490")
     + fade("pp", "#ffffff", "#d8d0e4")
     + fade("rk", "#c4bcdc", "#6c649c", x2=1)
-    + fade("go", "#90d4f8", "#3078c0", x2=0.8)
-    + fade("tn", "#fce4bc", "#d8a878")
+    + fade("fu", "#804838", "#482820", x2=0.85)
+    + fade("tl", "#744030", "#3c201c", x2=0.8)
+    + fade("bi", "#fff6c8", "#dfa850", x2=0.4)
+    + fade("pw", "#683828", "#3c201c")
     + fade("gs", "#d0f4f8", "#70b0c8")
     + fade("ty", "#5c5470", "#2c2438", x2=0.7)
     + '<radialGradient id="gl"><stop offset="0" stop-color="#fff6c0" stop-opacity=".8"/><stop offset="1" stop-color="#fff6c0" stop-opacity="0"/></radialGradient>'
@@ -276,19 +309,30 @@ DEFS = (
 
 def sign():
     """right half of the sign, drawn in its 32 units; everything left of 16 is hidden behind the cells"""
-    d, b = sign_sky("#8ecac2", "#f6e6c2")
-    d += fade("h", "#8cd0f8", "#3078c0", x2=0.8) + fade("m", "#fce4bc", "#d8a878") + fade("r", "#f87058", "#b02c38")
-    d += fade("x", "#f0f6fc", "#8890a8", x2=1, y2=0)
-    sky, b = b, ""
-    b += dot(24.5, 6, 3.4, "url(#h)", 1) + dot(24.5, 6, 1.5, "#3070b8")
-    b += path("M2 28V13Q3 3 16 3t13 11q1 13-13 14z", "url(#h)", 1)
-    b += dot(20.5, 12.5, 4.4, "#fff", 0.9) + dot(21.8, 13, 2.1, INK) + dot(21, 12.2, 0.7, "#fff")
-    b += path("M16 16.500q7-.5 7 3T16 23q-7 0-7-3.500t7-3z", "url(#m)", 0.7)
-    b += box(16, 22, 2.8, 4.2, "#fff", 0.5, 0.7) + f'<ellipse cx="16" cy="18" rx="2.600" ry="1.700" fill="{INK}"/>'
-    b += box(27.3, 6, 2, 10, "url(#x)", 0.3, 0.7) + box(26.3, 15.5, 4, 8, "url(#r)", 1.4)
-    b += rect(26.7, 16.5, 3.2, 1, "#f8d060")
-    b += path("M24.500 20q0-2.500 2.800-2.500t2.700 2.500-2.700 2.600-2.800-2.600z", "url(#m)", 0.7)
-    return d, f'{sky}<g transform="translate(0 2)">{b}</g>'
+    d, sky = sign_sky("#8ecac2", "#f6e6c2")
+    d += fade("h", "#804838", "#482820", x2=0.85) + fade("b", "#fff6c8", "#dfa850", x2=0.4)
+    b = path("M17.200 9.400c.8-3.400 2.300-5.900 3.900-5.800 1.500.1 2.200 2.900 1.900 7.200z", "url(#h)", 1)
+    b += path("M18.500 9.300c.6-2.400 1.600-4.100 2.500-4 .9.1 1.300 1.900 1.100 4.800z", "#fff4c4", 0)
+    b += path("M19.200 9.400c.4-1.500 1-2.600 1.600-2.500.6.1.8 1.200.7 3.100z", "#9c6040", 0)
+    b += path(
+        "M14 7.500h2.200c3.400 0 6.200 1.200 7.700 3.700.6 1 1.300 1.900 3.100 3.200 1 .7 1 1.600.1 2.300"
+        "-1.500 1.300-3.600 2.200-6 2.600 1.500 2.500 2.100 5.700 1.200 8.400-.5 1.300-1.700 1.800-3.300 1.800"
+        "H14z",
+        "url(#h)",
+        1,
+    )
+    b += path(
+        "M14 19.800h5.700c1.500 2.200 1.900 5.100.6 6.900-.7.9-1.900 1.300-3.900 1.300H14z",
+        "url(#b)",
+        0,
+    )
+    b += stroke("M14 19.500h2.600q2.300 0 4.100-.5", INK, 1)
+    b += path("M18.100 13.300c.6-1.800 2.800-1.900 3.600-.2-.6 1.700-2.800 1.800-3.600.2z", INK, 0)
+    b += dot(19.3, 12.8, 0.56, "#fff")
+    b += path("M25 14.300q1.300.2 2.100.8.5.8-.4 1.400-1 .3-1.700.1-.5-.9 0-2.300z", INK, 0)
+    b += dot(25.7, 14.9, 0.34, "#c4e0dc")
+    b += stroke("M22.200 17.400q1.800.5 3.100-.4", INK, 0.65)
+    return d, sky + b
 
 
 LOOK = Lusoris()
