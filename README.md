@@ -38,6 +38,12 @@ Private; nothing is released yet. The first units are the brand platform
 pages, the name stories for the repositories' READMEs and the wordmarks.
 Tokens and the documentation theme follow.
 
+## Where a look has to work
+
+[Places for the project look](docs/brand/places.md) lists every place where
+people meet a project, from the profile picture to the site hero, with exact
+size, safe area and source, and shows how to build all pictures at once.
+
 ## Licence
 
 Code: EUPL-1.2, see [LICENSE](LICENSE). Names and marks are not licensed by
