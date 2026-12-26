@@ -1,0 +1,15 @@
+pal H=27 R=16 T=1C W=17 Y=28 c=2C k=0F o=26 w=07
+.....kkkk.....
+..kkkkYYkkkk..
+.kRRRRkkcccck.
+kRRoRRRcccccck
+kRRRoRRcccTcck
+kkkkkkkkkkkkkk
+kHHHHHHHHHHHHk
+kWWWWWWWWWwwWk
+.kwwwwwwwwwwk.
+.kWWWWWWWWwwk.
+.kwwwwwwwwwwk.
+..kWWWWWWWwwk.
+..kWWWWWWWWk..
+...kkkkkkkk...
