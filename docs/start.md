@@ -1,0 +1,61 @@
+# Get started
+
+`plurano/design-system` (`design-system` is a working name) is a public repository with **no released package, token bundle, UI component or drawn logo mark yet**. Every released package waits on [milestone 0.1.0](status.md).
+
+What you can use today is the decided brand record for the three sibling organisations — [Plurano](brand/plurano.md), [Tekmora](brand/tekmora.md) and [Vidiko](brand/vidiko.md) — together with the machine-readable data file [`reference/brands.json`](reference/brands.json) and the standard-library verification script `scripts/check_site.py`.
+
+## 1. Apply the decided Plurano values in CSS
+
+For documentation or prototypes under Plurano (the library organisation), copy the decided light and dark accents (`#9C4221` and `#F07A48`) and typeface stack (`Plus Jakarta Sans` with a monospace companion) from [`docs/brand/plurano.md`](brand/plurano.md):
+
+```css
+:root {
+  color-scheme: light;
+  --plurano-accent: #9C4221;
+  --plurano-surface: #FCF9F6;
+  --plurano-ink: #1F1916;
+  --plurano-font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --plurano-font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --plurano-accent: #F07A48;
+    --plurano-surface: #161210;
+    --plurano-ink: #F5EFEA;
+  }
+}
+```
+
+!!! note "Preview surfaces vs shared tokens"
+    The accent values `#9C4221` and `#F07A48` and the `Plus Jakarta Sans` typeface are decided ledger records in [Plurano brand platform](brand/plurano.md). The warm neutral background and ink pairs above (`#FCF9F6` / `#1F1916` and `#161210` / `#F5EFEA`) are this documentation site's preview surfaces (`>= 4.5:1` WCAG 2.2 contrast); the shared cross-repository token set is open in [issue #4](https://github.com/plurano/design-system/issues/4) and [issue #5](https://github.com/plurano/design-system/issues/5).
+
+For Tekmora and Vidiko accent pairs, see [Colours](guide/colours.md) and the [Reference table](reference/index.md).
+
+## 2. Clone and verify the brand records
+
+Clone the repository to read the brand platform pages and run the standard-library checks (Python 3, zero third-party packages required):
+
+```sh
+git clone https://github.com/plurano/design-system.git
+cd design-system
+cat docs/brand/plurano.md docs/brand/tekmora.md docs/brand/vidiko.md
+python3 scripts/check_site.py --check-values
+python3 -m unittest discover -s tests -v
+```
+
+`scripts/check_site.py --check-values` parses `docs/brand/*.md` directly and checks that every field in [`docs/reference/brands.json`](reference/brands.json), the static table in [`docs/reference/index.md`](reference/index.md) and the SHA-256 digests in `docs/assets/fonts/*/vendor.json` match the source files and meet the `4.5:1` WCAG 2.2 contrast floor.
+
+## 3. Build the documentation site locally
+
+To build this MkDocs Material site locally with hash-verified dependencies in an external virtual environment:
+
+```sh
+python3 -m venv /tmp/design-system-docs-venv
+/tmp/design-system-docs-venv/bin/pip install --require-hashes -r docs/requirements-lock.txt
+/tmp/design-system-docs-venv/bin/mkdocs build --strict
+python3 scripts/check_site.py --check-site site
+```
+
+`scripts/check_site.py --check-site site` verifies that no generated HTML, CSS, JavaScript or SVG file in `site/` loads any stylesheet, font, script, image or frame from an external host.
