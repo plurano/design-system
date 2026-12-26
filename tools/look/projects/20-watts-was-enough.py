@@ -1,10 +1,13 @@
 """20-watts-was-enough: learning on little power. Hero = bell jar with a sparse glowing tree, fed by a hand crank."""
 
-from stage import grad, rect
+from functools import partial
+
+from stage import block, grad, rect
 from world import Project, fade, sign_cloud, sign_sky
 
 K = "#281820"
 LINE = f' stroke="{K}" stroke-width=".9" stroke-linejoin="round"'
+box = partial(block, LINE)
 JAR_X = 0
 BRANCHES = (
     ("M48 -12V-24L46.500 -30", 4),
@@ -82,11 +85,6 @@ class TwentyWatts(Project):
     def defs(self):
         """gradients and reusable parts of the newest era"""
         return DEFS
-
-
-def box(x, y, w, h, fill, rx=0.6):
-    """one outlined block"""
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"{LINE}/>'
 
 
 def planks(x0, w):

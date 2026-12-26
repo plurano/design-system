@@ -1,10 +1,13 @@
 """torcul: a video is made smaller and checked. Hero = wooden screw press, film strip in and out, balance scale."""
 
-from stage import grad, rect
+from functools import partial
+
+from stage import block, grad, rect
 from world import Project, fade, sign_cloud, sign_sky
 
 K = "#281820"
 LINE = f' stroke="{K}" stroke-width=".9" stroke-linejoin="round"'
+box = partial(block, LINE)
 
 
 class Torcul(Project):
@@ -73,11 +76,6 @@ def cobbles(x0, w):
             x = a + shift + 8 * idx
             s += f'<rect x="{x + 0.3}" y="{y + 0.2}" width="6" height="3.2" rx="1.4" fill="url(#cb)"/>'
     return s + rect(x0, 0, w, 0.7, "#5c4850")
-
-
-def box(x, y, w, h, fill, rx=0.6):
-    """one outlined block"""
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"{LINE}/>'
 
 
 def press_frame():

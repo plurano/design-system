@@ -1,10 +1,13 @@
 """epitrop: tasks run in order. Hero = signal box and mast; one track splits into three and never runs back."""
 
-from stage import grad, rect
+from functools import partial
+
+from stage import block, grad, rect
 from world import Project, fade, sign_cloud, sign_sky
 
 K = "#281820"
 LINE = f' stroke="{K}" stroke-width=".9" stroke-linejoin="round"'
+box = partial(block, LINE)
 
 
 class Epitrop(Project):
@@ -71,11 +74,6 @@ class Epitrop(Project):
     def defs(self):
         """gradients and reusable parts of the newest era"""
         return DEFS
-
-
-def box(x, y, w, h, fill, rx=0.6):
-    """one outlined block"""
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"{LINE}/>'
 
 
 def gravel(x0, w):
