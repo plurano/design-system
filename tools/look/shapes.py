@@ -12,6 +12,8 @@ START = -(10**5)
 
 @dataclass(frozen=True)
 class Shape:
+    """one arrangement: size, scale, where the hero stands and where the name goes"""
+
     w: int
     h: int
     side: int  # pixels for one sprite pixel
@@ -45,6 +47,8 @@ SHAPES = {
 
 @dataclass(frozen=True)
 class Picture:
+    """a finished drawing and the box its name covers"""
+
     svg: str
     text: tuple  # box of name and tagline in pixels: x, y, width, height
 
@@ -66,6 +70,7 @@ def words(p, shape):
 
 
 def rim(w, h, u):
+    """clip with corners cut in steps on the old side and round on the new one"""
     r = 4 * u
     return (
         f'<clipPath id="rim"><path d="M{r} 0H{w - r}a{r} {r} 0 0 1 {r} {r}V{h - r}a{r} {r} 0 0 1-{r} {r}H{r}'

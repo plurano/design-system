@@ -40,7 +40,10 @@ def pair_value(sub, a, b):
 
 
 class Font:
+    """glyph outlines of a font file, so that no picture needs the font installed"""
+
     def __init__(self, name):
+        """open the file and collect its pair adjustment tables"""
         self.font = TTFont(FONTS / name)
         self.glyphs = self.font.getGlyphSet()
         self.cmap = self.font.getBestCmap()
@@ -48,10 +51,12 @@ class Font:
         self.pairs = pair_tables(self.font)
 
     def kern(self, a, b):
+        """space between two glyphs, in font units"""
         found = (pair_value(s, a, b) for s in self.pairs if a in s.Coverage.glyphs)
         return next((v for v in found if v is not None), 0)
 
     def bounds(self, glyph):
+        """the box a glyph covers, in font units"""
         pen = BoundsPen(self.glyphs)
         self.glyphs[glyph].draw(pen)
         return pen.bounds

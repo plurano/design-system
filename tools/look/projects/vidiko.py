@@ -7,6 +7,8 @@ from world import Project, fade, sign_sky
 
 
 class Vidiko(Project):
+    """a television with a film reel, on a strip of film"""
+
     name, tag, org = "vidiko", "video quality and processing", "vidiko"
     says = "Read, change and check video in one place."
     accent = "#e8613c"
@@ -29,16 +31,20 @@ class Vidiko(Project):
     more_w = 110
 
     def hero_old(self, era, c, v):
+        """the television"""
         c.put(self.sp("tv", era), 6, 1)
 
     def items_old(self, era, c, v):
+        """clapper boards, then the reel"""
         super().items_old(era, c, v)
         c.put(self.sp("reel", era), 93, 2)
 
     def hero_new(self, v):
+        """the television"""
         return tv()
 
     def ground_new(self, v, x0, w):
+        """a strip of film: holes at the edges, frames between"""
         a = int(x0 // 20) * 20
         c = int((x0 + w - a) // 20) + 1
         s = rect(x0, 0, w, 12, "url(#fs)") + rect(x0, 0, w, 0.5, "#7b6ba6")
@@ -49,16 +55,20 @@ class Vidiko(Project):
         )
 
     def front_new(self, v):
+        """clapper boards and the reel"""
         return self.uses(v) + '<use href="#re" x="108" y="1"/>'
 
     def sign(self):
+        """the sign of the newest era"""
         return sign()
 
     def defs(self):
+        """gradients and parts used more than once"""
         return DEFS
 
 
 def knob(cy, a):
+    """a dial at height cy that points to angle a"""
     x, y = math.cos(a), math.sin(a)
     s = f'<circle cx="88.500" cy="{cy + 0.7}" r="4.300" fill="#1c5a68" opacity=".5"/><circle cx="88.500" cy="{cy}" r="4" fill="url(#kn)"/><circle cx="88.500" cy="{cy}" r="2.500" fill="url(#kt)"/>'
     s += f'<path stroke="#4a3f66" stroke-width=".8" stroke-linecap="round" d="M{n(88.5 + x * 0.4)} {n(cy + y * 0.4)}L{n(88.5 + x * 2.1)} {n(cy + y * 2.1)}"/>'
@@ -69,6 +79,7 @@ def knob(cy, a):
 
 
 def tv():
+    """the television of the newest era, legs first"""
     # legs, antenna
     s = "".join(f'<path fill="url(#le)" d="M{x}-5h6l-1.200 6h-3.200z"/>' for x in (23.5, 81.5))
     s += '<path stroke="#6d6590" stroke-width="1.700" stroke-linecap="round" d="M52-46 38.500-58.500M60-46 73.500-58.500"/><path stroke="#e8e4f4" stroke-width=".6" stroke-linecap="round" d="M51.700-46.500 38.200-59M59.700-46.500 73-58.900"/>'
@@ -110,6 +121,7 @@ def tv():
 
 
 def reel():
+    """the film reel"""
     h = "".join(
         f'<circle cx="{n(8 * math.sin(a))}" cy="{n(-13 - 8 * math.cos(a))}" r="3.100" fill="url(#ho)"/><path fill="none" stroke="#fff" stroke-width=".4" opacity=".6" d="M{n(8 * math.sin(a) + 1)} {n(-13 - 8 * math.cos(a) + 2.95)}a3.100 3.100 0 0 0 1.900-1.700"/>'
         for a in [2 * math.pi * i / 5 for i in range(5)]

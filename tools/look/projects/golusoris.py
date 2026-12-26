@@ -5,6 +5,8 @@ from world import Project, fade, sign_cloud, sign_sky
 
 
 class Golusoris(Project):
+    """a house put together from rooms, the next one hangs on the crane"""
+
     name, tag, org = "golusoris", "composable Go framework", "golusoris"
     says = "Take the parts you need and fit them to one application."
     accent = "#e0a020"
@@ -27,13 +29,16 @@ class Golusoris(Project):
     more_w = 82
 
     def hero_old(self, era, c, v):
+        """crane first, the house stands in front of it"""
         c.put(self.sp("crane", era), 60, 1)
         c.put(self.sp("house", era), 4, 1)
 
     def hero_new(self, v):
+        """crane first, the house stands in front of it"""
         return crane() + house()
 
     def ground_new(self, v, x0, w):
+        """paving slabs"""
         a = int(x0 // 24) * 24
         c = int((x0 + w - a) // 24) + 1
         s = rect(x0, 0, w, 12, "url(#gp)")
@@ -44,16 +49,20 @@ class Golusoris(Project):
         )
 
     def front_new(self, v):
+        """trees and spare rooms on the pavement"""
         return self.uses(v)
 
     def sign(self):
+        """the sign of the newest era"""
         return sign()
 
     def defs(self):
+        """gradients and parts used more than once"""
         return DEFS
 
 
 def body(x, y, g, plug=True):
+    """the shell of one room in colour g; plug draws the part that fits the room above"""
     s = (
         f'<path fill="url(#{g})" d="M{x + 9.5} {y + 0.4}v-1.900q0-.5.5-.5h8q.5 0 .5.5v1.900z"/><path fill="#fff" opacity=".45" d="M{x + 10.2} {y - 1.6}h7.600v.6h-7.600z"/>'
         if plug
@@ -65,11 +74,13 @@ def body(x, y, g, plug=True):
 
 
 def pane(x, y, w, h, bar=True):
+    """a framed window, with or without a bar"""
     s = f'<rect x="{x - 0.8}" y="{y - 0.8}" width="{w + 1.6}" height="{h + 1.6}" rx=".8" fill="#fff8ec"/><rect x="{x}" y="{y}" width="{w}" height="{h}" rx=".4" fill="url(#gl)"/><path fill="#fff" opacity=".4" d="M{x + 0.6} {y + h - 0.3}l{n(w * 0.5)}-{n(h - 0.6)}h1.300l-{n(w * 0.5)} {n(h - 0.6)}z"/>'
     return s + (f'<path fill="#fff8ec" d="M{n(x + w / 2 - 0.35)} {y}h.7v{h}h-.7z"/>' if bar else "")
 
 
 def house():
+    """the rooms that already stand"""
     s = body(6, -15, "te", False)
     s += (
         '<rect x="10.200" y="-12" width="8.600" height="12" rx="1" fill="#fff8ec"/><rect x="11" y="-11.200" width="7" height="11.200" rx=".6" fill="url(#wo)"/><rect x="12.800" y="-10" width="3.400" height="3.600" rx=".5" fill="#ffedb0"/><circle cx="16.500" cy="-4" r=".5" fill="#fff"/>'
@@ -110,6 +121,7 @@ def house():
 
 
 def crane():
+    """the crane with the room on its hook"""
     s = '<rect x="97.500" y="-3.200" width="16" height="3.200" rx=".8" fill="url(#ga)"/><path fill="#fff" opacity=".7" d="M98.200-2.900h14.600v.5H98.200z"/>'
     zig = "".join(f"M{102 if i % 2 else 108.500}-{4 + 5 * i}L{108.5 if i % 2 else 102}-{9 + 5 * i}" for i in range(9))
     s += f'<path stroke="#c98338" stroke-width=".8" d="{zig}"/><path fill="url(#mo)" d="M101-52h2v49h-2z"/><path fill="#c07a34" d="M108-52h2v49h-2z"/>'

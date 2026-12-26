@@ -7,6 +7,8 @@ from world import PLANTS, Project, fade, sign_cloud, sign_sky
 
 
 class Fae(Project):
+    """a tractor at work; sprouts behind it, wheat in front, a building site far off"""
+
     name, tag, org = "fae", "guided farm work", "lusoris"
     says = "A job board and guided work for Farming Simulator 25."
     accent = "#3f9a52"
@@ -27,6 +29,7 @@ class Fae(Project):
     more = [(14, "bush", 2), (56, "wheat", 1)]
 
     def hero_old(self, era, c, v):
+        """cranes and half built houses, left out where they would touch the name"""
         for x in (90, 226, -170):
             if not v.free(x, 0, 66, 48):
                 continue
@@ -34,15 +37,18 @@ class Fae(Project):
             c.put(self.sp("house", era), x + 28, 1)
 
     def items_old(self, era, c, v):
+        """rows of sprouts, then the tractor over them"""
         for x in list(range(-242, -20, 20)) + list(range(118, 300, 20)):
             c.put(self.sp("sprout", era), x, 2)
         super().items_old(era, c, v)
         c.put(self.sp("tractor", era), 0, 3)
 
     def hero_new(self, v):
+        """the building site right of the seam"""
         return "".join(f'<use href="#cr" x="{x}"/>' for x in (90, 226) if x < v.right)
 
     def ground_new(self, v, x0, w):
+        """ploughed earth: furrows on top, clods below"""
         a = int(x0 // 20) * 20
         c = int((x0 + w - a) // 10) + 1
         s = rect(x0, 0, w, 12, "url(#so)")
@@ -66,6 +72,7 @@ class Fae(Project):
         return s
 
     def front_new(self, v):
+        """wheat, tractor and the clods at its wheels"""
         return (
             self.uses(v)
             + tractor()
@@ -75,13 +82,16 @@ class Fae(Project):
         )
 
     def sign(self):
+        """the sign of the newest era"""
         return sign()
 
     def defs(self):
+        """gradients and parts used more than once"""
         return DEFS + PLANTS
 
 
 def lugs(cx, cy, r, k):
+    """path of the k tyre lugs around a wheel"""
     d = ""
     for i in range(k):
         a = 2 * math.pi * i / k
@@ -90,6 +100,7 @@ def lugs(cx, cy, r, k):
 
 
 def wheel(cx, cy, r, rim, k):
+    """tyre, rim and bolts; r outer radius, rim radius of the rim"""
     s = f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#ty)"/><path stroke="#1d1d2b" stroke-width="1.700" d="{lugs(cx, cy, r - 0.2, k)}"/><circle cx="{cx}" cy="{cy}" r="{r - 3.2}" fill="none" stroke="#6b6b80" stroke-width=".5"/>'
     s += f'<path fill="none" stroke="#9494a8" stroke-width=".8" stroke-linecap="round" opacity=".7" d="M{cx - r * 0.82:.1f} {cy - r * 0.45:.1f}A{r * 0.935:.1f} {r * 0.935:.1f} 0 0 1 {cx - r * 0.2:.1f} {cy - r * 0.91:.1f}"/>'
     s += f'<circle cx="{cx}" cy="{cy}" r="{rim + 0.7}" fill="#2a2a38"/><circle cx="{cx}" cy="{cy}" r="{rim}" fill="url(#ri)"/><circle cx="{cx}" cy="{cy}" r="{rim * 0.72:.1f}" fill="#c5822f" opacity=".45"/><circle cx="{cx}" cy="{cy}" r="{rim * 0.66:.1f}" fill="url(#ri)"/>'
@@ -105,6 +116,7 @@ def wheel(cx, cy, r, rim, k):
 
 
 def tractor():
+    """the tractor of the newest era"""
     s = '<ellipse cx="54" cy="3.200" rx="50" ry="2" fill="#2b1520" opacity=".35"/><g transform="translate(0 2)">'
     # exhaust, frame
     s += '<path fill="url(#me)" d="M73.500-44.500h4v7.500h1.500v6.500h-6.500V-37h1z"/><path fill="#fff" opacity=".4" d="M74-44h.8v13H74z"/><path fill="#4b4b60" d="M50-15h44v7H50z"/><path fill="#8c8ca2" d="M50-15h44v1.200H50z"/>'
@@ -150,6 +162,7 @@ DEFS = (
 
 
 def sign_wheel(x, y, r):
+    """a wheel in the few strokes a small sign can carry"""
     s = f'<circle cx="{x}" cy="{y}" r="{r}" fill="#2a2633"/><circle cx="{x}" cy="{y}" r="{r - 0.5}" fill="none" stroke="#4b4558" stroke-width=".8" stroke-dasharray=".9 .8"/><circle cx="{x}" cy="{y}" r="{r * 0.56:.2f}" fill="url(#h)"/>'
     return (
         s

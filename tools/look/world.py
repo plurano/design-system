@@ -8,10 +8,13 @@ CLOUD = "M2 0q-3-.6-1-2.200Q3-4 5-4.300 6-6.400 8.500-6.400q2 0 2.800.9Q13-8.900
 
 
 def ugrad(i, y0, y1, *stops):
+    """a gradient from height y0 to y1 in world units"""
     return grad(i, *stops, x1=0, y1=y0, x2=0, y2=y1, units=True)
 
 
 class Project:
+    """what a picture shows; a project overrides the parts that are its own"""
+
     name = tag = org = says = ""
     accent = "#0b1f2e"
     ink = "#0b1f2e"
@@ -59,9 +62,11 @@ class Project:
     mark = (66, -54)  # centre column and top row of the sign
 
     def sp(self, name, era):
+        """a sprite of this project in one era"""
         return load(f"{self.name}/{name}", era)
 
     def sky_free(self, v):
+        """places for clouds that touch neither the name nor an edge"""
         return [
             (x, y) for x, y in self.clouds + self.high if v.free(x, y, 32, 10) and y - 10 >= v.clear and v.whole(x, 32)
         ]
@@ -83,6 +88,7 @@ class Project:
         yield from self.items
 
     def old(self, era, c, v):
+        """sky, clouds and far hills of a pixel era, then the middle and the deep"""
         if era < 2:
             c.rect(v.left, v.top, v.cols, v.rows, DMG["3"] if era == 0 else NES[self.sky8])
         else:
@@ -95,6 +101,7 @@ class Project:
             self.old_deep(era, c, v)
 
     def old_deep(self, era, c, v):
+        """the layers below the ground band, dithered where they meet"""
         cols = (
             [DMG[k] for k in self.deep4]
             if era == 0
@@ -113,16 +120,19 @@ class Project:
                         c.rect(x, y, 1, 1, cols[i + 1])
 
     def old_mid(self, era, c, v):
+        """hero, ground band and small things, back to front"""
         self.hero_old(era, c, v)
         c.tile(self.sp("ground", era), 12, 0)
         self.items_old(era, c, v)
 
     def items_old(self, era, c, v):
+        """the small things on the ground"""
         for x, s, d in self.spots(v):
             c.put(self.sp(s, era), x, 1 + (d > 1))
 
     # ---- newest era ----
     def new(self, v):
+        """the newest era as (drawing, definitions)"""
         x0, w = v.left - 1, v.right - v.left + 2
         s = rect(x0, v.top - 1, w, -v.top + 5, "url(#sky)")
         for x, y in self.sky_free(v):
@@ -149,6 +159,7 @@ class Project:
         return s, d
 
     def uses(self, v):
+        """the small things of the newest era, each defined once"""
         s = ""
         for x, t, d in self.spots(v):
             if v.left - 24 < x < v.right:
@@ -183,12 +194,15 @@ def meadow(v):
 
 # ---- parts of a sign, in its 32 units ----
 def fade(i, a, b, **k):
+    """a gradient from colour a to colour b"""
     return grad(i, (0, a), (1, b), **k)
 
 
 def sign_sky(a, b):
+    """sky behind a sign: its gradient and its area"""
     return fade("s", a, b, y1=0, y2=1), '<path fill="url(#s)" d="M14-9h30v35H14z"/>'
 
 
 def sign_cloud(x, y):
+    """one small cloud in a sign"""
     return f'<path fill="#fff" opacity=".92" transform="translate({x} {y})" d="M.7 0q-1-.2-.4-.9.500-.6 1.300-.6.500-1.300 1.800-1.100.9-.8 1.900.200 1.300 0 1.400 1.200 1.200.2.6 1.200z"/>'

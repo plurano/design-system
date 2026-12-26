@@ -7,6 +7,8 @@ SX = 102  # place of the level
 
 
 class Vmafx(Project):
+    """a mountain measured by a surveyor's instrument, over a ruler as ground"""
+
     peak = -61  # highest cell of the hero
     name, tag, org = "vmafx", "video quality, measured", "vmafx"
     says = "Compare a video with its source and get one number for each frame."
@@ -26,14 +28,17 @@ class Vmafx(Project):
     more = [(9, "pine", 1), (20, "bush", 1), (43, "bush", 2), (55, "pine", 0), (66, "bush", 2)]
 
     def hero_old(self, era, c, v):
+        """the flag, then the mountain in front of its pole"""
         c.put(self.sp("flag", era), 66, -49)
         c.put(self.sp("mountain", era), 0, 0)
 
     def items_old(self, era, c, v):
+        """trees, then the instrument"""
         super().items_old(era, c, v)
         c.put(self.sp("survey", era), SX, 2)
 
     def hero_new(self, v):
+        """flag, mountain and the line of sight"""
         s = '<path stroke="#5a2f33" stroke-width="1" stroke-linecap="round" d="M66.500-48V-57.500"/><path fill="url(#fl)" d="M67-57.500q2 .9 4 .1t4 .1q-.8 1.800-.4 4-2-.8-3.800.1t-3.800-.1z"/>'
         s += f'<g transform="translate(0 -50)">{mountain()}</g>'
         return (
@@ -42,6 +47,7 @@ class Vmafx(Project):
         )
 
     def ground_new(self, v, x0, w):
+        """a ruler with its marks"""
         s = (
             rect(x0, 0, w, 3.6, "url(#gr)")
             + rect(x0, 3, w, 9, "url(#ru)")
@@ -58,12 +64,15 @@ class Vmafx(Project):
         )
 
     def front_new(self, v):
+        """trees, meadow and the instrument"""
         return self.uses(v) + meadow(v) + survey(SX, 1.5)
 
     def sign(self):
+        """the sign of the newest era"""
         return sign()
 
     def defs(self):
+        """gradients and parts used more than once"""
         return DEFS + PLANTS
 
 
@@ -147,6 +156,7 @@ RIDGE = "M43.6 27.5L46 24.1L50.5 19.1L55 13.6L60 7.6L63 2.6L65.9 0"
 
 
 def mountain():
+    """the faces of the mountain, from the table MOUNTAIN"""
     s = "".join(poly(d, fill, f' opacity="{o}"' if o else "") for fill, o, d in MOUNTAIN)
     return f'{s}<path fill="none" stroke="#fff" stroke-width=".7" stroke-linejoin="round" d="{RIDGE}"/>'
 

@@ -12,6 +12,7 @@ class View:
     """Window: W x H pixels, s = pixels per sprite pixel, hx/hy = canvas cell of the world origin."""
 
     def __init__(self, w, h, s, hx, hy, cuts):
+        """a picture of w by h with s pixels to a cell; hx and hy place the hero, cuts end the eras"""
         self.w, self.h, self.s, self.hx, self.hy, self.cuts = w, h, s, hx, hy, cuts
         self.cols, self.rows = -(-w // s), -(-h // s)
         self.left, self.right, self.top, self.bottom = -hx, w / s - hx, -hy, h / s - hy
@@ -39,12 +40,16 @@ class View:
 
 
 class Canvas:
+    """the cells of one era, from column a to column b"""
+
     def __init__(self, v, a, b):
+        """columns a to b of the view, all cells open"""
         self.v, self.a, self.b = v, a, b
         self.px = [[None] * v.cols for _ in range(v.rows)]
         self.log = []  # sprites as they were put down: sprite, x, y, cells with the colour before and after
 
     def rect(self, x, y, w, h, col):
+        """fill a box; what lies outside the columns is cut"""
         for r in range(max(0, y + self.v.hy), min(self.v.rows, y + h + self.v.hy)):
             for c in range(max(self.a, x + self.v.hx), min(self.b, x + w + self.v.hx)):
                 self.px[r][c] = col
@@ -63,6 +68,7 @@ class Canvas:
         self.log.append((sp, x, y, cells))
 
     def tile(self, sp, y, x=0):
+        """repeat a sprite over the whole width"""
         w = sp.w
         k = (-self.v.hx - x) // w
         while x + k * w < self.v.cols - self.v.hx:
@@ -178,6 +184,7 @@ def world(p, v):
 
 # ---- small drawing helpers for the newest era ----
 def pts(points, close=True):
+    """path through a list of points"""
     d = ""
     for i, (a, b) in enumerate(points):
         d += ("M" if i == 0 else "L") + f"{n(a)} {n(b)}".replace(" -", "-")
@@ -185,10 +192,12 @@ def pts(points, close=True):
 
 
 def poly(shape, fill, extra=""):
+    """a filled shape, from points or from a finished path"""
     return f'<path fill="{fill}" d="{pts(shape) if isinstance(shape, list) else shape}"{extra}/>'
 
 
 def grad(i, *stops, x1=0, y1=0, x2=0, y2=1, units=False):
+    """a gradient with its stops"""
     st = "".join(
         '<stop offset="%s" stop-color="%s"%s/>'
         % (o, c[:7], f' stop-opacity="{int(c[7:9], 16) / 255:.2f}"' if len(c) > 7 else "")
@@ -199,4 +208,5 @@ def grad(i, *stops, x1=0, y1=0, x2=0, y2=1, units=False):
 
 
 def rect(x, y, w, h, fill, extra=""):
+    """a filled box as a path, shorter than a rect element"""
     return f'<path fill="{fill}" d="M{n(x)} {n(y)}h{n(w)}v{n(h)}h{n(-w)}z"{extra}/>'

@@ -5,10 +5,13 @@ from world import Project, fade, sign_cloud, sign_sky
 
 
 def window(x, y, w, h):
+    """a round cornered window with a glint"""
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx=".7" fill="url(#gl)"/><path fill="#fff" opacity=".45" d="M{x + 0.4} {y + h - 1}l{n(w * 0.55)}-{h - 1.4}h.9l-{n(w * 0.55)} {h - 1.4}z"/>'
 
 
 class Goenvoy(Project):
+    """a mail ship on its way, with lighthouses and buoys along the coast"""
+
     name, tag, org = "goenvoy", "Go clients for media services", "golusoris"
     says = "One Go module with a client for each media service."
     accent = "#d2453f"
@@ -26,6 +29,7 @@ class Goenvoy(Project):
     mark = (66, -56)
 
     def hero_old(self, era, c, v):
+        """lighthouses, the ship, and smoke only where a whole puff fits"""
         for x in (-206, -114, 128, 236):
             if v.whole(x, 45) and v.free(x, 4, 24, 48):
                 c.put(self.sp("light", era), x, 4)
@@ -35,6 +39,7 @@ class Goenvoy(Project):
                 c.put(self.sp("smoke", era), x, y)
 
     def items_old(self, era, c, v):
+        """buoys in the water and gulls above it"""
         for x in (-44, -150, 176, 300):
             if v.free(x, 5, 12, 18):
                 c.put(self.sp("buoy", era), x, 5)
@@ -43,14 +48,17 @@ class Goenvoy(Project):
                 c.put(self.sp("gull", era), x, y)
 
     def hero_new(self, v):
+        """lighthouses where a whole one fits, then the ship"""
         s = "".join(f'<use href="#li" x="{x}" y="2"/>' for x in (128, 236) if v.whole(x, 45))
         return s + ship()
 
     def ground_new(self, v, x0, w):
+        """the sea as rows of waves"""
         a = int(x0 // 24) * 24
         c = int((x0 + w - a) // 24) + 1
 
         def wave(y, d):
+            """one row of waves at height y, d deep, filled to the bottom of the band"""
             return f"M{a} {y}" + "q3-{0} 6-{0}t6 {1} 6 {1} 6-{1}".format(d, d) * c + f"V13H{a}z"
 
         s = f'<path fill="#e8fbf4" d="{wave(1.2, 1.1)}"/><path fill="url(#wa)" d="{wave(2, 1.1)}"/>'
@@ -66,6 +74,7 @@ class Goenvoy(Project):
         return s
 
     def front_new(self, v):
+        """what floats in front of the ship"""
         s = "".join(f'<use href="#bu" x="{x}" y="4"/>' for x in (176, 300) if x < v.right)
         return s + "".join(
             f'<path fill="none" stroke="#fff" stroke-width="1.100" stroke-linecap="round" stroke-linejoin="round" d="M{x + 1} {y - 3}q2.500-.5 4.500 2.200 2-2.700 4.500-2.200"/>'
@@ -74,9 +83,11 @@ class Goenvoy(Project):
         )
 
     def sign(self):
+        """the sign of the newest era"""
         return sign()
 
     def defs(self):
+        """gradients and parts used more than once"""
         return DEFS
 
 
@@ -87,6 +98,7 @@ HULL = "M3.500-13H87.500V-18.500H116.500Q113-9 101.500 4.500H17Q14-6 6-9.500 3.8
 
 
 def ship():
+    """the ship of the newest era, hull first"""
     s = '<path fill="#0f2f4a" opacity=".25" d="M14 4h90l6 2H10z"/>'
     # mast and flag
     s += '<path stroke="#7a4638" stroke-width="1.600" d="M86-13.500V-52.500"/><path stroke="#b9785a" stroke-width=".5" d="M85.500-13.500V-52.500"/><path stroke="#7a4638" stroke-width=".9" stroke-linecap="round" d="M82-43.500H89.500"/>'

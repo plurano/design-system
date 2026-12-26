@@ -28,6 +28,7 @@ OLD_SIDE_SHAPES = ("cover", "post-square")
 
 
 def load_project(name):
+    """the LOOK of one project file; an unknown name is refused before the import"""
     if name not in PROJECTS:
         raise LookError(f"unknown project {name}; known: {', '.join(PROJECTS)}")
     return importlib.import_module(f"projects.{name}").LOOK
@@ -127,6 +128,7 @@ def build(name, out, table):
 
 
 def main(argv):
+    """run one command; 0 done, 1 a named fault, 2 wrong use"""
     try:
         if argv[:1] == ["build"] and len(argv) > 1:
             table = places.load_places()

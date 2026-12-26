@@ -14,10 +14,12 @@ DARK = {"bg": "#0d1117", "ink": "#e6edf3", "soft": "#30363d", "line": "#30363d",
 
 
 def font(size, bold):
+    """bold is the typeface of the names, the other one is Pillow's own"""
     return ImageFont.truetype(FONTS / "NationalPark-Bold.ttf", size) if bold else ImageFont.load_default(size)
 
 
 def rounded(im, r):
+    """the picture with round corners, smoothed at four times the size"""
     m = Image.new("L", (im.width * 4, im.height * 4), 0)
     ImageDraw.Draw(m).rounded_rectangle((0, 0, im.width * 4 - 1, im.height * 4 - 1), r * 4, fill=255)
     im = im.copy()
@@ -28,38 +30,49 @@ def rounded(im, r):
 
 
 class Sheet:
+    """a page on which the finished pictures are put in place"""
+
     def __init__(self, folder, h):
+        """an empty page of height h for the pictures in folder"""
         self.folder = folder
         self.im = Image.new("RGB", (W, h), "#e9ebee")
         self.d = ImageDraw.Draw(self.im)
 
     def pic(self, name, div=1):
+        """a picture of the kit, div times smaller"""
         with Image.open(self.folder / f"{name}.png") as im:
             im = im.convert("RGBA")
         return im if div == 1 else im.resize((im.width // div, im.height // div), Image.Resampling.BOX)
 
     def paste(self, im, x, y, r=0):
+        """put a picture on the page, with corners of radius r"""
         im = rounded(im, r) if r else im
         self.im.paste(im, (x, y), im)
 
     def put(self, name, x, y, div=1, r=0):
+        """pic and paste in one step"""
         self.paste(self.pic(name, div), x, y, r)
 
     def box(self, x, y, w, h, fill, r=0, line=None):
+        """a filled box, for the parts of a page around the picture"""
         self.d.rounded_rectangle((x, y, x + w - 1, y + h - 1), r, fill=fill, outline=line)
 
     def text(self, x, y, text, size=15, fill="#1f2328", bold=False):
+        """a line of text from its upper left corner"""
         self.d.text((x, y), text, font=font(size, bold), fill=fill)
 
     def label(self, x, y, text, fill="#57606a"):
+        """the small grey line that names a place"""
         self.text(x, y, text, 14, fill)
 
     def lines(self, x, y, widths, fill, gap=20):
+        """grey bars that stand for text"""
         for i, w in enumerate(widths):
             self.box(x, y + i * gap, w, 8, fill, 4)
 
 
 def readme(s, y, p, theme):
+    """README page and phone in one theme, with the small signs beside them"""
     c = LIGHT if theme == "light" else DARK
     s.box(0, y, W, 500, c["bg"])
     s.label(40, y + 12, f"README page, 830 px column, {theme}", c["label"])
@@ -120,6 +133,7 @@ def chat(s, y, p):
 
 
 def profile(s, y, p):
+    """a profile page: cover, and the round picture that covers part of it"""
     s.box(0, y, W, 760, "#ffffff")
     s.label(40, y + 12, "Profile page, cover 1500 x 500, round picture over the cover (its place is an assumption)")
     s.put("cover", 80, y + 44)
@@ -133,6 +147,7 @@ def profile(s, y, p):
 
 
 def dashes(s, x, y, w, h):
+    """a dashed frame around the area every device shows"""
     for i in range(0, w, 16):
         s.d.line([(x + i, y), (min(x + i + 8, x + w), y)], "#0d1b2e", 2)
         s.d.line([(x + i, y + h), (min(x + i + 8, x + w), y + h)], "#0d1b2e", 2)
@@ -142,6 +157,7 @@ def dashes(s, x, y, w, h):
 
 
 def wide(s, y, p):
+    """the very wide covers: video channel, company page, community"""
     s.box(0, y, W, 1010, "#f4f5f7")
     s.label(40, y + 12, "Video channel, 2560 x 1440 at one half, middle part; the dashed area is shown on every device")
     s.paste(s.pic("youtube-banner", 2).crop((0, 170, 1280, 560)), 40, y + 40, 12)
@@ -162,6 +178,7 @@ def wide(s, y, p):
 
 
 def posts(s, y, p):
+    """posts, story, invite page and site hero"""
     s.box(0, y, W, 1170, "#eceef1")
     s.label(40, y + 12, "Posts 1080 x 1080 and 1080 x 1350 at one half, story 1080 x 1920 at one quarter")
     s.put("post-square", 40, y + 44, 2, 6)

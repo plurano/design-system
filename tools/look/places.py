@@ -15,6 +15,8 @@ VISIBLE_RADIUS = {"circle": 0.5, "maskable": 0.4}
 
 @dataclass(frozen=True)
 class Place:
+    """one row of places.toml: where a picture is shown, its size, and what stays visible"""
+
     id: str
     service: str
     place: str
@@ -32,10 +34,12 @@ class Place:
 
 
 def overlap(a, b):
+    """do two boxes (x, y, width, height) share any area?"""
     return a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]
 
 
 def inside(box, frame):
+    """does the box lie within the frame?"""
     x, y, w, h = box
     fx, fy, fw, fh = frame
     return w > 0 and h > 0 and x >= fx and y >= fy and x + w <= fx + fw and y + h <= fy + fh
@@ -56,6 +60,7 @@ def check_box(p, box):
 
 
 def check_place(p):
+    """refuse a row whose boxes contradict its size, crop or source"""
     if p.crop not in ("none", *VISIBLE_RADIUS) or p.read not in ("page", "index", "none"):
         raise LookError(f"{p.id}: unknown crop or read value")
     if (p.read == "none") == bool(p.source):
@@ -75,6 +80,7 @@ def check_text(p, box):
 
 
 def load_places(path=PLACES):
+    """all rows of the table, checked"""
     try:
         places = [Place(**row) for row in tomllib.loads(path.read_text("utf-8"))["place"]]
     except (TypeError, KeyError) as exc:
@@ -130,10 +136,12 @@ MIDDLE = """
 
 
 def boxes(rows):
+    """the boxes of a row as one table cell"""
     return "<br>".join(f"{w}x{h} at {x},{y}" for x, y, w, h in rows) or "none"
 
 
 def size_row(p):
+    """one line of the table of sizes"""
     limit = f"{p.limit:,} bytes" if p.limit else "none named"
     size = f"{p.size[0]}x{p.size[1]}"
     cells = (f"{p.service}: {p.place}", f"`{p.file}.png`", size, boxes(p.safe), boxes(p.covered), p.crop, limit)
@@ -141,10 +149,12 @@ def size_row(p):
 
 
 def source_row(p):
+    """one line of the table of sources"""
     source = f"[{p.service}]({p.source})" if p.source else "none"
     cells = (f"{p.service}: {p.place}", source, p.read, p.checked, p.says, p.own or "nothing")
     return "| " + " | ".join(cells) + " |\n"
 
 
 def page_text(places):
+    """the whole text of docs/brand/places.md"""
     return HEAD + "".join(map(size_row, places)) + MIDDLE + "".join(map(source_row, places))

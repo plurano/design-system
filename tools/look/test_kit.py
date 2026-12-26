@@ -24,43 +24,54 @@ from eras import LookError
 
 
 def quiet(call, *args):
+    """call without its printed lines"""
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         return call(*args)
 
 
 def contents(folder):
+    """every file below the folder with its bytes"""
     return {str(f.relative_to(folder)): f.read_bytes() for f in Path(folder).rglob("*") if f.is_file()}
 
 
 class Table(unittest.TestCase):
+    """places.toml: the rows and the refusals"""
+
     def setUp(self):
+        """the table as it is in the repository"""
         self.places = {p.id: p for p in places.load_places()}
 
     def test_page_matches_the_table(self):
+        """places.md was written after the last change of the table"""
         self.assertEqual(places.PAGE.read_text("utf-8"), places.page_text(list(self.places.values())))
 
     def test_safe_box_on_covered_box_is_refused(self):
+        """no text under a card that the service puts on top"""
         p = self.places["discord-invite"]
         places.check_place(replace(p, safe=[[600, 200, 80, 680]]))
         with self.assertRaisesRegex(LookError, "covered"):
             places.check_place(replace(p, safe=[[600, 200, 81, 680]]))
 
     def test_safe_box_outside_the_crop_is_refused(self):
+        """no text in the corners that a round crop removes"""
         with self.assertRaisesRegex(LookError, "crop"):
             places.check_place(replace(self.places["github-avatar"], safe=[[60, 60, 380, 380]]))
 
     def test_safe_box_outside_the_picture_is_refused(self):
+        """no box beyond the edge"""
         p = self.places["post"]
         places.check_place(replace(p, safe=[[0, 0, 1080, 1080]]))
         with self.assertRaisesRegex(LookError, "picture"):
             places.check_place(replace(p, safe=[[0, 0, 1081, 1080]]))
 
     def test_missing_source_has_to_be_named(self):
+        """a size without a source is fine only when the row says so"""
         places.check_place(replace(self.places["post"], source="", read="none"))
         with self.assertRaisesRegex(LookError, "source"):
             places.check_place(replace(self.places["post"], source=""))
 
     def test_text_outside_the_safe_area_is_refused(self):
+        """a drawn name is compared with the safe box"""
         p = replace(self.places["post"], safe=[[10, 10, 100, 100]])
         places.check_text(p, (10, 10, 100, 100))
         with self.assertRaisesRegex(LookError, "leaves the safe area"):
@@ -68,7 +79,10 @@ class Table(unittest.TestCase):
 
 
 class Palettes(unittest.TestCase):
+    """the old side shows only colours its machine had"""
+
     def test_colours_of_each_machine(self):
+        """allowed and refused colours of each era"""
         self.assertTrue(kit.allowed(0, (0x08, 0x18, 0x20)))
         self.assertFalse(kit.allowed(0, (0x08, 0x18, 0x21)))
         self.assertTrue(kit.allowed(1, (0x4A, 0x9F, 0xFF)))
@@ -77,6 +91,7 @@ class Palettes(unittest.TestCase):
         self.assertFalse(kit.allowed(2, (8, 16, 255)))
 
     def test_mixed_colour_on_the_old_side_is_refused(self):
+        """a colour between two shades stops the build"""
         p = copy.copy(kit.load_project("goenvoy"))
         kit.check_old_side(p, "cover")
         picture = shapes.draw(p, "cover", text=False)
@@ -86,6 +101,7 @@ class Palettes(unittest.TestCase):
             kit.check_old_side(p, "cover")
 
     def test_sprite_with_unknown_letter_or_colour_is_refused(self):
+        """a typing error in a sprite file is named"""
         for text, reason in (("pal dmg\n01x\n", "no colour"), ("pal a=31\n0\n", "pal dmg")):
             with self.subTest(text=text), tempfile.TemporaryDirectory() as tmp:
                 (Path(tmp) / "a.4shade.txt").write_text(text, "utf-8")
@@ -94,7 +110,10 @@ class Palettes(unittest.TestCase):
 
 
 class Build(unittest.TestCase):
+    """the command as a whole"""
+
     def test_two_runs_give_identical_files(self):
+        """same source, same bytes"""
         table = places.load_places()
         with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
             count = kit.build("goenvoy", one, table)
@@ -105,6 +124,7 @@ class Build(unittest.TestCase):
         self.assertEqual(len(first), 2 * count + len(table) + 1)
 
     def test_every_project_keeps_its_name_in_the_safe_area(self):
+        """every project against every shape in the table"""
         table = [p for p in places.load_places() if p.file in shapes.SHAPES]
         for name in kit.PROJECTS:
             for place in table:
@@ -112,6 +132,7 @@ class Build(unittest.TestCase):
                     places.check_text(place, shapes.words(kit.load_project(name), shapes.SHAPES[place.file])[1])
 
     def test_wrong_size_and_file_at_the_limit_are_refused(self):
+        """size and weight are read from the finished file"""
         place = replace(places.load_places()[0], size=[8, 8], limit=0)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "a.png"
@@ -124,10 +145,12 @@ class Build(unittest.TestCase):
                 kit.check_file(replace(place, size=[8, 9]), path)
 
     def test_missing_renderer_is_named(self):
+        """the message names the missing program"""
         with mock.patch.object(kit, "RENDERER", "no-such-renderer"), self.assertRaisesRegex(LookError, "librsvg"):
             kit.render("<svg/>")
 
     def test_exit_codes(self):
+        """wrong use and a named fault differ"""
         self.assertEqual(quiet(kit.main, []), 2)
         self.assertEqual(quiet(kit.main, ["build"]), 2)
         self.assertEqual(quiet(kit.main, ["build", "out", "no-such-project"]), 1)

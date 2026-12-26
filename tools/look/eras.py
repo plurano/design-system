@@ -33,10 +33,12 @@ class Sprite:
     """One object as rows of letters and a colour for each letter; '.' leaves the cell open."""
 
     def __init__(self, rows, pal):
+        """rows of equal length; pal maps each letter to a colour"""
         self.rows, self.pal, self.w, self.h = rows, pal, len(rows[0]), len(rows)
 
 
 def palette(head, era):
+    """letter to colour, read from the first line of a sprite file"""
     if era == "4shade":
         if head != "pal dmg":
             raise LookError("a 4 shade sprite starts with 'pal dmg'")

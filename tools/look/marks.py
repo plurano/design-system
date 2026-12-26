@@ -27,6 +27,7 @@ MASKABLE = ("app-icon-512", 512, 9)  # name, side, pixels per cell: the sign fit
 
 
 def read(name, size):
+    """cells and colours of a hand set sign, 16 or 32 cells wide"""
     head, *rows = (SPRITES / name / f"mark{size}.map").read_text("utf-8").splitlines()
     pal = {}
     for t in head.split()[1:]:
@@ -45,11 +46,13 @@ def two(name, size):
 
 
 def one(name, size, ink):
+    """the sign in one flat colour, for places that allow no second one"""
     rows, pal = read(name, size)
     return [[ink if pal[k][2] else None for k in r] for r in rows]
 
 
 def cells(px, size, k):
+    """a square map as sharp squares, k units to a cell"""
     return f'<g transform="scale({k})" shape-rendering="crispEdges">{squares(px, size)}</g>'
 
 
@@ -82,10 +85,12 @@ def rounded(px):
 
 
 def circle(px):
+    """the clip of a round crop"""
     return f'<circle cx="{px // 2}" cy="{px // 2}" r="{px // 2}"/>'
 
 
 def svg(title, px, body, crop=""):
+    """a square file with a title; crop is the clip shape, empty for the full square"""
     if crop:
         body = f'<clipPath id="rd">{crop}</clipPath><g clip-path="url(#rd)">{body}</g>'
     return (
