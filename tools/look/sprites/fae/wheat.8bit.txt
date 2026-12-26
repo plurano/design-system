@@ -1,0 +1,14 @@
+pal Y=27 q=28 y=17
+....................
+....Y........Y......
+...YqY....Y.YqY.....
+.Y.YqY...YqYYqY.Y...
+YqYYyY.Y.YqYYyYYqYY.
+YqY.y.YqYYyY.y.YqYqY
+YyY.y.YqY.y..y.YyYqY
+.y..y.YyY.y..y..yYyY
+.y..y..y..y..y..y.y.
+.y..y..y..y..y..y.y.
+.yy.yy.yy.yy.yy.yyyy
+.y..y..y..y..y..y.y.
+.y..y..y..y..y..y.y.

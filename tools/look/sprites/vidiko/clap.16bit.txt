@@ -1,0 +1,22 @@
+pal F=#403858 K=#e86858 W=#f8f0e0 f=#585078 i=#181838 k=#302848 l=#f8f8f8 n=#8888a8 w=#c8b8c8
+.......kkkkkkWWWFFFWWWFk.
+.kkkkkkWWWFFFWWWFFFWWWFk.
+kWWWiiiWWWiiiWWWiiikkkk..
+kWWWiiiWWWiiikkkkkk......
+kWWWiiikkkkkkkkkkkkkkkk..
+kiiiWWWiiiWWWiiiWWWiiiWk.
+kWiiiWWWiiiWWWiiiWWWiiik.
+kwwiiiwwwiiiwwwiiiwwwiiFk
+knnnnnnnnnnnnnnnnnnnnnnk.
+kfFFFFFFFFFFFFFFFFFiiiik.
+kfFFFFFFFFFFFFFFFFiFiiik.
+kfFffffffffffffffffffiik.
+kfFlllllllFFKKKKKFiFiiik.
+kfFFFFFFFFFFFFFFFFFiiiik.
+kfFffffffffffffffffffiik.
+kfFWWWWWFFFFwwwwwwwiiiik.
+kfFFFFFFFFFFFFFFFFiFiiik.
+kfFffffffffffffffffffiik.
+kfFFFFFFFFFFFFFFFFiFiiik.
+kfFFFFFFFFFFFFFFFFFiiiik.
+.kkkkkkkkkkkkkkkkkkkkkk..

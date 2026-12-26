@@ -1,0 +1,26 @@
+pal a=#d8a070 b=#c08868 h=#b06850 l=#f0c890
+..h..........h..........h..........h..
+..h..........h..........h..........h..
+..h..........h..........h..........h..
+..h..........h..........h..........h..
+..llllllllllllllllllllllllllllllllll..
+..baaaaaaaaaabaaaaaaaaaabaaaaaaaaaab..
+..bllllllllllb..........b..........b..
+..baaaaaaaaabb..........b..........b..
+..baaahhhhaabb..........b..........b..
+..baaahhhhaabb..........b..........b..
+..baaahhhhaabb..........b..........b..
+..baaahhhhaabb..........b..........b..
+..baaaaaaaaabb..........b..........b..
+..baaaaaaaaabb..........b..........b..
+..llllllllllllllllllllllllllllllllll..
+..baaaaaaaaaabaaaaaaaaaabaaaaaaaaaab..
+..bllllllllllb..........bllllllllllb..
+..baaaaaaaaabb..........baababababbb..
+..baaahhhhaabb..........babababababb..
+..baaahhhhaabb..........baababababbb..
+..baaahhhhaabb..........babababababb..
+..baaahhhhaabb..........baababababbb..
+..baaaaaaaaabb..........babababababb..
+..baaaaaaaaabb..........baaaaaaaaabb..
+.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.

@@ -4,6 +4,7 @@ bin/
 .DS_Store
 site/
 __pycache__/
+/pictures/
 
 # BEGIN praetor private artifacts (praetorctl adopt)
 .workingdir/

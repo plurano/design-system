@@ -1,0 +1,19 @@
+pal T=1C k=0F t=2C u=0C
+.........kkkkkkkkkk.........
+.........kttttttttk.........
+.kkkkkkkkkTTTTTTTTkkkkkkkkk.
+kttttttttttttttttttttttttttk
+ktTTTTTTTTTTTTTTTTTTTTTTTTuk
+ktTTTTTTTTTTTTTTTTTTTTTTTTuk
+ktTTTTTTTTTTTTTTTTTTTTTTTTuk
+ktTTTuuuuuuuuuuuuuuuuuuTTTuk
+ktTTTTTTTTTTTTTTTTTTTTTTTTuk
+ktTTTTTTTTTTTTTTTTTTTTTTTTuk
+ktTTTuuuuuuuuuuuuuuuuuuTTTuk
+ktTTTTTTTTTTTTTTTTTTTTTTTTuk
+ktTTTTTTTTTTTTTTTTTTTTTTTTuk
+ktTTTuuuuuuuuuuuuuuuuuuTTTuk
+ktTTTTTTTTkkkkkkkkTTTTTTTTuk
+kTuuuuuuuukkkkkkkkuuuuuuuuuk
+.kkkkkkkkkkkkkkkkkkkkkkkkkk.
+............................

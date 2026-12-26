@@ -1,0 +1,13 @@
+pal F=#f8f0e0 W=#f8f0e0 f=#c8b8c8 k=#302840 v=#e0d0d8 w=#d0c0c8
+kkkkkkkkkkkkkkkkkkkkkkkk
+FFFFFFFFkwwwwwwkFFFFFFFk
+vfWfffffffffffffWfffffwk
+vffwfffffffffffffwffffwk
+vfwfwfwfwfwfwfwfwfwfwfwk
+kkkkkkkkkkkkkkkkkkkkkkkk
+FFFkFFFFFFFkFFFFFFFFkFFF
+ffffffffffwkvfffffffffff
+ffffffffffwkvfffffffffff
+fwfwfwfwfwwkvwfwfwfwfwfw
+wfwfwfwfwfwkvfwfwfwfwfwf
+kkkkkkkkkkkkkkkkkkkkkkkk

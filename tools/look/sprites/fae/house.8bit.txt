@@ -1,0 +1,26 @@
+pal a=37 b=37 h=27
+..h..........h..........h..........h..
+..h..........h..........h..........h..
+..h..........h..........h..........h..
+..h..........h..........h..........h..
+..baaaaaaaaaabaaaaaaaaaabaaaaaaaaaab..
+..baaaaaaaaaabaaaaaaaaaabaaaaaaaaaab..
+..baaaaaaaaaab..........b..........b..
+..baaaaaaaaaab..........b..........b..
+..baaahhhhaaab..........b..........b..
+..baaahhhhaaab..........b..........b..
+..baaahhhhaaab..........b..........b..
+..baaahhhhaaab..........b..........b..
+..baaaaaaaaaab..........b..........b..
+..baaaaaaaaaab..........b..........b..
+..baaaaaaaaaabaaaaaaaaaabaaaaaaaaaab..
+..baaaaaaaaaabaaaaaaaaaabaaaaaaaaaab..
+..baaaaaaaaaab..........baaaaaaaaaab..
+..baaaaaaaaaab..........baaaaaaaaaab..
+..baaahhhhaaab..........baaaaaaaaaab..
+..baaahhhhaaab..........baaaaaaaaaab..
+..baaahhhhaaab..........baaaaaaaaaab..
+..baaahhhhaaab..........baaaaaaaaaab..
+..baaaaaaaaaab..........baaaaaaaaaab..
+..baaaaaaaaaab..........baaaaaaaaaab..
+.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.

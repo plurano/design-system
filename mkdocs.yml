@@ -81,6 +81,7 @@ nav:
   - Guides:
       - Colours: guide/colours.md
       - Typography: guide/type.md
+      - Picture sizes: brand/places.md
   - Brands:
       - Plurano: brand/plurano.md
       - Tekmora: brand/tekmora.md

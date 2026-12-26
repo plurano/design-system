@@ -1,0 +1,13 @@
+pal D=#986040 c=#b87850 d=#683848 k=#302838 u=#805030 x=#e8c890
+DxcDDDxcDDDxcDDDxcDD
+ccccDccccDccccDccccD
+uDDuduDDuduDDuduDDud
+DDddkDDddkDDddkDDddk
+ddddkddddkddddkddddk
+DuDuDuDuDuDuDuDuDuDu
+DDDcccDDDxDDDDDDDDxD
+DDDdddDDDddDcccDDDdd
+DxDDDDDDDDDDdddDDDDD
+DdddDdDcccDdDdDdDccc
+dDdDdDdddddDdDxDdddd
+dddddddddddddddddddd
