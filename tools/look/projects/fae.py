@@ -1,4 +1,4 @@
-"""fae: machines that work field, forest and building site by themselves. Hero = tractor with a sensor head and an empty cab."""
+"""fae: planned, guided and automated work on a farm. Hero = tractor with a sensor head and an empty cab."""
 
 import math
 
@@ -7,12 +7,12 @@ from world import PLANTS, Project, fade, sign_cloud, sign_sky
 
 
 class Fae(Project):
-    name, tag, org = "fae", "Field Autonomy Engine", "lusoris"
-    says = "Machines that work a field, a forest or a site by themselves."
+    name, tag, org = "fae", "guided farm work", "lusoris"
+    says = "A job board and guided work for Farming Simulator 25."
     accent = "#3f9a52"
     ink = "#23261a"
     sky8 = "3B"
-    sky16 = ("#a8d8d0", "#b8e0c8", "#d0e8c0", "#e0e8b8", "#f0e8b0", "#f8e8a8", "#f8e0a0")
+    sky16 = ("#88c8c0", "#98d0b8", "#a0d0a8", "#b8d8a0", "#d8e098", "#f0e090", "#f8d080")
     sky = ("#a5d8d2", "#e6efc4", "#ffe3a0")
     cloud = ("#ffffff", "#f6efd2")
     clouds = [(-40, -66), (60, -52), (150, -48), (-110, -50), (-170, -60), (206, -58), (-215, -46), (262, -50)]
@@ -28,6 +28,8 @@ class Fae(Project):
 
     def hero_old(self, era, c, v):
         for x in (90, 226, -170):
+            if not v.free(x, 0, 66, 48):
+                continue
             c.put(self.sp("crane", era), x, 0)
             c.put(self.sp("house", era), x + 28, 1)
 

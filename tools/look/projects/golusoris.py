@@ -9,12 +9,12 @@ class Golusoris(Project):
     says = "Take the parts you need and fit them to one application."
     accent = "#e0a020"
     ink = "#2b2036"
-    sky8 = "36"
-    sky16 = ("#a8c8f0", "#b8d0f0", "#c8d8f0", "#d8e0e8", "#e8e0e0", "#f8e0d8", "#f8e0c8")
+    sky8 = "31"
+    sky16 = ("#88b0f0", "#90b8f0", "#a0c0f0", "#b0c8f0", "#c8d0e8", "#e8d0d8", "#f8d0b8")
     sky = ("#a3c6f2", "#dfe3ee", "#ffdfcb")
     cloud = ("#ffffff", "#f6e6e6")
     clouds = [(-40, -70), (128, -40), (150, -58), (-110, -50), (-170, -60), (206, -48), (-215, -46), (262, -56)]
-    deep4, deep8 = ("1", "0"), ("2D", "0F")
+    deep4, deep8 = ("1", "0"), ("0C", "0F")
     deep16 = ("#686080", "#484060", "#302840")
     deep = ("#6d6484", "#2a2138")
     span = (4, 124)
@@ -164,21 +164,21 @@ def sign():
     """right half of the sign, drawn in its 32 units; everything left of 16 is hidden behind the cells"""
     d, b = sign_sky("#9fc4f2", "#f6e3e8")
     d += (
-        fade("r", "#f0685c", "#a82f44")
+        fade("r", "#f8806c", "#c23c48")
         + fade("v", "#b4dc74", "#6fa844")
-        + fade("o", "#ffa68c", "#d9604e")
         + fade("l", "#c9f0fa", "#6aa9d4")
         + fade("u", "#c9c4d6", "#77708e")
-        + fade("k", "#fffdf8", "#d8d0dc", x2=1, y2=0)
+        + fade("y", "#ffdb74", "#e79c34")
     )
-    b += sign_cloud(25, 6.500)
-    b += '<path fill="url(#k)" d="M21.500 1.800h3V9h-3z"/><rect x="21" y="1" width="4" height="1.400" rx=".4" fill="#8a4a52"/>'
-    b += '<path fill="url(#r)" d="M14 3h5.300q.6 0 1 .4L28.300 8.600q.8.700.8 1.100H14z"/><path fill="#6e1f34" opacity=".35" d="M14 8.700H28.700q.4.500.4 1H14z"/><path fill="#fff" opacity=".35" d="M14 3.500h5.200l.6.500H14z"/>'
-
-    def room(y, c):
-        return f'<rect x="16.400" y="{y}" width="10.600" height="7.900" rx=".9" fill="url(#{c})"/><path fill="#2b2140" opacity=".18" d="M16.400 {y + 6.6}H27v.4q0 .9-.9.900H17.300q-.9 0-.9-.9z"/><path fill="#fff" opacity=".4" d="M17.200 {y + 0.3}h9v.5h-9z"/><rect x="19" y="{y + 1.6}" width="5" height="4" rx=".5" fill="#fff"/><rect x="19.600" y="{y + 2.2}" width="3.800" height="2.800" rx=".2" fill="url(#l)"/><path fill="#fff" opacity=".6" d="M20 {y + 5}l1.500-2.800h.9L20.900 {y + 5}z"/><path fill="#ffc94a" d="M13 {y + 2.4}h4.300q.7 0 .7.700v1.200q0 .7-.7.700H13z"/><path fill="#b9741f" opacity=".4" d="M13 {y + 4.3}h5q0 .7-.7.700H13z"/>'
-
-    b += '<path fill="#40324f" opacity=".5" d="M14 17.500h12.500v1H14z"/>' + room(10, "v") + room(18.2, "o")
+    b += sign_cloud(25.500, 5)
+    b += '<path stroke="#40324f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M16-9V2.500L23.800 6"/><rect x="14" y="1.600" width="4" height="1.800" rx=".6" fill="#40324f"/>'
+    # the room on the crane, with its plug
+    b += '<path fill="url(#y)" d="M19.500 13h3v2.700q0 .8-.8.800h-1.400q-.8 0-.8-.800z"/><path fill="#7a4a1c" opacity=".35" d="M19.500 13.800h3v.8h-3z"/>'
+    b += '<path fill="url(#r)" d="M12 6H23.600q1.200 0 1.200 1.200V12.700q0 1.200-1.200 1.200H12z"/><path fill="#fff" opacity=".45" d="M12 6.500H23.800v.5H12z"/><path fill="#6e1f34" opacity=".3" d="M12 12.400H24.800v.3q0 1.200-1.200 1.200H12z"/>'
+    b += '<path fill="#fff" d="M12 8H20.300q.6 0 .6.600v2.800q0 .6-.6.600H12z"/><path fill="url(#l)" d="M12 8.700H20.200v2.600H12z"/><path fill="#fff" opacity=".6" d="M16.700 11.300l1.500-2.600h1l-1.500 2.600z"/>'
+    # the room that waits for it, with its socket
+    b += '<path fill="#40324f" opacity=".3" d="M14 25.500H29.600v.8H14z"/><rect x="16.300" y="18" width="12.600" height="8" rx="1.100" fill="url(#v)"/><path fill="#fff" opacity=".45" d="M17.200 18.400h10.800v.5H17.200z"/><path fill="#2c5a34" opacity=".25" d="M16.300 24.600h12.600v.3q0 1.100-1.100 1.100H17.400q-1.100 0-1.100-1.100z"/>'
+    b += '<path fill="#33502c" d="M19.300 18h3.400v1.900q0 .6-.6.600h-2.200q-.6 0-.6-.600z"/><rect x="23.200" y="20.300" width="4.200" height="3.700" rx=".5" fill="#fff"/><path fill="url(#l)" d="M23.800 20.900h3v2.500h-3z"/><path fill="#fff" opacity=".6" d="M24.200 23.400l1.300-2.500h.8L25 23.400z"/>'
     b += '<path fill="url(#u)" d="M14 26H44V44H14z"/><path fill="#fff" opacity=".6" d="M14 26H44v.5H14z"/><path stroke="#5d5676" stroke-width=".35" d="M20.500 26.500V29M28.500 26.500V29M14 29.200H44M24 29.500V34"/>'
     return d, b
 

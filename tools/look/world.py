@@ -16,7 +16,7 @@ class Project:
     accent = "#0b1f2e"
     ink = "#0b1f2e"
     sky8 = "31"
-    sky16 = ("#88c8e8", "#98d0e8", "#a8d8e8", "#c0e0e8", "#d8e8e0", "#e8e8d8", "#f8e8d0")
+    sky16 = ("#70b8e8", "#80c0e8", "#90d0e8", "#a8d8e8", "#c0e0e0", "#e0e8d0", "#f8e0b8")
     sky = ("#8ccbe6", "#cfe7ec", "#fdebd0")
     cloud = ("#ffffff", "#dbeaf5")
     clouds = [

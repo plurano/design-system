@@ -14,7 +14,7 @@ class Goenvoy(Project):
     accent = "#d2453f"
     ink = "#10263a"
     sky8 = "3C"
-    sky16 = ("#80d0d8", "#90d8d8", "#a8e0d8", "#c0e0d0", "#d8e8c8", "#f0e8c0", "#f8e0b0")
+    sky16 = ("#58b8d0", "#70c0d0", "#88d0d0", "#98d8d0", "#b8e0c8", "#d8e8b8", "#f8e0a0")
     sky = ("#6fcbd8", "#bfe8dd", "#ffe3b0")
     cloud = ("#ffffff", "#e3f1ee")
     clouds = [(-40, -66), (94, -41), (150, -48), (-110, -50), (-170, -60), (206, -58), (-215, -46), (262, -50)]
@@ -31,7 +31,8 @@ class Goenvoy(Project):
                 c.put(self.sp("light", era), x, 4)
         c.put(self.sp("ship", era), 2, 4)
         for x, y in SMOKE:
-            c.put(self.sp("smoke", era), x, y)
+            if v.free(x, y, 16, 7) and y - 7 > v.top:
+                c.put(self.sp("smoke", era), x, y)
 
     def items_old(self, era, c, v):
         for x in (-44, -150, 176, 300):
@@ -79,7 +80,7 @@ class Goenvoy(Project):
         return DEFS
 
 
-SMOKE = [(34, -56), (22, -54)]
+SMOKE = [(34, -54), (20, -53)]
 GULLS = [(112, -36), (104, -52), (142, -50), (-104, -40)]
 
 HULL = "M3.500-13H87.500V-18.500H116.500Q113-9 101.500 4.500H17Q14-6 6-9.500 3.800-10.500 3.500-13z"

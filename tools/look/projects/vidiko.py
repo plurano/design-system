@@ -11,12 +11,12 @@ class Vidiko(Project):
     says = "Read, change and check video in one place."
     accent = "#e8613c"
     ink = "#2a1d44"
-    sky8 = "36"
-    sky16 = ("#c8b8e8", "#d0c0e8", "#d8c8e8", "#e8d0e8", "#f0d8e0", "#f8e0d8", "#f8e8d0")
+    sky8 = "32"
+    sky16 = ("#b8a0e0", "#c0a8e0", "#c8b0e0", "#d0a8d8", "#e8b8d0", "#f8c8c8", "#f8d8b8")
     sky = ("#c5b6ea", "#ecd3e6", "#ffe6cf")
     cloud = ("#ffffff", "#f3e4f3")
     clouds = [(-40, -66), (104, -48), (150, -56), (-110, -50), (-170, -60), (206, -48), (-215, -46), (262, -56)]
-    deep4, deep8 = ("1", "0"), ("13", "0F")
+    deep4, deep8 = ("1", "0"), ("04", "0F")
     deep16 = ("#584888", "#403060", "#282040")
     deep = ("#584583", "#20163a")
     cuts = (22, 40, 57)

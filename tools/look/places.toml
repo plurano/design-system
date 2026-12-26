@@ -86,7 +86,7 @@ safe = [[60, 200, 580, 680], [1280, 200, 580, 680]]
 covered = [[680, 110, 560, 860]]
 limit = 0
 source = "https://support.discord.com/hc/en-us/articles/4415841146391-Server-Invite-Background"
-read = "index"
+read = "page"
 checked = "2026-12-26"
 says = "1920x1080, JPG or PNG, not animated; the invite is an upright pop-up in the middle of the window; avoid logos and text; needs boost level 1."
 own = "The size of the pop-up (560 by 860) is an estimate; measure it on a live invite before rollout."
@@ -102,9 +102,9 @@ safe = [[30, 90, 900, 390]]
 covered = [[0, 0, 960, 48]]
 limit = 0
 source = "https://support.discord.com/hc/en-us/articles/360028716472-Server-Banners"
-read = "index"
+read = "page"
 checked = "2026-12-26"
-says = "At least 960x540 at 16:9; keep the top 48 pixels simple for the server title; avoid logos and text."
+says = "At least 960x540 and 16:9; 1920x1080 is resized automatically; keep the top 48 pixels simple; avoid logos and text; needs boost level 2."
 own = "The name is in the picture although Discord advises against text. Margin of 30 pixels."
 
 [[place]]
@@ -134,9 +134,9 @@ safe = [[59, 59, 282, 282]]
 covered = []
 limit = 2_000_000
 source = "https://help.x.com/en/managing-your-account/common-issues-when-uploading-profile-photo"
-read = "index"
+read = "page"
 checked = "2026-12-26"
-says = "400x400; JPG, GIF or PNG, not animated; at most 2 MB."
+says = "400x400; JPG, GIF or PNG; at most 2 MB."
 own = "The mark stays inside a circle so that it survives round and square display."
 
 [[place]]
@@ -150,7 +150,7 @@ safe = [[420, 60, 1000, 380]]
 covered = [[0, 330, 400, 170]]
 limit = 2_000_000
 source = "https://help.x.com/en/managing-your-account/common-issues-when-uploading-profile-photo"
-read = "index"
+read = "page"
 checked = "2026-12-26"
 says = "1500x500; 60 pixels at the top and at the bottom can be cropped."
 own = "No limit is named for headers; the 2 MB of the profile picture is used. The covered corner is an estimate of where the profile picture sits; measure it before rollout."
@@ -230,7 +230,7 @@ safe = [[44, 44, 212, 212]]
 covered = []
 limit = 0
 source = "https://support.reddithelp.com/hc/en-us/articles/15484265952660-Community-icon"
-read = "index"
+read = "page"
 checked = "2026-12-26"
 says = "300x300."
 own = "An older moderator page says 256x256. The mark stays inside a circle so that it survives round and square display."
@@ -246,9 +246,9 @@ safe = [[160, 14, 760, 100]]
 covered = [[0, 64, 150, 64]]
 limit = 0
 source = "https://support.reddithelp.com/hc/en-us/articles/15484339588884-Banner"
-read = "index"
+read = "page"
 checked = "2026-12-26"
-says = "1080 x 128 recommended, at least 1072 x 128 on desktop."
+says = "At least 1072x128 on desktop and at least 1080x128 on mobile."
 own = "An older moderator page asks for a width of 4000 pixels, and for 1600 by 480 on phones. The covered corner is an estimate of where the icon sits; measure it before rollout."
 
 [[place]]
