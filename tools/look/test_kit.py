@@ -134,6 +134,43 @@ class Palettes(unittest.TestCase):
                     eras.load("a", 0)
 
 
+class Signs(unittest.TestCase):
+    """the signs against the safe areas of the table"""
+
+    def setUp(self):
+        self.places = {p.id: p for p in places.load_places()}
+
+    def test_every_sign_keeps_to_its_places(self):
+        """each project, each place that shows a sign"""
+        for name in kit.PROJECTS:
+            for p in self.places.values():
+                if p.file.startswith("mark/"):
+                    with self.subTest(project=name, place=p.id):
+                        marks.check_sign(name, p)
+
+    def test_wrong_margin_is_refused(self):
+        """the stated box is compared with the drawn margin of 8 pixels"""
+        p = self.places["linkedin-logo"]
+        marks.check_sign("vmafx", replace(p, safe=[[8, 8, 384, 384]]))
+        with self.assertRaisesRegex(LookError, "leaves the safe area"):
+            marks.check_sign("vmafx", replace(p, safe=[[9, 9, 382, 382]]))
+
+    def test_only_ground_may_leave_the_circle(self):
+        """row 23 is ground and may be cut, row 22 belongs to the sign; the widest row fits the circle"""
+        pal = {".": (0, 0, 0), "k": (0, 0, 1)}
+        for y, lost in ((23, []), (22, [(0, 22), (31, 22)]), (15, [])):
+            with self.subTest(y=y):
+                rows = ["k" * 32 if i == y else "." * 32 for i in range(32)]
+                self.assertEqual(marks.cut(rows, pal, 16), lost)
+
+    def test_cut_sign_is_refused(self):
+        """a sign cell in the corner stops the build"""
+        rows, pal = marks.read("vmafx", 32)
+        with mock.patch.object(marks, "read", return_value=(["k" + rows[0][1:], *rows[1:]], pal)):
+            with self.assertRaisesRegex(LookError, "the circle cuts the sign"):
+                marks.check_sign("vmafx", self.places["discord-icon"])
+
+
 class Build(unittest.TestCase):
     """the command as a whole"""
 

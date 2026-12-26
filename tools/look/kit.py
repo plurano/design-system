@@ -124,6 +124,8 @@ def build(name, out, table):
         check_file(place, path)
         if place.file in text:
             places.check_text(place, text[place.file])
+        else:
+            marks.check_sign(name, place)
         with Image.open(path) as image:
             guide(place, image).save(folder / "guides" / f"{place.id}.png")
     sheet.draw(p, folder).save(folder / "sheet.png")
