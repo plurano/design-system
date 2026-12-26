@@ -7,7 +7,7 @@ from world import Project, fade, sign_cloud, sign_sky
 class Golusoris(Project):
     """a house put together from rooms, the next one hangs on the crane"""
 
-    name, tag, org = "golusoris", "composable Go framework", "golusoris"
+    name, tag, org = "golusoris", "composable Go framework", "plurano"
     says = "Take the parts you need and fit them to one application."
     accent = "#e0a020"
     ink = "#2b2036"

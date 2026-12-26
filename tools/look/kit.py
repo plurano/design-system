@@ -6,6 +6,8 @@
 
 kit.py build OUT [PROJECT ...]   write every shape and sign, the guides and a contact sheet; default: all projects
 kit.py table                     write docs/brand/places.md from places.toml
+kit.py share OUT [PROJECT ...]   list repository, file and SHA-256 of the built share pictures in OUT/share.md
+kit.py share-check OUT [PROJECT ...]   read that list back against the files
 """
 
 import importlib
@@ -19,6 +21,7 @@ from PIL import Image, ImageDraw
 import marks
 import places
 import shapes
+import share
 import sheet
 from eras import DMG, NES, LookError
 
@@ -144,6 +147,18 @@ def build(name, out, table):
     return len(text) + len(signs)
 
 
+def share_list(command, out, names, table):
+    """write the list of share pictures or read it back; every picture has the size and weight GitHub takes"""
+    place = next(p for p in table if p.file == share.FILE)
+    projects = [load_project(name) for name in names]
+    for p in projects:
+        share.row(p, out)
+        check_file(place, Path(out) / p.name / f"{share.FILE}.png")
+    if command == "share":
+        return f"wrote {share.write(projects, out)}"
+    return f"{share.check(projects, out)} share pictures fit the list"
+
+
 def main(argv):
     """run one command; 0 done, 1 a named fault, 2 wrong use"""
     try:
@@ -151,6 +166,8 @@ def main(argv):
             table = places.load_places()
             for name in argv[2:] or PROJECTS:
                 print(f"{name}: {build(name, argv[1], table)} pictures, sheet: {Path(argv[1]) / name / 'sheet.png'}")
+        elif argv[:1] in (["share"], ["share-check"]) and len(argv) > 1:
+            print(share_list(argv[0], argv[1], argv[2:] or PROJECTS, places.load_places()))
         elif argv == ["table"]:
             places.PAGE.write_text(places.page_text(places.load_places()), "utf-8")
             print(f"wrote {places.PAGE}")
