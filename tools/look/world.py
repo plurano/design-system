@@ -199,8 +199,9 @@ def fade(i, a, b, **k):
 
 
 def sign_sky(a, b):
-    """sky behind a sign: its gradient and its area"""
-    return fade("s", a, b, y1=0, y2=1), '<path fill="url(#s)" d="M14-9h30v35H14z"/>'
+    """Sky behind a sign: its gradient and its area. The area fills the widest margin, that of the app icon, on all
+    sides, so no spot below or beside the ground is left open."""
+    return fade("s", a, b, y1=-9, y2=26, units=True), '<path fill="url(#s)" d="M14-13h31v58H14z"/>'
 
 
 def sign_cloud(x, y):

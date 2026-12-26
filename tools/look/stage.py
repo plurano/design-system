@@ -138,8 +138,9 @@ def squares(px, cols):
 
 
 def repeats(c):
-    """Sprites that stand in full more than once are written once and used again.  Undone from the top down,
-    so a sprite is only lifted out when nothing that stays covers it; cells go back to what was there before."""
+    """A sprite object that stands in full more than once is written once and used again; sprites loaded anew for
+    each place are written each time.  Undone from the top down, so a sprite is only lifted out when nothing that
+    stays covers it; cells go back to what was there before."""
     seen, up = {}, []
     for sp, *_ in c.log:
         seen[id(sp)] = seen.get(id(sp), 0) + 1

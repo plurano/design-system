@@ -72,7 +72,7 @@ def big(p, px, k=0):
     defs, body = p.sign()
     o = pad - m * k
     return (
-        f'<defs>{defs}<clipPath id="z"><path d="M16-9H44V44H16z"/></clipPath></defs>'
+        f'<defs>{defs}<clipPath id="z"><path d="M16-13H45V45H16z"/></clipPath></defs>'
         f'<g transform="translate({pad:g} {pad:g})scale({k})"><g clip-path="url(#z)">{body}</g></g>'
         f'<g transform="translate({o:g} {o:g})scale({k})" shape-rendering="crispEdges">{squares(left, size)}</g>'
     )

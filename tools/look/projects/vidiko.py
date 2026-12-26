@@ -184,7 +184,7 @@ def sign():
     b += '<path fill="#7a4a3c" d="M22.700 23h2.800l-.6 3.200h-1.500z"/><rect x="3" y="8" width="26" height="16" rx="2.200" fill="url(#c)"/><path fill="#fff" opacity=".55" d="M14 8.500H27.200q.8.100 1 .7H14z"/><path fill="#1c5a62" opacity=".35" d="M14 22.200H29q-.2 1.700-2 1.800H14z"/>'
     b += '<rect x="6" y="10" width="18" height="12" rx="1.600" fill="url(#b)"/><clipPath id="v"><rect x="7" y="11" width="16" height="10" rx="1"/></clipPath><g clip-path="url(#v)"><path fill="url(#w)" d="M7 11H23V18H7z"/><circle cx="16" cy="16.800" r="4.600" fill="#ffd98a" opacity=".35"/><circle cx="16" cy="16.800" r="3.500" fill="url(#o)"/><path fill="#5a3a88" d="M19 17.500Q21 13.500 24 13.500V18H19z"/><path fill="url(#q)" d="M7 17.200H23V21H7z"/><path stroke="#ffe08a" stroke-width=".55" stroke-linecap="round" d="M14 18H19M14 19.100H18M14 20.200H17"/><path fill="#fff" opacity=".14" d="M20 11h2.200L17 21h-2z"/></g>'
     b += '<circle cx="26.300" cy="12.600" r="1.300" fill="url(#k)"/><circle cx="26.300" cy="15.800" r="1.300" fill="url(#k)"/><path stroke="#4a3666" stroke-width=".35" stroke-linecap="round" d="M26.300 12.600l.6-.7M26.300 15.800l-.7-.5"/><path stroke="#1c5a62" stroke-width=".5" stroke-linecap="round" d="M25.200 18.300h2.200M25.200 19.400h2.200M25.200 20.500h2.200"/>'
-    b += '<path fill="#2c2144" d="M14 26H44V44H14z"/><path fill="url(#w)" d="M14 29.300H44V44H14z"/>' + "".join(
+    b += '<path fill="#2c2144" d="M14 26H45V45H14z"/><path fill="url(#w)" d="M14 29.300H45V45H14z"/>' + "".join(
         f'<rect x="{x}" y="27" width="2" height="1.200" rx=".3" fill="#f6eefc"/>' for x in (17, 21, 25, 29, 33, 37)
     )
     return d, b
