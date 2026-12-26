@@ -10,6 +10,8 @@ INK = "#241c30"
 
 
 class Lusoris(Project):
+    """the workbench with its models, the figure, and the wall behind them"""
+
     name, tag, org = "lusoris", "", "lusoris"
     says = "A workshop for software that can be checked."
     accent = "#b4562c"
@@ -35,13 +37,16 @@ class Lusoris(Project):
         """nothing behind the ground: the bench stands on it, see items_old"""
 
     def items_old(self, era, c, v):
+        """stools and tool boxes, then the bench over them"""
         super().items_old(era, c, v)
         c.put(self.sp("bench", era), -1, 2)
 
     def hero_new(self, v):
+        """nothing behind the ground: the bench stands on it, see front_new"""
         return ""
 
     def ground_new(self, v, x0, w):
+        """floor boards with joints and nails"""
         a = int(x0 // 32) * 32
         k = int((x0 + w - a) // 32) + 1
         s = rect(x0, 0, w, 12, "url(#fl)") + rect(x0, 0, w, 0.8, INK)
@@ -55,13 +60,16 @@ class Lusoris(Project):
         return s
 
     def front_new(self, v):
+        """the bench, then what hangs above it and stands on it"""
         hero = bench() + pegboard() + lamp() + gopher() + mountain() + crate() + tractor() + book()
         return self.uses(v) + hero
 
     def sign(self):
+        """the head of the figure with a screwdriver"""
         return sign()
 
     def defs(self):
+        """gradients and parts used more than once"""
         return DEFS
 
 
@@ -72,20 +80,24 @@ def box(x, y, w, h, fill, rx=0.6, line=0.8):
 
 
 def path(d, fill, line=0.8, extra=""):
+    """a free shape with the dark edge all the parts share"""
     edge = f' stroke="{INK}" stroke-width="{line}" stroke-linejoin="round"' if line else ""
     return f'<path d="{d}" fill="{fill}"{edge}{extra}/>'
 
 
 def stroke(d, colour, width):
+    """an open line with round ends"""
     return f'<path d="{d}" fill="none" stroke="{colour}" stroke-width="{width}" stroke-linecap="round"/>'
 
 
 def dot(x, y, r, fill, line=0):
+    """a circle, with the dark edge if line is set"""
     edge = f' stroke="{INK}" stroke-width="{line}"' if line else ""
     return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}"{edge}/>'
 
 
 def bench():
+    """table top, legs, drawers and what lies on the lower board"""
     s = '<ellipse cx="61" cy="1" rx="66" ry="1.800" fill="#2b1520" opacity=".3"/>'
     s += box(8, -5, 108, 2, "url(#wd)")
     s += box(13, -10, 7, 5, "url(#st)") + rect(13, -9, 7, 2, "#d84840")
@@ -102,6 +114,7 @@ def bench():
 
 
 def pegboard():
+    """the board with its tools"""
     s = box(79, -56.5, 42, 13.5, "url(#pg)", 1)
     s += "".join(dot(x, y, 0.45, "#a87848") for x in range(81, 121, 4) for y in (-53, -49, -46))
     s += box(85, -52, 3, 7.5, "url(#lg)") + box(82, -54.5, 9, 3.4, "url(#st)")
@@ -129,11 +142,13 @@ def lamp():
 
 
 def paw(x, y):
+    """one hand of the figure"""
     s = path(f"M{x} {y}q0-3 3-3t3.200 2.600v1.800q-.5 1.600-3 1.600T{x} {y + 1.6}z", "url(#tn)")
     return s + stroke(f"M{x + 1} {y - 0.4}h2.400M{x + 1} {y + 1.2}h2.400", "#a8704c", 0.5)
 
 
 def gopher():
+    """the figure behind the bench, screwdriver raised"""
     s = dot(51, -42.5, 2.8, "url(#go)", 0.8) + dot(65, -42.5, 2.8, "url(#go)", 0.8)
     s += dot(51, -42.5, 1.3, "#3070b8") + dot(65, -42.5, 1.3, "#3070b8")
     s += path("M47.500-16V-33Q47.500-44 58-44T68.500-33V-16z", "url(#go)")
@@ -155,6 +170,7 @@ def driver():
 
 
 def mountain():
+    """the model for video measuring"""
     s = path("M1.500-19 11-36.800 14.500-31 18-33.500 24.500-19z", "url(#rk)")
     s += path("M11-36.800 14.500-31 13-27 16-23 14-19h10.500L18-33.500 14.500-31z", "#504878", 0, ' opacity=".55"')
     s += path("M11-36.800 14.300-31.300 12.500-30 11.300-32 10-29.500 9-31.500 7.300-30z", "#fff", 0)
@@ -167,12 +183,14 @@ def mountain():
 
 
 def brick(x, y, w, h, fill):
+    """one block with two studs"""
     s = box(x + 1.2, y - 2, 2.8, 2.6, fill, 0.6, 0.7) + box(x + w - 4, y - 2, 2.8, 2.6, fill, 0.6, 0.7)
     s += box(x, y, w, h, fill, 0.8)
     return s + f'<path stroke="#fff" opacity=".55" stroke-width=".8" d="M{x + 0.8} {y + 1.1}h{w - 1.6}"/>'
 
 
 def crate():
+    """the model for the Go parts"""
     s = brick(30, -33, 9, 8, "url(#te)") + brick(40, -33, 9, 8, "url(#br)") + brick(39, -40, 9, 6.5, "url(#co)")
     s += box(29, -27, 20, 12, "url(#wd)") + box(32, -24.5, 14, 7, "#7a4228", 0.3, 0.6)
     s += stroke("M33-18.500 45-23.500", "#e8a860", 2) + rect(29.5, -26.6, 19, 0.8, "#ffd49a")
@@ -180,12 +198,14 @@ def crate():
 
 
 def wheel(x, y, r, rim):
+    """tyre, rim and hub of the small tractor"""
     s = dot(x, y, r, "url(#ty)", 0.8)
     s += f'<circle cx="{x}" cy="{y}" r="{r - 1.2}" fill="none" stroke="#6b6b80" stroke-width="1" stroke-dasharray="1.200 1.200"/>'
     return s + dot(x, y, rim, "url(#br)", 0.6) + dot(x, y, rim * 0.3, INK)
 
 
 def tractor():
+    """the model for the field machine"""
     s = box(93, -37, 2.2, 8, "url(#st)", 0.3) + box(92.2, -38.6, 4, 2, "#686078", 0.5, 0.6)
     s += path("M85-30.500h12q2 .2 2 3v5.500H85z", "url(#rd)") + rect(86, -29.8, 11, 0.8, "#ffb09a")
     s += stroke("M91-27.500h5M91-25.500h5", "#7d1f30", 0.7) + box(97, -29, 2.4, 3, "#fff6c0", 0.6, 0.5)
@@ -204,6 +224,7 @@ def leaf(x, side):
 
 
 def book():
+    """the model for the rule book"""
     s = box(100, -20.5, 22, 4.5, "url(#vi)", 1) + box(101, -34.5, 20, 15, "url(#vi)", 1)
     s += leaf(102, 1) + leaf(120, -1) + stroke("M111-34v13", "#8880a8", 1)
     for x in (102.5, 113):
@@ -222,6 +243,7 @@ def far_wall():
 
 
 def floor_things():
+    """stool and tool box, defined once and used along the floor"""
     s = '<g id="stool">' + box(2, -8, 2.4, 7, "url(#lg)") + box(9.6, -8, 2.4, 7, "url(#lg)")
     s += rect(4, -4.8, 6, 1.2, "#804828") + box(1, -11, 12, 2.6, "url(#wd)", 1) + '</g><g id="toolbox">'
     s += stroke("M5.500-9V-12h7V-9", INK, 2) + stroke("M5.500-9V-12h7V-9", "#8088a0", 0.8)
