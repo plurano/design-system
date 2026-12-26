@@ -121,8 +121,17 @@ class Palettes(unittest.TestCase):
                     self.assertRaisesRegex(LookError, "palette", kit.check_old_side, p, name)
 
     def test_only_a_cut_corner_may_be_transparent(self):
-        """a half transparent pixel is a blurred edge"""
-        self.assertFalse(kit.foreign(0, (0, 0, 0, 0)))
+        """the cells of the rim pass, one more cell next to them is a gap"""
+        p, steps = kit.load_project("goenvoy"), shapes.STEPS
+        kit.check_old_side(p, "readme")
+        with mock.patch.object(shapes, "STEPS", (steps[0] - 1, *steps[1:])):
+            with self.assertRaisesRegex(LookError, "outside the palette of part 0"):
+                kit.check_old_side(p, "readme")
+        self.assertEqual(shapes.corners(shapes.SHAPES["post-square"]), [])
+
+    def test_see_through_pixel_is_foreign(self):
+        """a half transparent pixel is a blurred edge, a clear one a gap"""
+        self.assertTrue(kit.foreign(0, (0, 0, 0, 0)))
         self.assertTrue(kit.foreign(0, (0x08, 0x18, 0x20, 128)))
         self.assertFalse(kit.foreign(0, (0x08, 0x18, 0x20, 255)))
 

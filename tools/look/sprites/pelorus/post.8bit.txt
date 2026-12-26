@@ -1,0 +1,20 @@
+pal F=37 T=17 f=27 k=0F t=07 u=27
+...........
+...........
+...kkkkk...
+..kuuuuuk..
+..kuTTTtk..
+..kuTTTtk..
+..kuTTTtk..
+..kuTTTtk..
+.kFFFFFFFk.
+.kFFFFFFFk.
+.kfffffffk.
+..kuTTTtkFk
+..kuTTTtkFk
+..kuTTTtkkF
+..kuTTTtk.k
+..kuTTTtk..
+..kuTTTtk..
+..kuTTTtk..
+..kuTTTtk..

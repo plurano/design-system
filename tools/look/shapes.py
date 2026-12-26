@@ -69,6 +69,16 @@ def words(p, shape):
     return path, (x, top, right - x, low - top)
 
 
+STEPS = (4, 2, 1, 1)  # cells that the rim cuts from each row at the left corners, outermost row first
+
+
+def corners(shape):
+    """boxes in pixels that the rim cuts from the old side; none without a rim"""
+    s, h = shape.side, shape.h
+    rows = [(n * s, i * s) for i, n in enumerate(STEPS)] if shape.rim else []
+    return [box for w, y in rows for box in ((0, y, w, y + s), (0, h - y - s, w, h - y))]
+
+
 def rim(w, h, u):
     """clip with corners cut in steps on the old side and round on the new one"""
     r = 4 * u

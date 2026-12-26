@@ -1,0 +1,12 @@
+pal 0=#58a868 1=#207030 2=#40a050 G=#58b868 g=#388848 k=#301820
+.k0ggg1ggg1gg1k..
+.k0g1ggg1ggg11k..
+k01ggg1ggg1ggg0k.
+0ggg1gGG2ggg1gg0k
+0g1ggG2ggg1ggg11k
+0ggg1Ggg1ggg1gg1k
+0g1ggg1ggg1ggg11k
+0gGG1ggg1ggg2Gg1k
+0g2ggg1ggg1gGg11k
+k0gg1ggg1ggg1g1k.
+.k011111111111k..
