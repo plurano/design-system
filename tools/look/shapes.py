@@ -115,9 +115,7 @@ def view(p, name):
         raise LookError(f"unknown shape {name}")
     shape = SHAPES[name]
     cuts = [(START, 0)] + [(x, i + 1) for i, x in enumerate(p.cuts)]
-    col = shape.col + p.dx
-    if p.whole:
-        col = min(col, shape.w // shape.side - p.whole)
+    col = min(shape.col + p.dx, shape.w // shape.side - (p.whole or p.span[1] + 2))
     v = View(shape.w, shape.h, shape.side, col, max(shape.row, -p.peak), cuts)
     v.clear += shape.clear
     return v

@@ -211,3 +211,8 @@ def grad(i, *stops, x1=0, y1=0, x2=0, y2=1, units=False):
 def rect(x, y, w, h, fill, extra=""):
     """a filled box as a path, shorter than a rect element"""
     return f'<path fill="{fill}" d="M{n(x)} {n(y)}h{n(w)}v{n(h)}h{n(-w)}z"{extra}/>'
+
+
+def block(line, x, y, w, h, fill, rx=0.6):
+    """a box with round corners and the outline given as attributes"""
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"{line}/>'

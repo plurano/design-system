@@ -202,6 +202,8 @@ def build(name, out, table):
 
 def share_list(command, out, names, table):
     """write the list of share pictures or read it back; every picture has the size and weight GitHub takes"""
+    if len(set(names)) != len(names):
+        raise LookError("a project is named twice")
     place = next(p for p in table if p.file == share.FILE)
     projects = [load_project(name) for name in names]
     for p in projects:
