@@ -59,12 +59,12 @@ def words(p, shape):
     width *= p.namew
     size = FONT.fit(p.name, width, largest)
     path, right = FONT.text(p.name, x, y, size)
-    low = y + size * 0.1
+    low = y + FONT.depth(p.name, size)
     if shape.tag and p.tag:
         tag = FONT.fit(p.tag, width * p.tagw, shape.tag, 0.2)
         base = y + size * (0.24 if set(p.name) & set("gyjpq") else 0.06) + tag * 1.25
         more, tag_right = FONT.text(p.tag, x + size * 0.02, base, tag, 0.2)
-        path, right, low = path + more, max(right, tag_right), base + tag * 0.25
+        path, right, low = path + more, max(right, tag_right), base + FONT.depth(p.tag, tag)
     top = y - size * 0.75
     return path, (x, top, right - x, low - top)
 

@@ -13,6 +13,8 @@ from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.svgLib.path import parse_path
 from PIL import Image
 
 import eras
@@ -27,6 +29,13 @@ def quiet(call, *args):
     """call without its printed lines"""
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         return call(*args)
+
+
+def ink(path):
+    """the box of an outline, measured on the finished path"""
+    pen = BoundsPen(None)
+    parse_path(path, pen)
+    return pen.bounds
 
 
 def contents(folder):
@@ -70,6 +79,14 @@ class Table(unittest.TestCase):
         with self.assertRaisesRegex(LookError, "source"):
             places.check_place(replace(self.places["post"], source=""))
 
+    def test_broken_table_is_named(self):
+        """a syntax error in the table is a named fault"""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "places.toml"
+            path.write_text("[[place]\n", "utf-8")
+            with self.assertRaisesRegex(LookError, "TOML"):
+                places.load_places(path)
+
     def test_text_outside_the_safe_area_is_refused(self):
         """a drawn name is compared with the safe box"""
         p = replace(self.places["post"], safe=[[10, 10, 100, 100]])
@@ -93,12 +110,20 @@ class Palettes(unittest.TestCase):
     def test_mixed_colour_on_the_old_side_is_refused(self):
         """a colour between two shades stops the build"""
         p = copy.copy(kit.load_project("goenvoy"))
-        kit.check_old_side(p, "cover")
-        picture = shapes.draw(p, "cover", text=False)
-        shade = next(c for c in eras.DMG.values() if c in picture.svg)
-        blurred = shapes.Picture(picture.svg.replace(shade, "#123456"), picture.text)
-        with mock.patch.object(shapes, "draw", return_value=blurred), self.assertRaisesRegex(LookError, "palette"):
-            kit.check_old_side(p, "cover")
+        for name in shapes.SHAPES:
+            with self.subTest(shape=name):
+                kit.check_old_side(p, name)
+                picture = shapes.draw(p, name, text=False)
+                shade = next(c for c in eras.DMG.values() if c in picture.svg)
+                blurred = shapes.Picture(picture.svg.replace(shade, "#123456"), picture.text)
+                with mock.patch.object(shapes, "draw", return_value=blurred):
+                    self.assertRaisesRegex(LookError, "palette", kit.check_old_side, p, name)
+
+    def test_only_a_cut_corner_may_be_transparent(self):
+        """a half transparent pixel is a blurred edge"""
+        self.assertFalse(kit.foreign(0, (0, 0, 0, 0)))
+        self.assertTrue(kit.foreign(0, (0x08, 0x18, 0x20, 128)))
+        self.assertFalse(kit.foreign(0, (0x08, 0x18, 0x20, 255)))
 
     def test_sprite_with_unknown_letter_or_colour_is_refused(self):
         """a typing error in a sprite file is named"""
@@ -111,6 +136,22 @@ class Palettes(unittest.TestCase):
 
 class Build(unittest.TestCase):
     """the command as a whole"""
+
+    def test_build_checks_the_colours_of_every_shape(self):
+        """no shape is written without the check"""
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(kit, "check_old_side") as check:
+            kit.build("goenvoy", tmp, places.load_places())
+        self.assertEqual([call.args[1] for call in check.call_args_list], list(shapes.SHAPES))
+
+    def test_text_box_holds_the_ink(self):
+        """letters below the base line are inside the box, with and without a tagline"""
+        for name in kit.PROJECTS:
+            p = kit.load_project(name)
+            for shape in shapes.SHAPES.values():
+                path, (x, y, w, h) = shapes.words(p, shape)
+                left, top, right, bottom = ink(path)
+                with self.subTest(project=name, size=(shape.w, shape.h)):
+                    self.assertGreaterEqual(min(left - x, top - y, x + w - right, y + h - bottom), -0.1)
 
     def test_two_runs_give_identical_files(self):
         """same source, same bytes"""
