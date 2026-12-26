@@ -196,7 +196,7 @@ DEFS = (
 def sign():
     """right half of the sign in its 32 units: dome, face, arm and plug"""
     d, b = sign_sky("#a090e4", "#b0e4d8")
-    b += '<path fill="#b0e4d8" d="M14 25.500h30V44H14z"/><path fill="#8cd4c8" d="M14 26h30v18H14z"/>'
+    b += '<path fill="#b0e4d8" d="M14 25.500h31V45H14z"/><path fill="#8cd4c8" d="M14 26h31v19H14z"/>'
     d += fade("j", "#e49cec", "#8c46b4") + fade("p", "#ffffff", "#a8a8cc")
     for colour, width in ((K, 3.4), ("#b462cc", 1.8)):
         b += f'<path fill="none" stroke="{colour}" stroke-width="{width}" stroke-linecap="round" d="M16 13q1.500 2.500 0 4.500t0 5M24 13q1.500 2 0 3.500t0 3.500 0 3 0 2.500"/>'

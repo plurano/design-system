@@ -181,7 +181,7 @@ def sign():
     b += f'<path fill="url(#m)" d="{shape}"/>'
     b += '<path fill="#e8f0f0" d="M5 18.500C10 17 12 12.500 17 12S24.500 15 26 20.500l-2 1C22 18 20 16 17 16S10 18 6 19z"/>'
     b += f'<path fill="none" stroke="{K}" stroke-width=".9" stroke-linejoin="round" d="{shape}"/>'
-    b += '<path fill="#c0f0e0" d="M14 25q2-1.500 4 0t4 0 4 0 4 0 4 0V44H14z"/><path fill="url(#v)" d="M14 26.500q2-1.500 4 0t4 0 4 0 4 0 4 0V44H14z"/>'
+    b += '<path fill="#c0f0e0" d="M14 25q2-1.500 4 0t4 0 4 0 4 0 4 0t4 0 4 0 4 0V45H14z"/><path fill="url(#v)" d="M14 26.500q2-1.500 4 0t4 0 4 0 4 0 4 0t4 0 4 0 4 0V45H14z"/>'
     return d, b
 
 
