@@ -126,7 +126,7 @@ class Palettes(unittest.TestCase):
         with mock.patch.object(shapes, "STEPS", (steps[0] - 1, *steps[1:])):
             with self.assertRaisesRegex(LookError, "outside the palette of part 0"):
                 kit.check_old_side(p, "readme")
-        self.assertEqual(shapes.corners(shapes.SHAPES["post"]), [])
+        self.assertEqual(shapes.corners(shapes.SHAPES["post-square"]), [])
 
     def test_see_through_pixel_is_foreign(self):
         """a half transparent pixel is a blurred edge, a clear one a gap"""
