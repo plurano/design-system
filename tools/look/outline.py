@@ -78,6 +78,10 @@ class Font:
             self.glyphs[g].draw(TransformPen(pen, (k, 0, 0, -k, x + (p - left) * k, y)))
         return pen.getCommands(), x + (right - left) * k
 
+    def depth(self, text, size):
+        """how far the ink of the text reaches below its base line"""
+        return max(0.0, -min(self.bounds(self.cmap[ord(c)])[1] for c in text if c != " ")) * size / self.upm
+
     def fit(self, text, width, largest, track=0.0):
         """largest size that keeps the ink inside the width"""
         _, right = self.text(text, 0, 0, 100, track)

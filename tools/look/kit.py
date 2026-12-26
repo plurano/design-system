@@ -24,7 +24,6 @@ from eras import DMG, NES, LookError
 
 RENDERER = "rsvg-convert"
 PROJECTS = tuple(sorted(f.stem for f in (places.HERE / "projects").glob("[a-z]*.py")))
-OLD_SIDE_SHAPES = ("cover", "post-square")
 
 
 def load_project(name):
@@ -61,15 +60,20 @@ def allowed(era, colour):
     return not any(c % 8 for c in colour)
 
 
+def foreign(era, pixel):
+    """Is the pixel visible and not a full colour of its machine? The cut corners are fully transparent."""
+    return pixel[3] != 0 and (pixel[3] != 255 or not allowed(era, pixel[:3]))
+
+
 def check_old_side(p, name):
     """Every pixel of the three old parts has a colour of its machine: no blur, no mixed edge."""
-    image = Image.open(io.BytesIO(render(shapes.draw(p, name, text=False).svg))).convert("RGB")
+    image = Image.open(io.BytesIO(render(shapes.draw(p, name, text=False).svg))).convert("RGBA")
     s = shapes.SHAPES[name].side
     for era, first, last in shapes.view(p, name).spans():
         if era > 2:
             continue
         part = image.crop((first * s, 0, min(last * s, image.width), image.height))
-        wrong = [c for _, c in part.getcolors(1 << 24) if not allowed(era, c)]
+        wrong = [c for _, c in part.getcolors(1 << 24) if foreign(era, c)]
         if wrong:
             raise LookError(f"{p.name}/{name}: {len(wrong)} colours outside the palette of part {era}: {wrong[:3]}")
 
@@ -82,6 +86,14 @@ def check_file(place, path):
     used = path.stat().st_size
     if place.limit and used >= place.limit:
         raise LookError(f"{path}: {used} bytes, limit {place.limit}")
+
+
+def check_filled(path):
+    """A square sign has no transparent spot: the service would show its own background there."""
+    with Image.open(path) as back:
+        lowest = back.convert("RGBA").getextrema()[3][0]
+    if lowest < 255:
+        raise LookError(f"{path}: the picture has a transparent spot (alpha {lowest})")
 
 
 def guide(place, image):
@@ -108,11 +120,12 @@ def build(name, out, table):
         picture = shapes.draw(p, shape)
         text[shape] = picture.text
         write(folder / shape, picture.svg)
+        check_old_side(p, shape)
     signs = marks.files(p)
     for sign, svg in signs.items():
         write(folder / "mark" / sign, svg)
-    for shape in OLD_SIDE_SHAPES:
-        check_old_side(p, shape)
+        if sign in marks.PLAIN or sign == marks.MASKABLE[0]:
+            check_filled(folder / "mark" / f"{sign}.png")
     (folder / "guides").mkdir(exist_ok=True)
     for place in table:
         path = folder / f"{place.file}.png"
@@ -121,6 +134,8 @@ def build(name, out, table):
         check_file(place, path)
         if place.file in text:
             places.check_text(place, text[place.file])
+        else:
+            marks.check_sign(name, place)
         with Image.open(path) as image:
             guide(place, image).save(folder / "guides" / f"{place.id}.png")
     sheet.draw(p, folder).save(folder / "sheet.png")

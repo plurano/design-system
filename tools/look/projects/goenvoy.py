@@ -187,7 +187,7 @@ def sign():
         f'<circle cx="{x}" cy="21" r=".85" fill="#dbe7ee"/><circle cx="{x}" cy="21" r=".55" fill="#173a5c"/>'
         for x in (18.5, 21.8)
     )
-    b += '<path fill="#eafff8" d="M14 23.900q1.700-.9 3.400 0t3.400 0 3.400 0 3.400 0 3.400 0 3.400 0V44H14z"/><path fill="url(#a)" d="M14 24.600q1.700-.9 3.400 0t3.400 0 3.400 0 3.400 0 3.400 0 3.400 0V44H14z"/><path fill="#1f5f86" opacity=".5" d="M14 28q1.700-.9 3.400 0t3.400 0 3.400 0 3.400 0 3.400 0 3.400 0V44H14z"/><path stroke="#eafff8" stroke-width=".5" stroke-linecap="round" opacity=".6" d="M19 26.500h2.500M25 26.200h2M22 30h2.500M17.500 29.800h1"/>'
+    b += '<path fill="#eafff8" d="M14 23.900q1.700-.9 3.400 0t3.400 0 3.400 0 3.400 0 3.400 0 3.400 0 3.400 0 3.400 0 3.400 0 3.400 0V45H14z"/><path fill="url(#a)" d="M14 24.600q1.700-.9 3.400 0t3.400 0 3.400 0 3.400 0 3.400 0 3.400 0 3.400 0 3.400 0 3.400 0 3.400 0V45H14z"/><path fill="#1f5f86" opacity=".5" d="M14 28q1.700-.9 3.400 0t3.400 0 3.400 0 3.400 0 3.400 0 3.400 0 3.400 0 3.400 0 3.400 0 3.400 0V45H14z"/><path stroke="#eafff8" stroke-width=".5" stroke-linecap="round" opacity=".6" d="M19 26.500h2.500M25 26.200h2M22 30h2.500M17.500 29.800h1"/>'
     return d, b
 
 

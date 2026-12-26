@@ -67,8 +67,8 @@ def check_place(p):
         raise LookError(f"{p.id}: a source is required, or read = 'none' without a source")
     if p.source and not p.source.startswith("https://"):
         raise LookError(f"{p.id}: source is not an https address")
-    if not p.says or not p.safe or not p.file:
-        raise LookError(f"{p.id}: file, says and safe are required")
+    if not p.says or not p.file or not (p.safe or p.crop == "circle"):
+        raise LookError(f"{p.id}: file and says are required, and safe unless the crop is a circle")
     for box in p.safe:
         check_box(p, box)
 
@@ -83,6 +83,8 @@ def load_places(path=PLACES):
     """all rows of the table, checked"""
     try:
         places = [Place(**row) for row in tomllib.loads(path.read_text("utf-8"))["place"]]
+    except tomllib.TOMLDecodeError as exc:
+        raise LookError(f"{path}: not valid TOML: {exc}") from exc
     except (TypeError, KeyError) as exc:
         raise LookError(f"{path}: missing or unknown field: {exc}") from exc
     if len({p.id for p in places}) != len(places):
@@ -94,7 +96,7 @@ def load_places(path=PLACES):
 
 HEAD = """# Picture sizes
 
-Every project has a picture kit: one small world, arranged anew for each place where people meet the project. This page lists every place with its exact size, safe area, crop and file limit, and the source of each number.
+A picture kit is one small world for a project, arranged anew for each place where people meet it. The projects drawn so far are the files in `tools/look/projects/`. This page lists every place with its exact size, safe area, crop and file limit, and the source of each number.
 
 This page is generated. Change `tools/look/places.toml`, then run `uv run tools/look/kit.py table`.
 
@@ -112,7 +114,7 @@ Leave out the project name to build all projects. For each project you get:
 - `guides/`: each place with the safe area in green, covered parts in red and the crop in blue
 - `sheet.png`: the pictures in drawn pages, at exact size or at a whole fraction of it
 
-The command stops when a picture has the wrong size, a file is too large, a name leaves the safe area, or the old side of a picture uses a colour that its machine did not have. Run the tests with `uv run tools/look/test_kit.py`.
+The command stops when a picture has the wrong size, a file is too large, a name or a sign leaves the safe area, or the old side of a picture uses a colour that its machine did not have. Run the tests with `uv run tools/look/test_kit.py`.
 
 ## Add a project
 
@@ -120,7 +122,7 @@ A project is one file in `tools/look/projects/` and its pixel art in `tools/look
 
 ## Sizes
 
-Boxes are given as width x height at x,y, in pixels from the upper left corner. "None named" means that the source states no limit.
+Boxes are given as width x height at x,y, in pixels from the upper left corner. "None named" means that the source states no limit. "The circle" means that the sign keeps inside the round crop: above the ground, no cell of its 32 x 32 grid lies more than half outside. The ground, the lowest nine rows, runs to the edge and is cut.
 
 | Place | File | Size | Safe area | Covered | Crop | File limit |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -144,7 +146,15 @@ def size_row(p):
     """one line of the table of sizes"""
     limit = f"{p.limit:,} bytes" if p.limit else "none named"
     size = f"{p.size[0]}x{p.size[1]}"
-    cells = (f"{p.service}: {p.place}", f"`{p.file}.png`", size, boxes(p.safe), boxes(p.covered), p.crop, limit)
+    cells = (
+        f"{p.service}: {p.place}",
+        f"`{p.file}.png`",
+        size,
+        boxes(p.safe) if p.safe else "the circle",
+        boxes(p.covered),
+        p.crop,
+        limit,
+    )
     return "| " + " | ".join(cells) + " |\n"
 
 

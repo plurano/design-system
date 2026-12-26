@@ -1,6 +1,6 @@
 # Picture sizes
 
-Every project has a picture kit: one small world, arranged anew for each place where people meet the project. This page lists every place with its exact size, safe area, crop and file limit, and the source of each number.
+A picture kit is one small world for a project, arranged anew for each place where people meet it. The projects drawn so far are the files in `tools/look/projects/`. This page lists every place with its exact size, safe area, crop and file limit, and the source of each number.
 
 This page is generated. Change `tools/look/places.toml`, then run `uv run tools/look/kit.py table`.
 
@@ -18,7 +18,7 @@ Leave out the project name to build all projects. For each project you get:
 - `guides/`: each place with the safe area in green, covered parts in red and the crop in blue
 - `sheet.png`: the pictures in drawn pages, at exact size or at a whole fraction of it
 
-The command stops when a picture has the wrong size, a file is too large, a name leaves the safe area, or the old side of a picture uses a colour that its machine did not have. Run the tests with `uv run tools/look/test_kit.py`.
+The command stops when a picture has the wrong size, a file is too large, a name or a sign leaves the safe area, or the old side of a picture uses a colour that its machine did not have. Run the tests with `uv run tools/look/test_kit.py`.
 
 ## Add a project
 
@@ -26,32 +26,32 @@ A project is one file in `tools/look/projects/` and its pixel art in `tools/look
 
 ## Sizes
 
-Boxes are given as width x height at x,y, in pixels from the upper left corner. "None named" means that the source states no limit.
+Boxes are given as width x height at x,y, in pixels from the upper left corner. "None named" means that the source states no limit. "The circle" means that the sign keeps inside the round crop: above the ground, no cell of its 32 x 32 grid lies more than half outside. The ground, the lowest nine rows, runs to the edge and is cut.
 
 | Place | File | Size | Safe area | Covered | Crop | File limit |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| GitHub: Organisation picture | `mark/github-500.png` | 500x500 | 352x352 at 74,74 | none | circle | 1,000,000 bytes |
+| GitHub: Organisation picture | `mark/github-500.png` | 500x500 | the circle | none | circle | 1,000,000 bytes |
 | GitHub: Repository social preview | `github-social.png` | 1280x640 | 1200x560 at 40,40 | none | none | 1,000,000 bytes |
 | GitHub: README header | `readme.png` | 830x296 | 790x256 at 20,20 | none | none | none named |
-| Discord: Server icon | `mark/discord-1024.png` | 1024x1024 | 722x722 at 151,151 | none | circle | none named |
+| Discord: Server icon | `mark/discord-1024.png` | 1024x1024 | the circle | none | circle | none named |
 | Discord: Invite background | `discord-invite.png` | 1920x1080 | 580x680 at 60,200<br>580x680 at 1280,200 | 560x860 at 680,110 | none | none named |
 | Discord: Server banner | `discord-banner.png` | 960x540 | 900x390 at 30,90 | 960x48 at 0,0 | none | none named |
 | Web: Open Graph image | `link-preview.png` | 1200x630 | 1120x550 at 40,40 | none | none | 1,000,000 bytes |
-| X: Profile picture | `mark/linkedin-mastodon-x-400.png` | 400x400 | 282x282 at 59,59 | none | circle | 2,000,000 bytes |
+| X: Profile picture | `mark/linkedin-mastodon-x-400.png` | 400x400 | the circle | none | circle | 2,000,000 bytes |
 | X: Header | `cover.png` | 1500x500 | 1000x380 at 420,60 | 400x170 at 0,330 | none | 2,000,000 bytes |
-| Mastodon: Profile picture | `mark/linkedin-mastodon-x-400.png` | 400x400 | 282x282 at 59,59 | none | circle | 2,000,000 bytes |
+| Mastodon: Profile picture | `mark/linkedin-mastodon-x-400.png` | 400x400 | the circle | none | circle | 2,000,000 bytes |
 | Mastodon: Header | `cover.png` | 1500x500 | 1000x380 at 420,60 | 400x170 at 0,330 | none | 2,000,000 bytes |
-| Bluesky: Profile picture | `mark/docker-hub-1000.png` | 1000x1000 | 706x706 at 147,147 | none | circle | 1,000,000 bytes |
+| Bluesky: Profile picture | `mark/docker-hub-1000.png` | 1000x1000 | the circle | none | circle | 1,000,000 bytes |
 | Bluesky: Banner | `cover.png` | 1500x500 | 1000x380 at 420,60 | 400x170 at 0,330 | none | 1,000,000 bytes |
-| Reddit: Community icon | `mark/reddit-300.png` | 300x300 | 212x212 at 44,44 | none | circle | none named |
+| Reddit: Community icon | `mark/reddit-300.png` | 300x300 | the circle | none | circle | none named |
 | Reddit: Community banner | `reddit-banner.png` | 1080x128 | 760x100 at 160,14 | 150x64 at 0,64 | none | none named |
-| LinkedIn: Page logo | `mark/linkedin-mastodon-x-400.png` | 400x400 | 320x320 at 40,40 | none | none | 3,000,000 bytes |
+| LinkedIn: Page logo | `mark/linkedin-mastodon-x-400.png` | 400x400 | 384x384 at 8,8 | none | none | 3,000,000 bytes |
 | LinkedIn: Page cover | `linkedin-cover.png` | 1512x256 | 800x224 at 400,16 | 400x166 at 0,90<br>300x80 at 1212,176 | none | 3,000,000 bytes |
 | YouTube: Channel banner | `youtube-banner.png` | 2560x1440 | 1542x422 at 509,509 | none | none | 6,000,000 bytes |
-| YouTube: Channel picture | `mark/youtube-800.png` | 800x800 | 564x564 at 118,118 | none | circle | 15,000,000 bytes |
-| YouTube: Video watermark | `mark/youtube-watermark-150.png` | 150x150 | 130x130 at 10,10 | none | none | 1,000,000 bytes |
+| YouTube: Channel picture | `mark/youtube-800.png` | 800x800 | the circle | none | circle | 15,000,000 bytes |
+| YouTube: Video watermark | `mark/youtube-watermark-150.png` | 150x150 | 128x128 at 11,11 | none | none | 1,000,000 bytes |
 | Social feeds: Square post | `post-square.png` | 1080x1080 | 1000x1000 at 40,40 | none | none | 2,000,000 bytes |
-| Web: Favicon | `mark/favicon-96.png` | 96x96 | 80x80 at 8,8 | none | none | none named |
+| Web: Favicon | `mark/favicon-96.png` | 96x96 | 96x96 at 0,0 | none | none | none named |
 | Web: Installed app icon | `mark/app-icon-512.png` | 512x512 | 288x288 at 112,112 | none | maskable | none named |
 | Web: Site hero | `site-hero.png` | 1440x560 | 1360x480 at 40,40 | none | none | 300,000 bytes |
 | GitHub: README header on a phone | `readme-phone.png` | 360x148 | 344x132 at 8,8 | none | none | none named |
@@ -59,7 +59,7 @@ Boxes are given as width x height at x,y, in pixels from the upper left corner. 
 | Social feeds: Tall post | `post-tall.png` | 1080x1350 | 1000x1080 at 40,135 | none | none | 2,000,000 bytes |
 | Instagram and Facebook: Story | `story.png` | 1080x1920 | 952x979 at 64,269 | 1080x269 at 0,0<br>1080x672 at 0,1248 | none | none named |
 | Talks and videos: Title slide | `slide.png` | 1920x1080 | 1800x960 at 60,60 | none | none | none named |
-| Docker Hub: Organisation picture | `mark/docker-hub-1000.png` | 1000x1000 | 706x706 at 147,147 | none | none | 5,000,000 bytes |
+| Docker Hub: Organisation picture | `mark/docker-hub-1000.png` | 1000x1000 | 992x992 at 4,4 | none | none | 5,000,000 bytes |
 | Discord: Emoji | `mark/128.png` | 128x128 | 128x128 at 0,0 | none | none | 256,000 bytes |
 
 ## Sources
@@ -83,13 +83,13 @@ Boxes are given as width x height at x,y, in pixels from the upper left corner. 
 | Bluesky: Banner | [Bluesky](https://github.com/bluesky-social/social-app/blob/main/src/view/com/util/UserBanner.tsx) | page | 2026-12-26 | The app crops banners to 3:1 and compresses them to at most 2000 pixels and 1,000,000 bytes. | 1500 by 500, the same picture as on X and Mastodon. The covered corner is an estimate of where the profile picture sits; measure it before rollout. |
 | Reddit: Community icon | [Reddit](https://support.reddithelp.com/hc/en-us/articles/15484265952660-Community-icon) | page | 2026-12-26 | 300x300. | An older moderator page says 256x256. The mark stays inside a circle so that it survives round and square display. |
 | Reddit: Community banner | [Reddit](https://support.reddithelp.com/hc/en-us/articles/15484339588884-Banner) | page | 2026-12-26 | At least 1072x128 on desktop and at least 1080x128 on mobile. | An older moderator page asks for a width of 4000 pixels, and for 1600 by 480 on phones. The covered corner is an estimate of where the icon sits; measure it before rollout. |
-| LinkedIn: Page logo | [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a563309/image-specifications-for-your-linkedin-pages-and-career-pages) | page | 2026-12-26 | 400 x 400 recommended, at least 268 x 268; PNG or JPEG, at most 3 MB; shown on light and dark backgrounds. | Margin of 40 pixels. |
+| LinkedIn: Page logo | [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a563309/image-specifications-for-your-linkedin-pages-and-career-pages) | page | 2026-12-26 | 400 x 400 recommended, at least 268 x 268; PNG or JPEG, at most 3 MB; shown on light and dark backgrounds. | Margin of 8 pixels. |
 | LinkedIn: Page cover | [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a563309/image-specifications-for-your-linkedin-pages-and-career-pages) | page | 2026-12-26 | 1512 x 256; PNG or JPEG, at most 3 MB; edges can be trimmed, so keep details away from them and above all from the lower right corner. | A search index still shows 1128 x 191 and 4200 x 700 for this help article; the live page counts. The sizes of both covered corners are estimates; measure them before rollout. |
 | YouTube: Channel banner | [YouTube](https://support.google.com/youtube/answer/10456525?hl=en) | page | 2026-12-26 | 2560 x 1440 recommended, at least 2048 x 1152; at most 6 MB; safe area of 1235 x 338 at the smallest size. | The safe area is scaled by 1.25 and taken as centred; the page does not state its position. |
 | YouTube: Channel picture | [YouTube](https://support.google.com/youtube/answer/10456525?hl=en) | page | 2026-12-26 | Shown at 98 x 98; at most 15 MB. | Size of 800 by 800. The mark stays inside a circle so that it survives round and square display. |
-| YouTube: Video watermark | [YouTube](https://support.google.com/youtube/answer/10456525?hl=en) | page | 2026-12-26 | Square, at least 150 x 150, less than 1 MB. | Margin of 10 pixels. |
+| YouTube: Video watermark | [YouTube](https://support.google.com/youtube/answer/10456525?hl=en) | page | 2026-12-26 | Square, at least 150 x 150, less than 1 MB. | Margin of 11 pixels. |
 | Social feeds: Square post | [Social feeds](https://github.com/bluesky-social/social-app/blob/main/src/lib/constants.ts) | page | 2026-12-26 | Bluesky takes at most 4000 pixels and 2,000,000 bytes per picture; Mastodon allows 16 MB (https://docs.joinmastodon.org/user/posting/). | One square file under the stricter of the two limits. Margin of 40 pixels. |
-| Web: Favicon | [Web](https://developers.google.com/search/docs/appearance/favicon-in-search) | page | 2026-12-26 | Square, larger than 48x48 recommended; PNG is among the formats. | Size of 96 by 96, margin of 8 pixels. |
+| Web: Favicon | [Web](https://developers.google.com/search/docs/appearance/favicon-in-search) | page | 2026-12-26 | Square, larger than 48x48 recommended; PNG is among the formats. | Size of 96 by 96, without a margin. |
 | Web: Installed app icon | [Web](https://www.w3.org/TR/appmanifest/) | page | 2026-12-26 | A maskable icon keeps a circle with a radius of 40 percent of its size visible. | Size of 512 by 512. |
 | Web: Site hero | [Web](https://web.dev/articles/lcp) | page | 2026-12-26 | The largest part of a page should show within 2.5 seconds; no size in pixels. | Size, margin and the limit of 300,000 bytes. |
 | GitHub: README header on a phone | [GitHub](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/quickstart-for-writing-on-github) | page | 2026-12-26 | The picture element can show one of several images. The page speaks of light and dark mode only. | Size, and the choice by width. |
