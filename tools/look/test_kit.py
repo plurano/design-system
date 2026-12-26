@@ -305,12 +305,20 @@ class Share(unittest.TestCase):
         (self.out / "goenvoy" / "github-social.png").unlink()
         self.assertEqual(self.run_kit("share"), 1)
 
-    def test_every_project_has_an_owner(self):
-        """the owner is a real account of the fleet, not a former one"""
-        owners = {"vidiko", "plurano", "tekmora", "jellysin", "lusoris"}
-        for name in kit.PROJECTS:
-            with self.subTest(project=name):
-                self.assertIn(share.repository(kit.load_project(name)).split("/")[0], owners)
+    def test_every_repository_answers_under_its_present_name(self):
+        """asks GitHub: a former owner answers with a redirect and is refused"""
+        names = {share.repository(kit.load_project(name)) for name in kit.PROJECTS}
+        for repo in sorted(names):
+            with self.subTest(repository=repo):
+                share.check_live(repo)
+        with self.assertRaisesRegex(LookError, "answers 301"):
+            share.check_live("golusoris/goenvoy")
+
+    def test_project_can_name_its_repository(self):
+        """a personal account has its page in the repository of the same name"""
+        p = copy.copy(kit.load_project("vidiko"))
+        p.repo = "vidiko/vidiko"
+        self.assertEqual(share.repository(p), "vidiko/vidiko")
 
     def test_project_without_owner_is_refused(self):
         """a new project file that forgot its owner"""

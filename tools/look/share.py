@@ -2,6 +2,7 @@
 GitHub takes this picture on the settings page of a repository only, so a person or a browser works through the list."""
 
 import hashlib
+import http.client
 from pathlib import Path
 
 from eras import LookError
@@ -12,10 +13,29 @@ HEAD = ("Repository", "File", "SHA-256")
 
 
 def repository(p):
-    """owner/name on GitHub; the picture of an organisation belongs to its .github repository"""
+    """owner/name on GitHub; an organisation uses its .github repository, a project can name another one"""
+    if p.repo:
+        return p.repo
     if not p.org:
         raise LookError(f"{p.name}: no owner given, set org in its project file")
     return f"{p.org}/{'.github' if p.name == p.org else p.name}"
+
+
+def answer(repo):
+    """the answer of GitHub for a repository page: 200, or 301 for a name that moved; redirects are not followed"""
+    link = http.client.HTTPSConnection("github.com", timeout=20)
+    try:
+        link.request("HEAD", f"/{repo}", headers={"User-Agent": "look-kit"})
+        return link.getresponse().status
+    finally:
+        link.close()
+
+
+def check_live(repo):
+    """a former owner still answers with a redirect; the settings page of the list needs the present one"""
+    status = answer(repo)
+    if status != 200:
+        raise LookError(f"{repo}: GitHub answers {status}, the repository moved or is not public")
 
 
 def row(p, out):
