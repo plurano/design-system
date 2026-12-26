@@ -12,7 +12,7 @@ def window(x, y, w, h):
 class Goenvoy(Project):
     """a mail ship on its way, with lighthouses and buoys along the coast"""
 
-    name, tag, org = "goenvoy", "Go clients for media services", "golusoris"
+    name, tag, org = "goenvoy", "Go clients for media services", "plurano"
     says = "One Go module with a client for each media service."
     accent = "#d2453f"
     ink = "#10263a"

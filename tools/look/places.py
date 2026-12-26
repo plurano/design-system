@@ -116,6 +116,10 @@ Leave out the project name to build all projects. For each project you get:
 
 The command stops when a picture has the wrong size, a file is too large, a name or a sign leaves the safe area, or the old side of a picture uses a colour that its machine did not have. Run the tests with `uv run tools/look/test_kit.py`.
 
+## Share pictures for GitHub
+
+GitHub takes the share picture of a repository on its settings page only. After a build, `uv run tools/look/kit.py share pictures` writes `pictures/share.md`: one row per project with the repository, the file and its SHA-256. `uv run tools/look/kit.py share-check pictures` reads that list back against the files and stops at a missing, changed or extra row. The hashes belong to one build on one machine, so the list is not kept in the repository. Name the projects after the folder if you built only some of them.
+
 ## Add a project
 
 A project is one file in `tools/look/projects/` and its pixel art in `tools/look/sprites/<project>/`, written as rows of letters. Start with a copy of `projects/goenvoy.py`.

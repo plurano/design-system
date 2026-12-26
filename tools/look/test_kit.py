@@ -22,6 +22,7 @@ import kit
 import marks
 import places
 import shapes
+import share
 from eras import LookError
 
 
@@ -254,6 +255,69 @@ class Build(unittest.TestCase):
         self.assertEqual(quiet(kit.main, []), 2)
         self.assertEqual(quiet(kit.main, ["build"]), 2)
         self.assertEqual(quiet(kit.main, ["build", "out", "no-such-project"]), 1)
+
+
+class Share(unittest.TestCase):
+    """the list for the upload of share pictures"""
+
+    def setUp(self):
+        """two projects with a plain picture of the right size"""
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.out = Path(tmp.name)
+        for name in ("vidiko", "goenvoy"):
+            (self.out / name).mkdir()
+            Image.new("RGB", (1280, 640)).save(self.out / name / "github-social.png")
+
+    def run_kit(self, command, *names):
+        """exit code of one command on the two projects"""
+        return quiet(kit.main, [command, str(self.out), *(names or ("vidiko", "goenvoy"))])
+
+    def test_list_names_the_repository_and_reads_back(self):
+        """an organisation is shown by its .github repository"""
+        self.assertEqual(self.run_kit("share"), 0)
+        text = (self.out / "share.md").read_text("utf-8")
+        self.assertIn("| vidiko/.github | vidiko/github-social.png | ", text)
+        self.assertIn("| plurano/goenvoy | goenvoy/github-social.png | ", text)
+        self.assertEqual(self.run_kit("share-check"), 0)
+
+    def test_changed_picture_is_refused(self):
+        """a picture built again after the list was written"""
+        self.run_kit("share")
+        Image.new("RGB", (1280, 640), "red").save(self.out / "goenvoy" / "github-social.png")
+        self.assertEqual(self.run_kit("share-check"), 1)
+
+    def test_missing_extra_and_double_rows_are_refused(self):
+        """the list holds exactly the projects asked for"""
+        self.assertEqual(self.run_kit("share-check"), 1)
+        self.run_kit("share", "vidiko")
+        self.assertEqual(self.run_kit("share-check"), 1)
+        self.run_kit("share")
+        self.assertEqual(self.run_kit("share-check", "vidiko"), 1)
+        path = self.out / "share.md"
+        path.write_text(path.read_text("utf-8") + path.read_text("utf-8").splitlines()[-1] + "\n", "utf-8")
+        self.assertEqual(self.run_kit("share-check"), 1)
+
+    def test_wrong_size_and_missing_picture_are_refused(self):
+        """nothing gets on the list that GitHub would not take"""
+        Image.new("RGB", (640, 320)).save(self.out / "goenvoy" / "github-social.png")
+        self.assertEqual(self.run_kit("share"), 1)
+        (self.out / "goenvoy" / "github-social.png").unlink()
+        self.assertEqual(self.run_kit("share"), 1)
+
+    def test_every_project_has_an_owner(self):
+        """the owner is a real account of the fleet, not a former one"""
+        owners = {"vidiko", "plurano", "tekmora", "jellysin", "lusoris"}
+        for name in kit.PROJECTS:
+            with self.subTest(project=name):
+                self.assertIn(share.repository(kit.load_project(name)).split("/")[0], owners)
+
+    def test_project_without_owner_is_refused(self):
+        """a new project file that forgot its owner"""
+        p = copy.copy(kit.load_project("goenvoy"))
+        p.org = ""
+        with self.assertRaisesRegex(LookError, "no owner"):
+            share.repository(p)
 
 
 if __name__ == "__main__":
