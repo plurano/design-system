@@ -23,7 +23,7 @@ import sheet
 from eras import DMG, NES, LookError
 
 RENDERER = "rsvg-convert"
-PROJECTS = tuple(sorted(f.stem for f in (places.HERE / "projects").glob("[a-z]*.py")))
+PROJECTS = tuple(sorted(f.stem for f in (places.HERE / "projects").glob("[!_]*.py")))
 
 
 def load_project(name):

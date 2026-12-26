@@ -140,6 +140,11 @@ class Signs(unittest.TestCase):
     def setUp(self):
         self.places = {p.id: p for p in places.load_places()}
 
+    def test_every_project_file_is_known(self):
+        """a name in capitals is a project too"""
+        files = {f.stem for f in (kit.places.HERE / "projects").iterdir() if f.suffix == ".py"}
+        self.assertEqual(files - {"__init__"}, set(kit.PROJECTS))
+
     def test_every_sign_keeps_to_its_places(self):
         """each project, each place that shows a sign"""
         for name in kit.PROJECTS:
