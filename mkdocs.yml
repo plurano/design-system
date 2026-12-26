@@ -1,0 +1,92 @@
+site_name: "Plurano design system"
+site_url: https://plurano.github.io/design-system/
+site_description: "Decided brand platforms, colour and typography previews for the Plurano, Tekmora and Vidiko organisations (working name: design-system)."
+repo_url: https://github.com/plurano/design-system
+repo_name: plurano/design-system
+edit_uri: edit/main/docs/
+copyright: 'Code: EUPL-1.2 (<a href="https://github.com/plurano/design-system/blob/main/LICENSE">LICENSE</a>); vendored fonts: SIL OFL 1.1; names and marks excluded (trademark policy open).'
+
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  custom_dir: overrides
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+    - toc.follow
+  icon:
+    repo: fontawesome/brands/github
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - def_list
+
+extra_css:
+  - stylesheets/design-system.css
+
+extra_javascript:
+  - path: javascripts/preview.js
+    type: module
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/plurano/design-system
+
+nav:
+  - Home: index.md
+  - Get started: start.md
+  - Guides:
+      - Colours: guide/colours.md
+      - Typography: guide/type.md
+  - Brands:
+      - Plurano: brand/plurano.md
+      - Tekmora: brand/tekmora.md
+      - Vidiko: brand/vidiko.md
+  - Reference: reference/index.md
+  - Status: status.md
+  - Decisions:
+      - Overview: adr/README.md
+      - ADR template: adr/0000-template.md

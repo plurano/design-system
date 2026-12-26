@@ -24,7 +24,7 @@ Status: decided record as of 2026-11-03.
 - columen, the Go application framework (today golusoris). From Latin columen, the ridge-beam or central pillar that holds a frame together; said KOL-oo-men. (ledger: name-go-framework)
 - Amussis, the Rust framework crates. From Latin amussis, the mason's levelling board (ad amussim: exactly); said ah-MOOS-sis. (ledger: name-rust-framework)
 - pertica, the sparse-evaluation library. From Latin pertica, the Roman surveyor's ten-foot measuring rod; said PER-ti-ka. (ledger: name-sparse-eval)
-- design-system (working name), the private repository that holds this page. Its first units are the brand platform pages, the name stories in the READMEs that lack one, and the wordmarks; tokens and the shared documentation theme follow. (ledger: brand-lane-session)
+- design-system (working name), the public repository that holds this page. Its first units are the brand platform pages, the name stories in the READMEs that lack one, and the wordmarks; tokens and the shared documentation theme follow. (ledger: brand-lane-session)
 
 ## Visual direction
 

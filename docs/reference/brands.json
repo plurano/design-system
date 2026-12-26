@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "notice": "Preview of decided values, not a released component.",
+  "release_state": {
+    "repository_visibility": "public",
+    "released_packages": 0,
+    "working_name": "design-system",
+    "milestone": "0.1.0",
+    "milestone_url": "https://github.com/plurano/design-system/milestone/3"
+  },
+  "preview_surfaces": {
+    "status": "documentation-site preview surface; shared token set open in issues #4 and #5",
+    "light": {
+      "page": "#FCF9F6",
+      "surface": "#F5EFEA",
+      "card": "#FFFFFF",
+      "ink": "#1F1916",
+      "muted": "#574B44",
+      "border": "#DDD2C9",
+      "on_accent": "#FFFFFF"
+    },
+    "dark": {
+      "page": "#161210",
+      "surface": "#211B18",
+      "card": "#1C1714",
+      "ink": "#F5EFEA",
+      "muted": "#C9BDB5",
+      "border": "#3A2F2A",
+      "on_accent": "#161210"
+    }
+  },
+  "brands": [
+    {
+      "id": "plurano",
+      "name": "Plurano",
+      "source": "docs/brand/plurano.md",
+      "decided_date": "2026-11-03",
+      "role": "library organisation",
+      "name_origin": null,
+      "name_origin_status": "open (issue #11)",
+      "naming_rule": "Library names under Plurano take Latin roots; Greek roots belong to Tekmora.",
+      "tagline": "Many components, one craft.",
+      "focus": "Equal peers from the start: Go, web and Rust side by side.",
+      "accent": {
+        "light": "#9C4221",
+        "dark": "#F07A48"
+      },
+      "type": {
+        "primary": "Plus Jakarta Sans",
+        "companion": "monospace companion",
+        "site_mono": "JetBrains Mono",
+        "vendored_on_site": true
+      },
+      "mark": {
+        "name": "Compages",
+        "description": "three interlocking prisms forming an open cube that resolves into a capital P, with Go, web and Rust as equals.",
+        "status": "Wordmarks are used now; the designed marks come with the shared design system."
+      },
+      "entries_heading": "Libraries",
+      "entries": [
+        "columen",
+        "Amussis",
+        "pertica",
+        "design-system"
+      ]
+    },
+    {
+      "id": "tekmora",
+      "name": "Tekmora",
+      "source": "docs/brand/tekmora.md",
+      "decided_date": "2026-11-03",
+      "role": "product organisation",
+      "name_origin": "Tekmora comes from Greek tekmor (Homeric tekmor): a set goal, and the sign that shows the way to it. It is said TEK-mo-ra.",
+      "name_origin_status": "decided",
+      "naming_rule": "Product names under Tekmora take Greek roots; Latin roots belong to Plurano.",
+      "tagline": "Evidence before compute.",
+      "focus": "Proof and governance first.",
+      "accent": {
+        "light": "#0052CC",
+        "dark": "#38BDF8"
+      },
+      "type": {
+        "primary": "Space Grotesk",
+        "companion": "monospace companion",
+        "site_mono": null,
+        "vendored_on_site": false
+      },
+      "mark": {
+        "name": "Horos",
+        "description": "a containment delta with truncated corners framing a nested inverted prism, read as a verification seal.",
+        "status": "Wordmarks are used now; the designed marks come with the shared design system."
+      },
+      "entries_heading": "Products",
+      "entries": [
+        "Brabeus",
+        "Epitrop",
+        "Diallak",
+        "prytanis",
+        "grapheus"
+      ]
+    },
+    {
+      "id": "vidiko",
+      "name": "Vidiko",
+      "source": "docs/brand/vidiko.md",
+      "decided_date": "2026-11-03",
+      "role": "video organisation",
+      "name_origin": null,
+      "name_origin_status": "open (issue #11)",
+      "naming_rule": "New video products get plain descriptive names.",
+      "tagline": "See quality before encoding.",
+      "focus": "Measurement and pre-encoding told as one pipeline story.",
+      "accent": {
+        "light": "#A34A00",
+        "dark": "#F59E0B"
+      },
+      "type": {
+        "primary": "DM Sans",
+        "companion": "DM Mono",
+        "site_mono": null,
+        "vendored_on_site": false
+      },
+      "mark": {
+        "name": "Raster",
+        "description": "a 16:9 aperture with three waveform scan lines converging into a diamond pupil.",
+        "status": "Wordmarks are used now; the designed marks come with the shared design system."
+      },
+      "entries_heading": "Products",
+      "entries": [
+        "vmafx",
+        "Pelorus",
+        "torcul"
+      ]
+    }
+  ]
+}
