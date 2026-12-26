@@ -47,6 +47,17 @@
         "review_on_push": true
       },
       "type": "copilot_code_review"
+    },
+    {
+      "parameters": {
+        "required_status_checks": [
+          {
+            "context": "Build and verify Pages site"
+          }
+        ],
+        "strict_required_status_checks_policy": true
+      },
+      "type": "required_status_checks"
     }
   ],
   "target": "branch"

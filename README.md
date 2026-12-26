@@ -18,6 +18,8 @@ The last line you see is `vmafx: 45 pictures, sheet: pictures/vmafx/sheet.png`. 
 
 ## What you find here
 
+The [documentation site](https://plurano.github.io/design-system/) has a short guide to the colours and typefaces. The pages behind it:
+
 | You want | Read |
 | :--- | :--- |
 | Colours, typeface and tagline of Plurano, the libraries | [Plurano](docs/brand/plurano.md) |
