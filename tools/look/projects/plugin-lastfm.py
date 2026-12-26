@@ -22,7 +22,7 @@ class PluginLastfm(Project):
     deep16 = ("#784838", "#503038", "#382030")
     deep = ("#6e4032", "#2a1822")
     farw = 96
-    tagw = 0.95
+    tagw = 0.74
     cuts = (20, 44, 68)
     seam = 68
     mark = (55, -58)
