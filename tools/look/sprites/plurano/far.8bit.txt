@@ -1,0 +1,15 @@
+pal H=37 v=38
+HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+HHHH........HHHHHHHH........HHHHHHHH........HHHH
+HHH..........HHHHHH..........HHHHHH..........HHH
+HH............HHHH............HHHH............HH
+HH............HHHH............HHHH............HH
+HH............HHHH............HHHH............HH
+HH............HHHH............HHHH............HH
+HH......vvvvvvHHHH............HHHH............HH
+HH..vvvvvvvvvvHHHHvv..........HHHH............HH
+HHvvvvvvvvvvvvHHHHvvvvvv......HHHH......vvvvvvHH
+HHvvvvvvvvvvvvHHHHvvvvvvvvvv..HHHHvvvvvvvvvvvvHH
+HHvvvvvvvvvvvvHHHHvvvvvvvvvvvvHHHHvvvvvvvvvvvvHH

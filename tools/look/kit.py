@@ -12,8 +12,10 @@ kit.py share-check OUT [PROJECT ...]   read that list back against the files
 
 import importlib
 import io
+import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -47,8 +49,17 @@ def render(svg):
     return done.stdout
 
 
+def check_ids(svg):
+    """A name given twice: the viewer takes the first one, so a cut or a colour is lost without a word."""
+    seen = Counter(re.findall(r'\sid="([^"]+)"', svg))
+    twice = [name for name, count in seen.items() if count > 1]
+    if twice:
+        raise LookError(f"id given twice: {', '.join(twice)}")
+
+
 def write(path, svg):
     """SVG and PNG next to each other."""
+    check_ids(svg)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.with_name(path.name + ".svg").write_text(svg, "utf-8")
     path.with_name(path.name + ".png").write_bytes(render(svg))

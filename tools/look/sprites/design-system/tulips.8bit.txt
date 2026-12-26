@@ -1,0 +1,11 @@
+pal P=25 T=2C Y=38 e=07 g=19
+.....eYeYe.....
+.....eYYYe.....
+.e.e..eYe......
+ePePe.eee..e.e.
+ePPPe.eee.eTeTe
+eePeeeeeeeeTTTe
+geeeggeeeggeTeg
+egegeegegeegege
+.eee..eee..eee.
+.eee..eee..eee.

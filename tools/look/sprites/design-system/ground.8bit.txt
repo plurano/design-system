@@ -1,0 +1,13 @@
+pal G=29 P=25 T=2C V=22 Y=38 g=19 p=15 t=1C v=12 y=27
+PpPgPpPgPpPgPpPgPpPgPpPgPpPgPpPg
+PPPgPPPgPPPgPPPgPPPgPPPgPPPgPPPg
+GgggGgggGgggGgggGgggGgggGgggGggg
+YgYyYgYyYgYyYgYyYgYyYgYyYgYyYgYy
+YgYYYgYYYgYYYgYYYgYYYgYYYgYYYgYY
+ggGgggGgggGgggGgggGgggGgggGgggGg
+TtTgTtTgTtTgTtTgTtTgTtTgTtTgTtTg
+TTTgTTTgTTTgTTTgTTTgTTTgTTTgTTTg
+GgggGgggGgggGgggGgggGgggGgggGggg
+VgVvVgVvVgVvVgVvVgVvVgVvVgVvVgVv
+VgVVVgVVVgVVVgVVVgVVVgVVVgVVVgVV
+ggGgggGgggGgggGgggGgggGgggGgggGg

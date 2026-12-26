@@ -1,0 +1,23 @@
+pal h=38 k=0F m=17 n=27
+...kkkkkkkkkkkkkkkkkkkk.
+..khhhhhhhhhhhhhhhhhhhmk
+.knnnnnnnnnnnnnnnnnnnnmk
+knnnnnnnnnnnnnnnnnnnmmmk
+knmmmmmmmmmmmmmmmmmnmmmk
+knmhhhhhhhhhhhhhhhmnmmmk
+knmhhhhkkkkkkhhhhhmnmmmk
+knmhhhkkkkkkkkhhhhmnmmmk
+knmhhhkkhhhhkkkhhhmnmmmk
+knmhhhhhhhhhkkkhhhmnmmmk
+knmhhhhhkkkkkkkhhhmnmmmk
+knmhhhkkkkkkkkkhhhmnmmmk
+knmhhkkkhhhhkkkhhhmnmmmk
+knmhhkkkhhhhkkkhhhmnmmmk
+knmhhkkkhhhkkkkhhhmnmmmk
+knmhhhkkkkkkhkkkhhmnmmmk
+knmhhhhkkkkhhkkkhhmnmmmk
+knmhhhhhhhhhhhhhhhmnmmmk
+knmhhhhhhhhhhhhhhhmnmmmk
+knmmmmmmmmmmmmmmmmmnmmmk
+knnnnnnnnnnnnnnnnnnnmmmk
+.kkkkkkkkkkkkkkkkkkkkkk.
