@@ -386,6 +386,13 @@ class Share(unittest.TestCase):
         path.write_text(path.read_text("utf-8") + path.read_text("utf-8").splitlines()[-1] + "\n", "utf-8")
         self.assertEqual(self.run_kit("share-check"), 1)
 
+    def test_project_named_twice_is_refused(self):
+        """the same picture would be on the list two times"""
+        self.assertEqual(self.run_kit("share", "vidiko", "vidiko"), 1)
+        self.assertFalse((self.out / "share.md").exists())
+        self.run_kit("share", "vidiko")
+        self.assertEqual(self.run_kit("share-check", "vidiko", "vidiko"), 1)
+
     def test_wrong_size_and_missing_picture_are_refused(self):
         """nothing gets on the list that GitHub would not take"""
         Image.new("RGB", (640, 320)).save(self.out / "goenvoy" / "github-social.png")
