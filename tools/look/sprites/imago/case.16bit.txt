@@ -1,0 +1,11 @@
+pal C=#28b8f0 I=#485870 L=#d8e8f8 Q=#e0f8f8 i=#708098 k=#101828
+....kkkkk....
+....kkkkk....
+.kkkkkkkkkkk.
+.kLLLLLLLLIk.
+.kLiikkkiiIk.
+.kLikkQkkiIk.
+.kLikQCCkiIk.
+.kLikkCkkiIk.
+.kIIIkkkIIIk.
+.kkkkkkkkkkk.
