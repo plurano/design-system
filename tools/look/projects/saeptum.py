@@ -57,7 +57,7 @@ class Saeptum(Project):
     def front_new(self, v):
         """small things, big domed stone enclosure, hourglass post and two closed hurdle pens"""
         s = self.uses(v) + big_dome_back() + wild_machine() + big_dome_front() + ring_wall()
-        return s + hourglass_post(63) + small_pen(89, True) + small_pen(108, False)
+        return s + hourglass_post(74) + small_pen(89, True) + small_pen(108, False)
 
     def sign(self):
         """the sign of the newest era"""
@@ -150,20 +150,23 @@ def ring_wall():
     for px in (38, 58):
         s += box(px, -21, 5, 22.5, "url(#st)", 0.5) + box(px - 1, -22, 7, 2, "#dce2e8", 0.5)
     s += box(42, -21, 17, 4, "url(#st)", 0.4) + box(43, -17, 15, 19, "url(#wd)", 0.4)
-    s += '<path stroke="#6c3c20" stroke-width=".7" d="M46.500-16.500v18M50.500-16.500v18M54.500-16.500v18"/>'
-    for gy in (-13, -5):
-        s += box(43, gy, 15, 2.8, "url(#ir)", 0.4)
-        s += f'<circle cx="45.500" cy="{gy + 1.4}" r=".7" fill="#e0e6ec"/><circle cx="55.500" cy="{gy + 1.4}" r=".7" fill="#e0e6ec"/>'
-    return s + box(51, -9, 6, 2.8, "url(#br)", 0.5)
+    s += '<path stroke="#f4ba80" stroke-width=".6" opacity=".7" d="M44-16.400v17.800M47.400-16.400v17.800M51.400-16.400v17.800M55.400-16.400v17.800"/>'
+    s += f'<path stroke="{K}" stroke-width=".85" d="M46.500-16.600v18.200M50.500-16.600v18.200M54.500-16.600v18.200"/>'
+    for gy in (-15, -3):
+        s += f'<path fill="url(#ir)" stroke="{K}" stroke-width=".75" stroke-linejoin="round" d="M43 {gy}h9.800l1.200 1-1.200 1H43z"/>'
+        s += "".join(f'<circle cx="{rx}" cy="{gy + 1}" r=".5" fill="#e0e6ec"/>' for rx in (44.8, 48.5, 52))
+    s += dot(54.4, -10.2, 1.1, "url(#ir)")
+    s += f'<circle cx="54.400" cy="-8.200" r="2" fill="none" stroke="{K}" stroke-width="1.900"/>'
+    return s + '<circle cx="54.400" cy="-8.200" r="2" fill="none" stroke="#f0c048" stroke-width=".9"/>'
 
 
 def hourglass_post(x):
-    """brass-framed hourglass on a post in front of the big gate"""
-    s = box(x + 2, -5, 3, 9, "url(#wd)", 0.4)
-    s += f'<path fill="#d8f0fc"{LINE} d="M{x + 1}-15h5l-2 4 2 4h-5l2-4z"/>'
-    s += f'<path fill="#f4c848" d="M{x + 1.7}-14h3.600L{x + 3.5}-11.500zM{x + 1.5}-7.500h4L{x + 3.5}-10z"/>'
-    s += f'<path stroke="#f4c848" stroke-width=".7" d="M{x + 3.5}-11.500v2"/>'
-    return s + box(x, -17, 7, 2, "url(#br)", 0.5) + box(x, -7, 7, 2, "url(#br)", 0.5)
+    """brass-framed hourglass on a post in front of the stone ring wall"""
+    s = box(x + 2, -4, 3, 8, "url(#wd)", 0.4)
+    s += f'<path fill="#d8f0fc"{LINE} d="M{x + 1}-13h5l-2 3.500 2 3.500h-5l2-3.500z"/>'
+    s += f'<path fill="#f4c848" d="M{x + 1.7}-12.200h3.600L{x + 3.5}-10zM{x + 1.5}-6.500h4L{x + 3.5}-8.800z"/>'
+    s += f'<path stroke="#f4c848" stroke-width=".7" d="M{x + 3.5}-10v1.500"/>'
+    return s + box(x, -15, 7, 2, "url(#br)", 0.5) + box(x, -6, 7, 2, "url(#br)", 0.5)
 
 
 def small_pen(x0, active):
@@ -255,6 +258,10 @@ def sign():
         + '<path stroke="#68727a" stroke-width=".7" d="M16 20.500h11.500M21 17.500v3"/>'
     )
     b += box(13, 18, 6, 6.5, "url(#sw)", 0.4)
+    b += f'<path stroke="{K}" stroke-width=".55" d="M15 18.400v5.700M17 18.400v5.700"/>'
+    b += rect(13.3, 19.2, 3.6, 0.9, "#606878") + rect(13.3, 22.4, 3.6, 0.9, "#606878")
+    b += f'<circle cx="17.600" cy="21.300" r=".8" fill="none" stroke="{K}" stroke-width=".9"/>'
+    b += '<circle cx="17.600" cy="21.300" r=".8" fill="none" stroke="#f0c048" stroke-width=".45"/>'
     return d, b
 
 
