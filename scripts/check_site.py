@@ -43,11 +43,14 @@ CSS_IMPORT_RE = re.compile(r"@import\s+(?:url\()?\s*(['\"])(.*?)\1", re.IGNORECA
 CSS_IMAGE_SET_RE = re.compile(r"image-set\(((?:[^()]|\([^()]*\))*)\)", re.IGNORECASE)
 CSS_STRING_RE = re.compile(r"(['\"])(.*?)\1")
 META_REFRESH_URL_RE = re.compile(r"url\s*=\s*(['\"]?)([^'\";\s]+)\1", re.IGNORECASE)
-JS_EXTERNAL_TEMPLATE_RE = re.compile(r"`((?:https?:)?//[^`\s]*\$\{[^`]*)`", re.IGNORECASE)
-JS_EXTERNAL_URL_RE = re.compile(r"""(['"`])((?:https?:)?//[A-Za-z0-9._~:/?#\[\]@!$&()*+,;=%-]+)\1""")
+# A string that starts with an address. A slash may be written `/`, `\/` or as an escaped backslash.
+JS_EXTERNAL_URL_RE = re.compile(
+    r"""(['"`])\s*((?:https?:)?(?:\\?/|\\\\){2}(?=[^\s'"`])(?:\\.|(?!\1)[^\\\n])*)\1""",
+    re.IGNORECASE,
+)
 
 TAG_URL_ATTRS: dict[str, tuple[str, ...]] = {
-    "script": ("src",),
+    "script": ("src", "href", "xlink:href"),
     "img": ("src",),
     "source": ("src",),
     "iframe": ("src",),
@@ -424,8 +427,6 @@ def scan_js_text(js_text: str, source_label: str) -> list[str]:
         if url in ALLOWED_JS_NAMESPACES:
             continue
         errors.append(f"{source_label}: external URL in script {url!r}")
-    for match in JS_EXTERNAL_TEMPLATE_RE.finditer(cleaned):
-        errors.append(f"{source_label}: external URL in script {match.group(1)!r}")
     return errors
 
 

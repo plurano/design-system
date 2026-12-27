@@ -181,6 +181,7 @@ class SiteExternalLoadsTest(unittest.TestCase):
             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter">',
             '<link rel="preconnect" href="https://fonts.gstatic.com">',
             '<script src="https://cdn.jsdelivr.net/npm/pkg@1/index.js"></script>',
+            '<svg><script href="https://cdn.example.com/a.js"></script></svg>',
             '<img src="//img.shields.io/badge/test-blue">',
             '<img src="local.png" srcset="local.png 1x, https://cdn.example.com/2x.png 2x">',
             '<meta http-equiv="refresh" content="0; url=https://example.com/">',
@@ -226,6 +227,26 @@ class SiteExternalLoadsTest(unittest.TestCase):
             )
             errors = check_site.check_site_external_loads(site)
             self.assertGreaterEqual(len(errors), 4, errors)
+
+    def test_script_address_spellings(self) -> None:
+        """Boundary test: every spelling a browser reads as another host fails, own paths pass."""
+        external = (
+            '"https://cdn.example.com/a.js"',
+            '"//cdn.example.com/a.js"',
+            r'"https:\/\/cdn.example.com\/a.js"',
+            r'"\\\\cdn.example.com/a.js"',
+            r"'\\/cdn.example.com/a.js'",
+            '" https://cdn.example.com/a b.js"',
+            '"https://b\u00fccher.example/a.js"',
+            "`https://cdn.example.com/${name}.js`",
+        )
+        own = ('"/javascripts/a.js"', '"a//b"', '"//"', '"http://www.w3.org/2000/svg"', "`${base}/a.js`")
+        for literal in external:
+            with self.subTest(literal=literal):
+                self.assertEqual(len(check_site.scan_js_text(f"s.src = {literal};", "a.js")), 1)
+        for literal in own:
+            with self.subTest(literal=literal):
+                self.assertEqual(check_site.scan_js_text(f"s.src = {literal};", "a.js"), [])
 
     def test_empty_or_missing_site_dir_fails(self) -> None:
         """Boundary test: missing or HTML-empty site directory fails closed."""

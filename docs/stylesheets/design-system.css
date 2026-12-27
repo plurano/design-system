@@ -108,7 +108,6 @@
   --ds-accent: #9C4221;
   --ds-accent-hover: #782F14;
   --ds-on-accent: #FFFFFF;
-  --ds-focus: #9C4221;
 
   --ds-hero-bg: linear-gradient(135deg, #181310 0%, #241B17 60%, #2E1F17 100%);
   --ds-hero-fg: #FAF6F2;
@@ -186,7 +185,6 @@
   --ds-accent: #F07A48;
   --ds-accent-hover: #F79B74;
   --ds-on-accent: #161210;
-  --ds-focus: #F07A48;
 
   --ds-hero-bg: linear-gradient(135deg, #1E1714 0%, #271E1A 60%, #312119 100%);
   --ds-hero-fg: #FAF6F2;
@@ -1023,42 +1021,35 @@
 
 /* -------------------------------------------------------- accessibility */
 
-:focus-visible {
-  outline: 0.12rem solid var(--ds-focus);
-  outline-offset: 0.12rem;
+:root {
+  --ds-ring-light: #FFFFFF;
+  --ds-ring-dark: #100C0A;
 }
 
-/* These areas are dark in both schemes, so the ring takes the light accent there. */
-.md-header,
-.md-tabs,
-.md-footer,
-.md-nav--primary > .md-nav__title[for="__drawer"],
-.md-nav__source,
-.md-typeset .ds-hero {
-  --ds-focus: var(--ds-hero-accent);
+/*
+ * One ring for every background: a light line at the element, a dark line around it. The two differ by
+ * more than 9:1, so one of them always stands out (WCAG 2.2 technique C40). It must win over the
+ * theme's own rings and over component shadows, hence `!important`.
+ */
+:focus-visible,
+.md-option.focus-visible + label {
+  box-shadow: 0 0 0 0.24rem var(--ds-ring-dark) !important;
+  outline: 0.12rem solid var(--ds-ring-light) !important;
+  outline-offset: 0 !important;
 }
 
-/* The theme colours the ring of these links and of the scheme switch itself. */
-.md-footer a:focus-visible,
-.md-header .md-option.focus-visible + label,
-.md-typeset .ds-hero a:focus-visible {
-  outline-color: var(--ds-focus);
-}
-
-/* The search results open from the header but follow the page's scheme. */
-.md-search__output {
-  --ds-focus: var(--ds-accent);
-}
-
-/* A focused search field has the page's background, so its ring sits inside it. */
+/* These sit at the edge of their container, which would cut the ring off, so it is drawn inside them. */
+.md-code__content:focus-visible,
+.md-source:focus-visible,
+.md-nav__link:focus-visible,
 .md-search__input:focus-visible {
-  --ds-focus: var(--ds-accent);
-  outline-offset: -0.14rem;
+  box-shadow: inset 0 0 0 0.24rem var(--ds-ring-dark) !important;
+  outline-offset: -0.12rem !important;
 }
 
-.md-typeset .ds-sample-btn:focus-visible {
-  outline: 0.12rem solid var(--stage-ink);
-  outline-offset: 0.14rem;
+/* Keeps the ring in view when the browser scrolls an element to the edge of the window. */
+html {
+  scroll-padding-bottom: 0.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
