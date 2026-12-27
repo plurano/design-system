@@ -13,7 +13,7 @@ permissions:
 jobs:
   build:
     name: Build and verify Pages site
-    # Linux only (HISS-21): GitHub Pages publishes one platform-independent static site artifact; scripts/check_site.py uses Python stdlib pathlib, json, re and html.parser so the checks run unchanged across platforms.
+    # Linux only (HISS-21): GitHub Pages publishes one platform-independent static site artifact; scripts/check_site.py uses the Python standard library and the pure Python package tinycss2, so the checks run unchanged across platforms.
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     concurrency:
@@ -30,13 +30,13 @@ jobs:
         with:
           python-version: "3.15.3"
 
+      - name: Install locked documentation dependencies
+        run: pip install --require-hashes -r docs/requirements-lock.txt
+
       - name: Verify decided brand values and unit tests
         run: |
           python3 -m unittest discover -s tests -p "test_*.py" -v
           python3 scripts/check_site.py --check-values
-
-      - name: Install locked documentation dependencies
-        run: pip install --require-hashes -r docs/requirements-lock.txt
 
       - name: Build documentation site
         run: mkdocs build --strict

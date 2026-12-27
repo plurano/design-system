@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify decided brand values and self-hosted output of the documentation site.
 
-Uses only the Python standard library. Two independent checks:
+Uses the Python standard library, and tinycss2 to read CSS in the second one. Two independent checks:
 1. ``check_brand_values`` verifies ``docs/reference/brands.json`` against
    ``docs/brand/*.md``, ``docs/reference/index.md``, WCAG 2.2 contrast >= 4.5:1
    and ``docs/assets/fonts/*/vendor.json`` file hashes.
@@ -13,6 +13,7 @@ Uses only the Python standard library. Two independent checks:
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
 import hashlib
 from html.parser import HTMLParser
 import json
@@ -23,6 +24,7 @@ from urllib.parse import urlsplit
 
 MAX_SITE_FILES = 10_000
 MAX_BRAND_LINES = 2_000
+MAX_SRCSET_ITEMS = 256
 MIN_CONTRAST_RATIO = 4.5
 DEFAULT_CANONICAL_PREFIX = "https://plurano.github.io/design-system/"
 
@@ -37,16 +39,18 @@ ACCENT_RE = re.compile(
 TYPE_RE = re.compile(r"^Type:\s*(.+?)\s+with\s+(?:a\s+)?(.+?)\.$")
 ENTRY_RE = re.compile(r"^([A-Za-z][A-Za-z0-9-]*)(?:\s+\(working name\))?[,;]")
 
-CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
-CSS_URL_RE = re.compile(r"url\(\s*(['\"]?)(.*?)\1\s*\)", re.IGNORECASE)
-CSS_IMPORT_RE = re.compile(r"@import\s+(?:url\()?\s*(['\"])(.*?)\1", re.IGNORECASE)
-CSS_IMAGE_SET_RE = re.compile(r"image-set\(((?:[^()]|\([^()]*\))*)\)", re.IGNORECASE)
-CSS_STRING_RE = re.compile(r"(['\"])(.*?)\1")
+JS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
+CSS_LOADING_FUNCTIONS = frozenset({"url", "src", "image", "image-set", "-webkit-image-set"})
 META_REFRESH_URL_RE = re.compile(r"url\s*=\s*(['\"]?)([^'\";\s]+)\1", re.IGNORECASE)
 # A string that starts with an address. A slash may be written `/`, `\/` or as an escaped backslash.
-JS_EXTERNAL_URL_RE = re.compile(
-    r"""(['"`])\s*((?:https?:)?(?:\\?/|\\\\){2}(?=[^\s'"`])(?:\\.|(?!\1)[^\\\n])*)\1""",
-    re.IGNORECASE,
+# A template string in backticks may run over several lines, the other two may not.
+# Without a scheme it must start on the line of the quote: a `//` on a later line is a comment.
+JS_ADDRESS_START = (
+    r"(?:\s*(?=https?:)|[^\S\n]*)((?:https?:)?(?:\\?/|\\\\){2}(?=[^\s'\"`])"
+)
+JS_EXTERNAL_URL_RES = (
+    re.compile(r"(['\"])" + JS_ADDRESS_START + r"(?:\\.|(?!\1)[^\\\n])*)\1", re.IGNORECASE),
+    re.compile(r"(`)" + JS_ADDRESS_START + r"(?:\\.|[^`\\])*)`", re.IGNORECASE | re.DOTALL),
 )
 
 TAG_URL_ATTRS: dict[str, tuple[str, ...]] = {
@@ -399,45 +403,69 @@ def is_external_url(raw_url: str) -> bool:
     return bool(parsed.scheme and parsed.netloc)
 
 
+def css_addresses(css_text: str) -> Iterator[tuple[str, str]]:
+    """Yield each address CSS loads, with the function or rule that loads it.
+
+    tinycss2 reads the text by the rules of CSS Syntax Level 3, as a browser does. That covers
+    escapes, comments and text that ends early.
+    """
+    # Imported here, so that ``--check-values`` runs with the standard library alone.
+    import tinycss2
+
+    open_lists = [(iter(tinycss2.parse_component_value_list(css_text, skip_comments=True)), "")]
+    while open_lists:
+        nodes, loader = open_lists.pop()
+        for node in nodes:
+            if node.type == "at-keyword" and node.lower_value == "import":
+                loader = "@import"
+            elif node.type == "literal" and node.value == ";" and loader == "@import":
+                loader = ""
+            elif node.type == "url" or (node.type == "string" and loader):
+                yield loader or "url", node.value
+            elif node.type == "function":
+                inner = node.lower_name if node.lower_name in CSS_LOADING_FUNCTIONS else loader
+                open_lists += [(nodes, loader), (iter(node.arguments), inner)]
+                break
+            elif node.type in {"() block", "[] block", "{} block"}:
+                open_lists += [(nodes, loader), (iter(node.content), "")]
+                break
+
+
 def scan_css_text(css_text: str, source_label: str) -> list[str]:
-    """Find external ``@import`` or ``url(...)`` references in CSS text."""
-    errors: list[str] = []
-    cleaned = CSS_COMMENT_RE.sub("", css_text)
-    for match in CSS_IMPORT_RE.finditer(cleaned):
-        target = match.group(2).strip()
-        if is_external_url(target):
-            errors.append(f"{source_label}: external CSS @import {target!r}")
-    for match in CSS_URL_RE.finditer(cleaned):
-        target = match.group(2).strip()
-        if is_external_url(target):
-            errors.append(f"{source_label}: external CSS url({target!r})")
-    for image_set in CSS_IMAGE_SET_RE.finditer(cleaned):
-        for match in CSS_STRING_RE.finditer(CSS_URL_RE.sub("", image_set.group(1))):
-            if is_external_url(match.group(2)):
-                errors.append(f"{source_label}: external CSS image-set {match.group(2)!r}")
-    return errors
+    """Find external addresses in ``@import``, ``url(...)`` and ``image-set(...)``."""
+    return [
+        f"{source_label}: external CSS {loader} {target!r}"
+        for loader, target in css_addresses(css_text)
+        if is_external_url(target)
+    ]
 
 
 def scan_js_text(js_text: str, source_label: str) -> list[str]:
-    """Find external URL literals in custom or inline JavaScript."""
-    errors: list[str] = []
-    cleaned = CSS_COMMENT_RE.sub("", js_text)
-    for match in JS_EXTERNAL_URL_RE.finditer(cleaned):
-        url = match.group(2)
-        if url in ALLOWED_JS_NAMESPACES:
-            continue
-        errors.append(f"{source_label}: external URL in script {url!r}")
-    return errors
+    """Find external URL literals in custom or inline JavaScript.
+
+    The text is read with and without its comments: a string may hold what looks like a comment,
+    and an address must not disappear with it.
+    """
+    found: dict[str, None] = {}
+    for text in (js_text, JS_COMMENT_RE.sub("", js_text)):
+        for pattern in JS_EXTERNAL_URL_RES:
+            found.update((match.group(2), None) for match in pattern.finditer(text))
+    return [
+        f"{source_label}: external URL in script {url!r}"
+        for url in found
+        if url not in ALLOWED_JS_NAMESPACES
+    ]
 
 
 class _ExternalLoadHTMLParser(HTMLParser):
     """HTML/SVG parser collecting external resource-loading attributes and blocks."""
 
-    def __init__(self, source_label: str, canonical_prefix: str) -> None:
-        """Start with no errors; URLs under canonical_prefix count as our own."""
+    def __init__(self, source_label: str, canonical_prefix: str, *, embedded: bool = False) -> None:
+        """Start with no errors; ``embedded`` marks a page that is itself held in ``srcdoc``."""
         super().__init__(convert_charrefs=True)
         self.source_label = source_label
         self.canonical_prefix = canonical_prefix
+        self.embedded = embedded
         self.errors: list[str] = []
         self._active_block: str | None = None
         self._script_is_data = False
@@ -489,18 +517,21 @@ class _ExternalLoadHTMLParser(HTMLParser):
 
     def _check_srcset_value(self, tag: str, srcset: str) -> None:
         """Verify every image candidate URL in a ``srcset`` attribute is local."""
-        for item in srcset.split(",")[:64]:
-            candidate = item.strip().split(" ")[0]
-            if candidate and is_external_url(candidate):
+        items = srcset.split(",")
+        if len(items) > MAX_SRCSET_ITEMS:
+            self.errors.append(f"{self.source_label}: <{tag}> srcset exceeds {MAX_SRCSET_ITEMS}")
+        for item in items[:MAX_SRCSET_ITEMS]:
+            candidate = (item.split() or [""])[0]
+            if is_external_url(candidate):
                 self.errors.append(f"{self.source_label}: external <{tag} srcset={candidate!r}>")
 
     def _check_srcdoc(self, srcdoc: str) -> None:
         """Scan the page held in ``<iframe srcdoc>``; a second ``srcdoc`` inside it is refused."""
         label = f"{self.source_label} <iframe srcdoc>"
-        if "srcdoc" in srcdoc.lower():
+        if self.embedded:
             self.errors.append(f"{label}: nested srcdoc is not checked")
             return
-        inner = _ExternalLoadHTMLParser(label, self.canonical_prefix)
+        inner = _ExternalLoadHTMLParser(label, self.canonical_prefix, embedded=True)
         inner.feed(srcdoc)
         inner.close()
         self.errors.extend(inner.errors)

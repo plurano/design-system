@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import shutil
 import tempfile
+import time
 import unittest
 
 from scripts import check_site
@@ -192,6 +193,8 @@ class SiteExternalLoadsTest(unittest.TestCase):
             "<iframe srcdoc=\"<iframe srcdoc='x'></iframe>\"></iframe>",
             '<style>.a { background: image-set("https://cdn.example.com/a.png" 1x); }</style>',
             "<script>fetch(`https://api.example.com/${name}`);</script>",
+            f'<link rel="preload" as="image" imagesrcset="{"a.png 1x, " * 200}//cdn.example.com/b.png">',
+            f'<img srcset="{"a.png 1x, " * 300}">',
             '<pre class="mermaid">flowchart TD; A-->B;</pre>',
             '<a data-md-component="source" href="https://github.com/plurano/design-system">R</a>',
         )
@@ -239,6 +242,8 @@ class SiteExternalLoadsTest(unittest.TestCase):
             '" https://cdn.example.com/a b.js"',
             '"https://b\u00fccher.example/a.js"',
             "`https://cdn.example.com/${name}.js`",
+            "`https://cdn.example.com/${\n  name\n}.js`",
+            '{Accept: "*/*"}; b = "https://cdn.example.com/a.js"; /* end */ c = 1',
         )
         own = ('"/javascripts/a.js"', '"a//b"', '"//"', '"http://www.w3.org/2000/svg"', "`${base}/a.js`")
         for literal in external:
@@ -247,6 +252,66 @@ class SiteExternalLoadsTest(unittest.TestCase):
         for literal in own:
             with self.subTest(literal=literal):
                 self.assertEqual(check_site.scan_js_text(f"s.src = {literal};", "a.js"), [])
+
+    def test_css_addresses(self) -> None:
+        """Boundary test: CSS that loads from another host fails, own files and plain text pass."""
+        external = (
+            'a { background: image-set("https://cdn.example.com/a.png" 1x); }',
+            "a { background: image-set(linear-gradient(rgb(0,0,0), red) 1x, '//cdn.example.com/a' 2x); }",
+            'a { background: -webkit-image-set(url("https://cdn.example.com/a.png") 1x); }',
+            'a { content: "/*"; background: url(//cdn.example.com/a.png); }',
+            'a { content: ")"; background: url( "//cdn.example.com/a(1).png" ); }',
+            r'a { background: url("https:\2f\2f cdn.example.com/a.png"); }',
+            r"a { background: url(\2f\2f cdn.example.com/a.png); }",
+            '@import url("https://cdn.example.com/a.css") screen;',
+            "@import 'https://cdn.example.com/a.css';",
+            r'.c-\[\"x\"\]{color:red}.b{background:url("//cdn.example.com/a")}',
+            r".a\/*{}.b{background:url(//cdn.example.com/a)}",
+            r"a { background: u\72l(//cdn.example.com/a); }",
+            r'@\69mport "//cdn.example.com/a.css";',
+            '@import "//cdn.example.com/a.css',
+            "a { background: url(//cdn.example.com/a.png",
+            "@media print { a { background: url(//cdn.example.com/a.png) } }",
+        )
+        own = (
+            r'a { background: url("\/assets/logo.png"); }',
+            r"a { background: url(\/assets/logo.png); }",
+            'a { content: "https://example.com/"; }',
+            "/* url(https://example.com/a.png) */ a { color: red; }",
+            'a { background: image-set("a.png" type("image/png") 1x, linear-gradient(red, rgb(0,0,0)) 2x); }',
+            "a { background: url(data:image/svg+xml;base64,AAAA//BB); }",
+            '@import "local.css"; a { content: "//"; }',
+            '@import "local.css" layer(base); a { content: "//example.com"; }',
+        )
+        for css in external:
+            with self.subTest(css=css):
+                self.assertEqual(len(check_site.scan_css_text(css, "a.css")), 1)
+        for css in own:
+            with self.subTest(css=css):
+                self.assertEqual(check_site.scan_css_text(css, "a.css"), [])
+
+    def test_css_run_time_stays_bounded(self) -> None:
+        """Boundary test: long or broken CSS is read in linear time, nesting has no depth limit."""
+        for css in ("url(" + r"\a" * 5_000 + '"', "a" * 200_000, '"' + "a" * 200_000, "calc(" * 5_000):
+            with self.subTest(css=css[:12]):
+                start = time.monotonic()
+                self.assertEqual(check_site.scan_css_text(css, "a.css"), [])
+                self.assertLess(time.monotonic() - start, 20)
+
+    def test_comment_after_a_template_string_passes(self) -> None:
+        """Positive test: a line comment between two template strings is not an address."""
+        script = "const a = `x`\n//eslint-disable-next-line\nconst b = `y`;"
+        self.assertEqual(check_site.scan_js_text(script, "a.js"), [])
+
+    def test_text_that_names_srcdoc_passes(self) -> None:
+        """Positive test: only a real nested ``srcdoc`` attribute is refused, not the word."""
+        with tempfile.TemporaryDirectory() as raw:
+            site = Path(raw)
+            (site / "index.html").write_text(
+                '<!doctype html><iframe srcdoc="<p>The srcdoc attribute</p>"></iframe>',
+                encoding="utf-8",
+            )
+            self.assertEqual(check_site.check_site_external_loads(site), [])
 
     def test_empty_or_missing_site_dir_fails(self) -> None:
         """Boundary test: missing or HTML-empty site directory fails closed."""

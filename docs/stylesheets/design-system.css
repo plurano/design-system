@@ -1029,10 +1029,11 @@
 /*
  * One ring for every background: a light line at the element, a dark line around it. The two differ by
  * more than 9:1, so one of them always stands out (WCAG 2.2 technique C40). It must win over the
- * theme's own rings and over component shadows, hence `!important`.
+ * theme's own rings and over component shadows, hence `!important`. The scheme switch is a hidden radio
+ * button; in the dark scheme the label right after it is hidden too, so the ring goes to the visible one.
  */
 :focus-visible,
-.md-option.focus-visible + label {
+.md-header__option:has(.md-option.focus-visible) label:not([hidden]) {
   box-shadow: 0 0 0 0.24rem var(--ds-ring-dark) !important;
   outline: 0.12rem solid var(--ds-ring-light) !important;
   outline-offset: 0 !important;
