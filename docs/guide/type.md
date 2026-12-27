@@ -38,6 +38,10 @@ Because this site permits no external font host, `Space Grotesk`, `DM Sans` and 
 
 ## Copyable commands on small screens
 
-For a Material for MkDocs site, load [material-commands.css](../stylesheets/material-commands.css) after the theme. Put the command block inside a container with class `ds-hero__code` or `vx-hero__command`. Long lines wrap visually, so copying a command still yields the original text. The copy button has its own space. Other code blocks keep their original formatting.
+Load [material-commands.css](../stylesheets/material-commands.css) last in the Material for MkDocs `extra_css` list, after the site styles. The rule wraps long lines visually without changing the text you copy.
+
+Use the existing dark landing page layout. This site places `ds-hero__code` inside `ds-hero`. Sites using the video documentation theme place `vx-hero__command` inside `vx-hero`. Keep each caption inside its matching banner so that its light text stays readable. For ordinary examples in the article, use a fenced code block without either class.
+
+The reserved space fits the single copy button from `content.code.copy`. If you add more controls, check the width of the whole toolbar and adjust the padding before publishing.
 
 Check at 320 pixels with a long URL. The command should fit inside its block, no text should sit under the copy button, and the copied URL should match the source.

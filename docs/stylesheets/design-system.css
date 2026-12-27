@@ -660,12 +660,6 @@
   --md-code-hl-generic-color: #D4C7BE;
 }
 
-/* Wrapped, not scrolled: the hero sample is read, and a clipped line hides half a value. */
-.md-typeset .ds-hero pre > code {
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
 /* Four cards on the front page: two by two, never three and one. */
 .md-typeset .grid.cards {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16rem, 40%)), 1fr));
