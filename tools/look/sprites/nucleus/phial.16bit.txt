@@ -1,10 +1,10 @@
-pal G=#f8c038 Q=#f8f8f8 k=#181828
+pal C=#c85828 E=#f8a068 G=#f8c038 L=#c8e0f8 Q=#f8f8f8 Y=#f8f8b0 g=#b87010 k=#181828
 ..kkkk..
-..kkkk..
+..kECk..
 .kkkkkk.
-.kQQQQk.
-.kQQQQk.
-.kGGGGk.
-.kGGGGk.
-.kGGGGk.
+.kQQQLk.
+.kQQQLk.
+.kYGGgk.
+.kYGGgk.
+.kGGGgk.
 .kkkkkk.
