@@ -1,0 +1,8 @@
+pal C=17 P=30 Q=2C S=21 k=0F
+.kkkkkkkkk.
+kCCCCCCCCCk
+kCPPPQPPPCk
+kCQQQQQQQCk
+kkkkkkkkkkk
+..kSSSSSk..
+.kkkkkkkkk.
