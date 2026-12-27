@@ -1,0 +1,10 @@
+pal G=10 N=11 k=0F
+.........
+...kkkk..
+...kGGk..
+..kNNNGk.
+..kNNNGk.
+..kGGGGk.
+..kGGGGk.
+.kGGGGGGk
+.kkkkkkkk

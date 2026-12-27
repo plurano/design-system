@@ -1,0 +1,13 @@
+pal U=2C W=30 u=1C v=0C
+WWWWWWWWWWWWWWWWWWWWWWWW
+WWWWUUUUWWWWUUUUWWWWUUUU
+UUUUUUUUUUUUUUUUUUUUUUUU
+UUWWWWWUUUUUUUWWWWUUUUUU
+UUUUUUUUUUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuuuuuuuuuu
+uuuuuuuWWWWWWuuuuuuuuuuu
+uuuuuuuuuuuuuuuuuuuuuuuu
+vvvvvvvvvvvvvvvvvvWWWWvv
+vvvvvvvvvvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvvvvvvvvvv

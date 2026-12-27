@@ -1,0 +1,8 @@
+pal B=#e0a838 C=#c85828 E=#f8a068 Y=#f8f8b0 k=#181828
+....k........
+..kkkkk......
+..kYBBk.kkk..
+.kkBkBkkkEkk.
+..kBBBkkEkCk.
+..kkkkkkkCkk.
+....k...kkk..

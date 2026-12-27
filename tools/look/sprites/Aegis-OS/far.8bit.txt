@@ -1,0 +1,9 @@
+pal W=30 f=21 h=3C
+................................................................................................
+................................................................................................
+.........fffffffffffffff..........fff....fffffffffffffff.................fffffffffffffff........
+...fffffffffffffffffffffffffff....ffffffffffffffffffffffffffff.....fffffffffffffffffffffffffff..
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfffhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhffhhhhhhhhhh
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
