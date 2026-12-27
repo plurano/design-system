@@ -30,6 +30,7 @@ class Tornus(Project):
     deep16 = ("#684028", "#482818", "#281810")
     deep = ("#6c442c", "#24160e")
     farw = 48
+    wall = True
     tagw = 0.8
     namew = 0.86
     cuts = (35, 54, 72)
