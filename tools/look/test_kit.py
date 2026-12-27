@@ -6,6 +6,7 @@
 
 import contextlib
 import copy
+import datetime
 import io
 import os
 import tempfile
@@ -30,6 +31,50 @@ from eras import LookError
 QUICK = os.environ.get("LOOK_QUICK", "") == "1"
 slow = unittest.skipIf(QUICK, "takes seconds, goes through many projects or shapes: make test-pictures")
 asks = unittest.skipIf(QUICK, "asks GitHub: make test-pictures")
+
+# Kits drawn before the rule that the far background stays below the text, with the most cells it may rise into the
+# text until they are repaired. A repaired kit leaves the list; after the last day (ten days, category C) all fail.
+FAR_LAST_DAY = datetime.date(2027, 1, 6)
+FAR_TO_REPAIR = {
+    "20-watts-was-enough": 1.4,
+    "alveus": 3.5,
+    "epitrop": 3.8,
+    "golusoris": 4.1,
+    "horistes": 1.0,
+    "jellysin": 5.8,
+    "peritia": 3.9,
+    "praetor": 7.7,
+    "vidiko": 0.9,
+}
+
+
+def check_far_below_text(p, today):
+    """The far background stays below the text in every shape, or within what the list still allows the kit."""
+    if p.wall:
+        return
+    worst, shape = max((shapes.far_behind_text(p, name), name) for name in shapes.SHAPES)
+    if worst > 0 and (today > FAR_LAST_DAY or worst > FAR_TO_REPAIR.get(p.name, 0)):
+        raise LookError(f"{p.name}/{shape}: the far background rises {worst:.1f} cells into the text")
+    if worst <= 0 and p.name in FAR_TO_REPAIR:
+        raise LookError(f"{p.name}: the far background is below the text, take the kit off FAR_TO_REPAIR")
+
+
+def raised(p, rows):
+    """the project with that many more rows under its far background"""
+    p, load = copy.copy(p), p.sp
+
+    def sp(name, era):
+        """the sprite, the far background set higher"""
+        part = load(name, era)
+        if name != "far":
+            return part
+        solid = part.rows[-1].replace(".", next(k for k in part.rows[-1] if k != "."))
+        part = copy.copy(part)
+        part.rows, part.h = [*part.rows, *[solid] * rows], part.h + rows
+        return part
+
+    p.sp = sp
+    return p
 
 
 def quiet(call, *args):
@@ -344,6 +389,39 @@ class Build(unittest.TestCase):
         p.tagw = 0.95
         with self.assertRaisesRegex(LookError, "as dark as the text"):
             kit.check_text_clear(p, "readme")
+
+    def test_far_background_stays_below_the_text(self):
+        """every project in every shape; only the workshop of tornus stands before a wall"""
+        for name in kit.PROJECTS:
+            with self.subTest(project=name):
+                check_far_below_text(kit.load_project(name), datetime.date.today())
+        self.assertEqual([name for name in kit.PROJECTS if kit.load_project(name).wall], ["tornus"])
+        self.assertLessEqual(set(FAR_TO_REPAIR), set(kit.PROJECTS))
+
+    def test_far_background_behind_the_text_is_refused(self):
+        """a clear kit with its background raised, a listed kit that got worse, and one after the last day"""
+        clear, listed = kit.load_project("goenvoy"), kit.load_project("praetor")
+        check_far_below_text(clear, FAR_LAST_DAY)
+        check_far_below_text(listed, FAR_LAST_DAY)
+        for p, day in (
+            (raised(clear, 20), FAR_LAST_DAY),
+            (raised(listed, 1), FAR_LAST_DAY),
+            (listed, FAR_LAST_DAY + datetime.timedelta(days=1)),
+        ):
+            with self.subTest(project=p.name, day=day), self.assertRaisesRegex(LookError, "cells into the text"):
+                check_far_below_text(p, day)
+
+    def test_repaired_kit_leaves_the_list(self):
+        """the list only gets shorter: a kit that needs no exception may not keep one"""
+        with mock.patch.dict(FAR_TO_REPAIR, {"goenvoy": 1.0}), self.assertRaisesRegex(LookError, "take the kit off"):
+            check_far_below_text(kit.load_project("goenvoy"), FAR_LAST_DAY)
+
+    def test_far_background_is_measured_to_the_row(self):
+        """one row more moves the measure by one cell"""
+        p = kit.load_project("goenvoy")
+        room = -shapes.far_behind_text(p, "reddit-banner")
+        self.assertAlmostEqual(shapes.far_behind_text(raised(p, 1), "reddit-banner"), 1 - room)
+        self.assertGreaterEqual(room, 0)
 
     def test_contrast_at_the_ends(self):
         """black on white and a colour on itself"""
