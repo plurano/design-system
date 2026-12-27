@@ -1,11 +1,11 @@
-pal C=16 E=26 c=06 k=0F
+pal B=28 C=16 E=26 Y=38 b=08 c=06 k=0F
 .kkkkkkkk.
+.kYYBBbbk.
 .kkkkkkkk.
-..kkkkkk..
 ..kEEEck..
-..kECCck..
-..kECCck..
+..kCCCck..
+..kEECck..
 ..kcccck..
-..kkkkkk..
 .kkkkkkkk.
+.kYBBBBbk.
 .kkkkkkkk.

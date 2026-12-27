@@ -1,11 +1,11 @@
-pal C=2C Q=3C k=0F
+pal B=28 C=2C I=00 L=20 Q=3C Y=38 b=18 c=1C i=10 k=0F
 .kkkkkk.
+.kYBBbk.
 .kkkkkk.
-.kkkkkk.
+.kLQQCk.
+.kLQQCk.
 .kQQQCk.
-.kQQQCk.
-.kQQQCk.
-.kCQQCk.
+.kCQQck.
 .kkkkkk.
-.kkkkkk.
+.kLiiIk.
 .kkkkkk.
