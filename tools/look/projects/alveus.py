@@ -44,7 +44,7 @@ class Alveus(Project):
 
     def items_old(self, era, c, v):
         """channel, gate and drawing board, then the small things on the rim and the pegs"""
-        c.put(self.sp("channel", era), -240, 12)
+        c.put(self.sp("channel", era), -320, 12)
         c.put(self.sp("gate", era), 0, 12)
         c.put(self.sp("board", era), 92, FOOT)
         for x, s, _ in self.spots(v):
@@ -102,7 +102,7 @@ def ripples(x0, x1, y0, rows, colour):
 
 def channel(v):
     """the wide stream, the three tinted lanes with their rims and what floats on them"""
-    a, b = max(-240, int(v.left) - 2), min(340, int(v.right) + 2)
+    a, b = int(v.left) - 2, int(v.right) + 2
     s = rect(a, -6, max(0, 84 - a), 16, "url(#wa)") + ripples(a, 84, -6, 16, "#c8f4ee")
     s += stones_course(a, b, -8) + stones_course(a, min(84, b), 10)
     for y, fill, edge, light, x1 in (
