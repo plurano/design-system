@@ -1,0 +1,11 @@
+pal C=17 E=27 I=11 P=30 Q=2C S=21 k=0F q=1C
+.kkkkk.
+.kECCk.
+kkkkkkk
+kPPQQqk
+kPQQQQk
+kPPQQqk
+kkkkkkk
+.kSSIk.
+.kIIIk.
+kkkkkkk
