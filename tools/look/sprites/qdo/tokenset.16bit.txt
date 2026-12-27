@@ -1,8 +1,8 @@
 pal B=#e0a838 E=#28d888 M=#a8f8d0 e=#088858 k=#081028
-..kkkk..kkkk
-.kMMMEkkMMME
-.kMEEEekMEEE
-.keeeeekeeee
+..kkk..kkk..
+.kMMEkkMMEk.
+.kMEEkkMEEk.
+.keeekkeeek.
 kkkkkkkkkkkk
 kBBBBBBBBBBk
 kkkkkkkkkkkk

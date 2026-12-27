@@ -1,8 +1,8 @@
 pal B=28 E=2A M=3A e=1A k=0F
-..kkkk..kkkk
-.kMMMEkkMMME
-.kMEEEekMEEE
-.keeeeekeeee
+..kkk..kkk..
+.kMMEkkMMEk.
+.kMEEkkMEEk.
+.keeekkeeek.
 kkkkkkkkkkkk
 kBBBBBBBBBBk
 kkkkkkkkkkkk
