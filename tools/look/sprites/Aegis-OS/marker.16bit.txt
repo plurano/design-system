@@ -1,0 +1,10 @@
+pal G=#a0b0c0 N=#285898 k=#081830
+.........
+...kkkk..
+...kGGk..
+..kNNNGk.
+..kNNNGk.
+..kGGGGk.
+..kGGGGk.
+.kGGGGGGk
+.kkkkkkkk

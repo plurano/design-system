@@ -1,0 +1,8 @@
+pal B=28 C=16 E=26 Y=38 k=0F
+....k........
+..kkkkk......
+..kYBBk.kkk..
+.kkBkBkkkEkk.
+..kBBBkkEkCk.
+..kkkkkkkCkk.
+....k...kkk..
