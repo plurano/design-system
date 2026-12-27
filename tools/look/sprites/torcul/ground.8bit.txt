@@ -1,0 +1,13 @@
+pal C=10 D=20 d=00 g=10
+dDDggddddDDggddddDDggddd
+ggggggddgggCggddggggggdd
+dggggddddggggddddggggddd
+dddddddddddddddddddddddd
+ggddddDDggddddDDggddddDD
+CggddgggCggddggggggddggg
+ggddddggggddddggggddddgg
+dddddddddddddddddddddddd
+dddDDggddddDDggddddDDggd
+ddggggggddgggCggddgggggg
+dddggggddddggggddddggggd
+dddddddddddddddddddddddd

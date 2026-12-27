@@ -1,0 +1,13 @@
+pal A=11 a=02 b=21 k=0F
+..kkkkkkkk.
+.kbbbbbbbbk
+kbbbbbbbbak
+bbbbbbbbaak
+bAAAAAAAaak
+bAAAAAAAaak
+bAAAAAAAaak
+bAAAAAAAaak
+bAAAAAAAaak
+bAAAAAAAak.
+bAAAAAAAk..
+kkkkkkkk...

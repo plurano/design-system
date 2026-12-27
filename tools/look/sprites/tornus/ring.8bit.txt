@@ -1,0 +1,13 @@
+pal M=28 T=38 k=0F m=18
+...........
+...kkkkk...
+..kMTMMMk..
+.kMTMMMMMk.
+kMTMMMMMMMk
+kMTMkkkMMMk
+kMMMk.kMMMk
+kMMMkkkMMMk
+kMMMMMMMmMk
+.kMMMMMmMk.
+..kMMMmMk..
+...kkkkk...

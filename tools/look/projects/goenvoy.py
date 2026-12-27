@@ -12,7 +12,7 @@ def window(x, y, w, h):
 class Goenvoy(Project):
     """a mail ship on its way, with lighthouses and buoys along the coast"""
 
-    name, tag, org = "goenvoy", "Go clients for media services", "golusoris"
+    name, tag, org = "goenvoy", "Go clients for media services", "plurano"
     says = "One Go module with a client for each media service."
     accent = "#d2453f"
     ink = "#10263a"
@@ -62,7 +62,7 @@ class Goenvoy(Project):
             return f"M{a} {y}" + "q3-{0} 6-{0}t6 {1} 6 {1} 6-{1}".format(d, d) * c + f"V13H{a}z"
 
         s = f'<path fill="#e8fbf4" d="{wave(1.2, 1.1)}"/><path fill="url(#wa)" d="{wave(2, 1.1)}"/>'
-        s += f'<path fill="url(#wb)" transform="translate(9 3.600)" d="{wave(1.500, 0.9)}"/><path fill="url(#wc)" transform="translate(-4 7)" d="{wave(1.200, 0.8)}"/>'
+        s += f'<path fill="url(#wb)" transform="translate(9 3.600)" d="{wave(1.500, 0.9)}"/><path fill="url(#wd)" transform="translate(-4 7)" d="{wave(1.200, 0.8)}"/>'
         light = "".join(
             f"M{a + 24 * i + x} {y}h{q}"
             for i in range(c)
@@ -158,7 +158,7 @@ DEFS = (
     + grad("en", (0, "#fff3d6"), (1, "#f0cc96"))
     + grad("wa", (0, "#6fd3cf"), (0.5, "#46adb9"), (1, "#3891a8"))
     + grad("wb", (0, "#4db4bf"), (1, "#3a94ab"))
-    + grad("wc", (0, "#3d9cb1"), (1, "#2f7f9a"))
+    + grad("wd", (0, "#3d9cb1"), (1, "#2f7f9a"))
     + grad("lw", (0, "#fffdf6"), (0.55, "#f4ece2"), (1, "#b9bdd2"), x2=1, y2=0)
     + grad("lr", (0, "#f28064"), (0.55, "#e2574b"), (1, "#a23644"), x2=1, y2=0)
     + grad("is", (0, "#8ecb6d"), (1, "#3d8064"))

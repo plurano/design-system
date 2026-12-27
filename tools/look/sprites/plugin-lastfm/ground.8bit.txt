@@ -1,0 +1,13 @@
+pal W=17 k=0F l=27 w=07
+llllllllllllllllllllllll
+kkkkkkkkkkkkkkkkkkkkkkkk
+llllllklllllllllllllllll
+WWWWWWkWWWWWWWWWWWWWWWWW
+wwwwwwkwwwwwwwwwwwwwwwww
+lllllllllllllllllkllllll
+WWWWWWWWWWWWWWWWWkWWWWWW
+wwwwwwwwwwwwwwwwwkwwwwww
+llklllllllllllllllllllll
+WWkWWWWWWWWWWWWWWWWWWWWW
+wwkwwwwwwwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwwwwwwwwwww

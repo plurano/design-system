@@ -1,0 +1,13 @@
+pal W=#b86838 Y=#f8d058 k=#301828 l=#e8a058 w=#784030
+llllllllllllllllllllllll
+kkkkkkkkkkkkkkkkkkkkkkkk
+llllYlklYlllllllllllllll
+WWWWkWkWkWwwwWWWWWWwwwWW
+wwwwwwkwwwwllllwwwwwllll
+lllllllllllllllYlklYllll
+WWwwwWWWwwwWWWWkWkWkWWWW
+wwwllllwwllllwwwwkwwwwww
+YlklYlllllllllllllllllll
+kWkWkWWWWWWWwwwWWWWWwwwW
+wwkwwwwwwwwwwllllwwwwlll
+wwwwwwwwwwwwwwwwwwwwwwww

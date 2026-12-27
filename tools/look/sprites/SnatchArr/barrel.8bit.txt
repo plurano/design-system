@@ -1,0 +1,18 @@
+pal G=31 S=10 T=1C k=0F s=00 t=0C
+...kkkkkkk...
+..kTGGGGGTk..
+.kTTTTTTTTTk.
+.kTTTTTTTttk.
+ksSSSSssssssk
+ksssssssssssk
+kTTGTTTTTttTk
+kTTGTTTTTttTk
+kTTGTTTTTttTk
+kTTGTTTTTttTk
+kTTGTTTTTttTk
+kTTTTTTTTttTk
+ksSSSSssssssk
+ksssssssssssk
+.kTTTTTTTTTk.
+..kTTTTTTTk..
+...kkkkkkk...

@@ -1,0 +1,13 @@
+pal G=#60c888 L=#c0e888 d=#182858 g=#309878 h=#d8e0f8 j=#303060 m=#606898 p=#e8b0a8 q=#b0a8d0 r=#887898 s=#9098c0 t=#287078 v=#404878
+GggGGGGGGggGGGGGGGGGggGGGGggGGGG
+GGLttGGGGGLttGGGGGGGGLttGGGLttGG
+rspphhsrrspphhhhhsrrspphsrspphsr
+rqqqqssrrqqqqqqqssrrqqqssrqqqssr
+rmmmmmmrrmmmmmmmmmrrmmmmmrmmmmmr
+jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+rrrrmmmmvvvvvvvvvvrrrrmmmmmvvvvv
+vjjjjdddvvrrrmmmvvvjjjjddddvrrmm
+jvjvjvjvjvjjjjddjvjvjvjvjvjvjjjd
+vjvjvjvjvjvjvjvjvjvjvjvjrrrmmmvj
+jvjvrrrrmmmmjvjrrrmmmvjvjjjjddjv
+vjvjvjjjjdddvjvjjjjddjvjvjvjvjvj

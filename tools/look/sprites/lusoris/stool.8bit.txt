@@ -1,0 +1,15 @@
+pal A=27 B=17 C=07 k=0F
+..............
+.kkkkkkkkkkkk.
+kAAAAAAAAAAAAk
+kBBBBBBBBBBBBk
+.kBBkkkkkkCCk.
+.kBBk....kCCk.
+.kBBk....kCCk.
+.kBBkkkkkkCCk.
+.kBBCCCCCCCCk.
+.kBBkkkkkkCCk.
+.kBBk....kCCk.
+.kBBk....kCCk.
+.kBBk....kCCk.
+..kk......kk..

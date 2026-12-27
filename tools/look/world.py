@@ -16,6 +16,8 @@ class Project:
     """what a picture shows; a project overrides the parts that are its own"""
 
     name = tag = org = says = ""
+    lines = ()  # a long name on two lines, for example ("one half", "other half"); empty = the name on one line
+    repo = ""  # owner/name on GitHub where the usual rule does not fit, see share.py
     accent = "#0b1f2e"
     ink = "#0b1f2e"
     sky8 = "31"
@@ -59,6 +61,7 @@ class Project:
     items = more = ()
     more_w = 78
     span = (0, 122)  # hero from, to
+    whole = 0  # columns right of the hero's start that every shape must show; 0 = up to two behind the hero
     mark = (66, -54)  # centre column and top row of the sign
 
     def sp(self, name, era):

@@ -1,0 +1,22 @@
+pal H=27 W=17 k=0F w=07
+..........................................
+.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.
+kHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHk
+kHWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWwk
+kHWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWwk
+kHwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwk
+.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.
+..kHWWwk..........................kHWWwk..
+..kHWWwk..........................kHWWwk..
+..kHWWwk..........................kHWWwk..
+..kHWWwk..........................kHWWwk..
+..kHWWwk..........................kHWWwk..
+..kHWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkWwk..
+..kHkWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWkwk..
+..kHkWwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwkwk..
+..kHWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkWwk..
+..kHWWwk..........................kHWWwk..
+..kHWWwk..........................kHWWwk..
+..kHWWwk..........................kHWWwk..
+..kHWWwk..........................kHWWwk..
+..kHwwwk..........................kHwwwk..

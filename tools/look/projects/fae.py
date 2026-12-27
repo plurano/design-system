@@ -1,4 +1,4 @@
-"""fae: planned, guided and automated work on a farm. Hero = tractor with a sensor head and an empty cab."""
+"""fae: planned, guided and automated work in the field, first in a farming game. Hero = tractor with a sensor head and an empty cab."""
 
 import math
 
@@ -9,8 +9,8 @@ from world import PLANTS, Project, fade, sign_cloud, sign_sky
 class Fae(Project):
     """a tractor at work; sprouts behind it, wheat in front, a building site far off"""
 
-    name, tag, org = "fae", "guided farm work", "lusoris"
-    says = "A job board and guided work for Farming Simulator 25."
+    name, tag, org = "fae", "work in the field, game first", "lusoris"
+    says = "A framework for farm, forest, transport and building work, first as a mod for Farming Simulator 25."
     accent = "#3f9a52"
     ink = "#23261a"
     sky8 = "3B"

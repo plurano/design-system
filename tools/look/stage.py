@@ -5,7 +5,10 @@ Old eras are put together from the character maps on one pixel canvas and writte
 The newest era is an ordinary drawing in the same units.
 """
 
+from eras import LookError
 from outline import n
+
+BAND = 160  # cells: no hero is this wide, a sprite that is runs through the whole picture
 
 
 class View:
@@ -55,7 +58,10 @@ class Canvas:
                 self.px[r][c] = col
 
     def put(self, sp, x, y):
-        """y = row under the lowest row of the sprite"""
+        """y = row under the lowest row of the sprite; a band that ends before the edge of its columns is refused"""
+        first, last = self.a - self.v.hx, self.b - self.v.hx
+        if sp.w >= BAND and (x > first or x + sp.w < last):
+            raise LookError(f"band of {sp.w} cells covers {x} to {x + sp.w}, the picture shows {first} to {last}")
         cells = []
         for j, row in enumerate(sp.rows):
             r = y - sp.h + j + self.v.hy
@@ -211,3 +217,8 @@ def grad(i, *stops, x1=0, y1=0, x2=0, y2=1, units=False):
 def rect(x, y, w, h, fill, extra=""):
     """a filled box as a path, shorter than a rect element"""
     return f'<path fill="{fill}" d="M{n(x)} {n(y)}h{n(w)}v{n(h)}h{n(-w)}z"{extra}/>'
+
+
+def block(line, x, y, w, h, fill, rx=0.6):
+    """a box with round corners and the outline given as attributes"""
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"{line}/>'

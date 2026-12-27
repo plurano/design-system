@@ -6,24 +6,31 @@
 
 kit.py build OUT [PROJECT ...]   write every shape and sign, the guides and a contact sheet; default: all projects
 kit.py table                     write docs/brand/places.md from places.toml
+kit.py share OUT [PROJECT ...]   list repository, file and SHA-256 of the built share pictures in OUT/share.md
+kit.py share-check OUT [PROJECT ...]   read that list back against the files
 """
 
 import importlib
 import io
+import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageColor, ImageDraw, ImageFilter
 
 import marks
 import places
 import shapes
+import share
 import sheet
 from eras import DMG, NES, LookError
 
 RENDERER = "rsvg-convert"
-PROJECTS = tuple(sorted(f.stem for f in (places.HERE / "projects").glob("[a-z]*.py")))
+CONTRAST = 3  # least contrast between ink and ground, WCAG 2.2 criterion 1.4.3 for large text
+HIDDEN = 0.001  # share of the ground under the text that may miss it: a few pixels at the margin of the letters
+PROJECTS = tuple(sorted(f.stem for f in (places.HERE / "projects").glob("[!_]*.py")))
 
 
 def load_project(name):
@@ -44,8 +51,17 @@ def render(svg):
     return done.stdout
 
 
+def check_ids(svg):
+    """A name given twice: the viewer takes the first one, so a cut or a colour is lost without a word."""
+    seen = Counter(re.findall(r'\sid="([^"]+)"', svg))
+    twice = [name for name, count in seen.items() if count > 1]
+    if twice:
+        raise LookError(f"id given twice: {', '.join(twice)}")
+
+
 def write(path, svg):
     """SVG and PNG next to each other."""
+    check_ids(svg)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.with_name(path.name + ".svg").write_text(svg, "utf-8")
     path.with_name(path.name + ".png").write_bytes(render(svg))
@@ -61,14 +77,21 @@ def allowed(era, colour):
 
 
 def foreign(era, pixel):
-    """Is the pixel visible and not a full colour of its machine? The cut corners are fully transparent."""
-    return pixel[3] != 0 and (pixel[3] != 255 or not allowed(era, pixel[:3]))
+    """Is the pixel transparent, half transparent or not a colour of its machine?"""
+    return pixel[3] != 255 or not allowed(era, pixel[:3])
 
 
-def check_old_side(p, name):
-    """Every pixel of the three old parts has a colour of its machine: no blur, no mixed edge."""
-    image = Image.open(io.BytesIO(render(shapes.draw(p, name, text=False).svg))).convert("RGBA")
+def scene(p, name):
+    """The rendered picture without name and tagline."""
+    return Image.open(io.BytesIO(render(shapes.draw(p, name, text=False).svg))).convert("RGBA")
+
+
+def check_old_side(p, name, ground=None):
+    """Every pixel of the three old parts has a colour of its machine: no blur, no mixed edge, no gap."""
+    image = (ground or scene(p, name)).copy()
     s = shapes.SHAPES[name].side
+    for box in shapes.corners(shapes.SHAPES[name]):
+        image.paste(next(iter(DMG.values())), box)  # the rim cuts these cells; any other gap is a fault
     for era, first, last in shapes.view(p, name).spans():
         if era > 2:
             continue
@@ -76,6 +99,39 @@ def check_old_side(p, name):
         wrong = [c for _, c in part.getcolors(1 << 24) if foreign(era, c)]
         if wrong:
             raise LookError(f"{p.name}/{name}: {len(wrong)} colours outside the palette of part {era}: {wrong[:3]}")
+
+
+def light(colour):
+    """relative luminance of WCAG 2.2, 0 = black, 1 = white"""
+    parts = [c / 255 / 12.92 if c / 255 <= 0.04045 else ((c / 255 + 0.055) / 1.055) ** 2.4 for c in colour[:3]]
+    return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+
+
+def contrast(one, two):
+    """contrast ratio of WCAG 2.2, 1 to 21"""
+    low, high = sorted((light(one), light(two)))
+    return (high + 0.05) / (low + 0.05)
+
+
+def hidden_text(p, name, ground=None):
+    """Share of the ground under the letters, one cell of margin included, that is too close to their ink."""
+    shape = shapes.SHAPES[name]
+    ground = (ground or scene(p, name)).copy()
+    size = f'width="{shape.w}" height="{shape.h}"'
+    letters = f'<svg xmlns="http://www.w3.org/2000/svg" {size}><path d="{shapes.words(p, shape)[0]}"/></svg>'
+    mask = Image.open(io.BytesIO(render(letters))).convert("RGBA").getchannel("A")
+    mask = mask.filter(ImageFilter.MaxFilter(2 * shape.side + 1)).point(lambda a: 255 if a > 127 else 0)
+    ground.putalpha(mask)
+    under = [(count, c) for count, c in ground.getcolors(1 << 24) if c[3]]
+    ink = ImageColor.getrgb(p.ink)
+    return sum(count for count, c in under if contrast(c, ink) < CONTRAST) / sum(count for count, _ in under)
+
+
+def check_text_clear(p, name, ground=None):
+    """Nothing dark of the scene stands under the name or the tagline."""
+    share_hidden = hidden_text(p, name, ground)
+    if share_hidden > HIDDEN:
+        raise LookError(f"{p.name}/{name}: {share_hidden:.2%} of the ground under the text is as dark as the text")
 
 
 def check_file(place, path):
@@ -120,7 +176,9 @@ def build(name, out, table):
         picture = shapes.draw(p, shape)
         text[shape] = picture.text
         write(folder / shape, picture.svg)
-        check_old_side(p, shape)
+        ground = scene(p, shape)
+        check_old_side(p, shape, ground)
+        check_text_clear(p, shape, ground)
     signs = marks.files(p)
     for sign, svg in signs.items():
         write(folder / "mark" / sign, svg)
@@ -142,6 +200,20 @@ def build(name, out, table):
     return len(text) + len(signs)
 
 
+def share_list(command, out, names, table):
+    """write the list of share pictures or read it back; every picture has the size and weight GitHub takes"""
+    if len(set(names)) != len(names):
+        raise LookError("a project is named twice")
+    place = next(p for p in table if p.file == share.FILE)
+    projects = [load_project(name) for name in names]
+    for p in projects:
+        share.row(p, out)
+        check_file(place, Path(out) / p.name / f"{share.FILE}.png")
+    if command == "share":
+        return f"wrote {share.write(projects, out)}"
+    return f"{share.check(projects, out)} share pictures fit the list"
+
+
 def main(argv):
     """run one command; 0 done, 1 a named fault, 2 wrong use"""
     try:
@@ -149,6 +221,8 @@ def main(argv):
             table = places.load_places()
             for name in argv[2:] or PROJECTS:
                 print(f"{name}: {build(name, argv[1], table)} pictures, sheet: {Path(argv[1]) / name / 'sheet.png'}")
+        elif argv[:1] in (["share"], ["share-check"]) and len(argv) > 1:
+            print(share_list(argv[0], argv[1], argv[2:] or PROJECTS, places.load_places()))
         elif argv == ["table"]:
             places.PAGE.write_text(places.page_text(places.load_places()), "utf-8")
             print(f"wrote {places.PAGE}")

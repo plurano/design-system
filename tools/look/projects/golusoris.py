@@ -7,7 +7,7 @@ from world import Project, fade, sign_cloud, sign_sky
 class Golusoris(Project):
     """a house put together from rooms, the next one hangs on the crane"""
 
-    name, tag, org = "golusoris", "composable Go framework", "golusoris"
+    name, tag, org = "golusoris", "composable Go framework", "plurano"
     says = "Take the parts you need and fit them to one application."
     accent = "#e0a020"
     ink = "#2b2036"
@@ -20,6 +20,7 @@ class Golusoris(Project):
     deep16 = ("#686080", "#484060", "#302840")
     deep = ("#6d6484", "#2a2138")
     span = (4, 124)
+    whole = 124  # the full hero, no free columns: README and share picture stay as they are
     mark = (48, -58)
     cuts = (24, 46, 68)
     seam = 68

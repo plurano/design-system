@@ -1,0 +1,13 @@
+pal L=1A a=0A h=37 j=27 y=29
+LLLLLLLLLLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLLLLLLLLLL
+LhhLhhLLhhLhhLLhhLhhLLhh
+hhhhhhhhhhhhhhhhhhhjjhhh
+hhhjjhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhjjhhhhhhhhhhh
+hhhhhhhjjhhhhhhjjhhhhhhh
+LhhLhLhLhhLhLhLhhLhLhLhh
+LLLLLLLLLLLLLLLLLLLLLLLL
+yLLLLLLLLLLyLLLLLLLLLLyL
+aaaaaaaaaaaaaaaaaaaaaaaa

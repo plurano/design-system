@@ -1,0 +1,13 @@
+pal a=37 b=27 c=17 q=26 s=30
+..aaaaaaaa.....aaaaaa...
+aaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbaaaabbbbbb
+bbaaaaabbbbbbccccccbbbbb
+bcccccccbbsssbbbbbbbbbbb
+bbbbbbbbbsqsqsbbbbbbqqbb
+bbbbbbbbaacccabbbbbqqsbb
+bbbbbbbccccccccbbbbaaabb
+bbbbbbbbbbbbbbbbbbcccccb
+baaabbbbbbbaaaabbbbbbbbb
+cccccbbbbbccccccbbbbbbbb
+cccccccccccccccccccccccc

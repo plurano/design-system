@@ -1,0 +1,23 @@
+pal a=#98b0d8 b=#b8d0e8 d=#88a0c8
+................................................................................................
+................................................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+da..daaa..daaa..daaa..daaa..daaa..daaa..daaa..daaa..daaa..daaa..daaa..daaa..daaa..daaa..daaa..da
+d....da....da....da....da....da....da....da....da....da....da....da....da....da....da....da....d
+d....da....da....da....da....da....da....da....da....da....da....da....da....da....da....da....d
+d....da....da....da....da....da....da....da....da....da....da....da....da....da....da....da....d
+d....da....da....da....da....da....da....da....da....da....da....da....da....da....da....da....d
+dbbbbaabbbbaabbbbaabbbbaabbbbaabbbbaabbbbaabbbbaabbbbaabbbbaabbbbaabbbbaabbbbaabbbbaabbbbaabbbba
+daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+daaa....daaaaaaa....daaaaaaa....daaaaaaa....daaaaaaa....daaaaaaa....daaaaaaa....daaaaaaa....daaa
+daa......daaaaa......daaaaa......daaaaa......daaaaa......daaaaa......daaaaa......daaaaa......daa
+da........daaa........daaa........daaa........daaa........daaa........daaa........daaa........da
+da........daaa........daaa........daaa........daaa........daaa........daaa........daaa........da
+da........daaa........daaa........daaa........daaa........daaa........daaa........daaa........da
+da........daaa........daaa........daaa........daaa........daaa........daaa........daaa........da
+da........daaa........daaa........daaa........daaa........daaa........daaa........daaa........da
+da........daaa........daaa........daaa........daaa........daaa........daaa........daaa........da

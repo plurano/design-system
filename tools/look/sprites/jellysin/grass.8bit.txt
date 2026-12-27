@@ -1,0 +1,16 @@
+pal a=2A g=1A k=0F
+.kk..........
+kggk.....kk..
+kgggk...kggk.
+.kggk.kkkggk.
+.kgggkaagggk.
+..kggkaaggk..
+..kggaagggk..
+.kgggaagggk..
+.kggkaakggk..
+kgggkaaagggk.
+kggk.kaakggk.
+kgggkkaakggk.
+.kggkaaagggk.
+.kggkaakggk..
+.kggkaakggk..

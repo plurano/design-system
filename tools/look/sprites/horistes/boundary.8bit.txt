@@ -1,0 +1,14 @@
+pal D=20 N=00 e=05 k=0F o=10 u=16
+.......
+..kkk..
+.koook.
+koDooNk
+koDooNk
+koDooNk
+kouuuNk
+koeeeNk
+koDooNk
+koDooNk
+koDooNk
+kooooNk
+ooooooo

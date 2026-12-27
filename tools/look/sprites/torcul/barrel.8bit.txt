@@ -1,0 +1,19 @@
+pal H=27 S=27 W=17 i=10 k=0F s=07 w=07
+..............
+..............
+....kkkkkk....
+...kWSSSSWk...
+..kWWwWWWwWk..
+.kWWWwWWWwWWk.
+.kkiiikkkkkkk.
+kWkkkkkkkkkkWk
+kWWHWwWWWwwwWk
+kWWHWwssWwwwWk
+kWWHWwssWwwwWk
+kWWHWwWWWwwwWk
+kWWHWwWWWwwwWk
+.kkiiikkkkkkk.
+.kkkkkkkkkkkk.
+..kWWwWWWwWk..
+...kWwWWWwk...
+....kkkkkk....

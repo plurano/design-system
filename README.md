@@ -29,7 +29,7 @@ The [documentation site](https://plurano.github.io/design-system/) has a short g
 
 ## Status
 
-Nothing is released yet: the colours, the typefaces and the look of the pictures are decided, and five projects have their pictures. The other projects, ready-made style files and a documentation theme are still to come.
+Nothing is released yet: the colours, the typefaces and the look of the pictures are decided, and the first projects have their pictures. The other projects, ready-made style files and a documentation theme are still to come.
 
 ## Contribute
 

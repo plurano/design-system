@@ -1,0 +1,17 @@
+pal B=27 F=38 b=17 g=29 k=0F
+......k......
+.....kFk.....
+..k.kFFFk....
+.kFkkFFBk.k..
+kFFFkFBFkkFk.
+kFFBkFFBkFFFk
+kFBFkkFkkFFBk
+kFFBkkbkkFBFk
+.kFk.kbkkFFBk
+.kbk.kbk.kFk.
+.kbk.kbk.kbk.
+.kbk.kbk.kbk.
+.kbkkkbkkkbk.
+kgbkgkbkgkbgk
+.kgkkkgkkkgk.
+..k...k...k..

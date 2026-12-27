@@ -25,6 +25,7 @@ class Vidiko(Project):
     seam = 57
     namew, tagw, dx = 0.83, 1, 2
     span = (6, 142)
+    whole = 122  # what stands further right is company and may end at the edge
     mark = (56, -62)
     items = ()
     more = [(8, "clap", 2), (46, "clap", 1)]

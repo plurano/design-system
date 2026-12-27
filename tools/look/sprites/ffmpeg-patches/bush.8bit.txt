@@ -1,0 +1,12 @@
+pal G=2A g=1A k=0F
+.kggggggggggggk..
+.kggggggggggggk..
+kggggggggggggggk.
+ggggggGGGgggggggk
+gggggGGgggggggggk
+gggggGggggggggggk
+ggggggggggggggggk
+ggGGggggggggGGggk
+ggGgggggggggGgggk
+kggggggggggggggk.
+.kggggggggggggk..
