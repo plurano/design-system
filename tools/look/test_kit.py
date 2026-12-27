@@ -24,6 +24,7 @@ import marks
 import places
 import shapes
 import share
+import stage
 from eras import LookError
 
 QUICK = os.environ.get("LOOK_QUICK", "") == "1"
@@ -226,6 +227,13 @@ class Build(unittest.TestCase):
         self.assertEqual([call.args[1] for call in check.call_args_list], list(shapes.SHAPES))
 
     @slow
+    def test_build_checks_the_ground_under_every_text(self):
+        """no shape is written without the check"""
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(kit, "check_text_clear") as check:
+            kit.build("goenvoy", tmp, places.load_places())
+        self.assertEqual([call.args[1] for call in check.call_args_list], list(shapes.SHAPES))
+
+    @slow
     def test_text_box_holds_the_ink(self):
         """letters below the base line are inside the box, with and without a tagline"""
         for name in kit.PROJECTS:
@@ -248,6 +256,16 @@ class Build(unittest.TestCase):
         p.whole = 100
         s = shapes.SHAPES["discord-banner"]
         self.assertEqual(s.w // s.side - shapes.view(p, "discord-banner").hx, 122)
+
+    def test_band_reaches_both_edges(self):
+        """a stream or a track that ends inside the picture is refused, one that fills it is not"""
+        v = stage.View(100, 40, 1, 60, 30, [(-9999, 0)])
+        band = mock.Mock(w=stage.BAND, h=1, rows=["a" * stage.BAND], pal={"a": "#000000"})
+        for x, fits in ((-60, True), (-59, False), (-120, True), (-121, False)):
+            with self.subTest(x=x):
+                refusal = contextlib.nullcontext() if fits else self.assertRaisesRegex(LookError, "band of 160 cells")
+                with refusal:
+                    stage.Canvas(v, 0, 100).put(band, x, 1)
 
     def test_long_name_takes_two_lines(self):
         """larger letters than on one line, ink inside the box of the name; three lines are refused"""

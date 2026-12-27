@@ -29,7 +29,7 @@ from eras import DMG, NES, LookError
 
 RENDERER = "rsvg-convert"
 CONTRAST = 3  # least contrast between ink and ground, WCAG 2.2 criterion 1.4.3 for large text
-HIDDEN = 0.001  # share of the ground under the text that may miss it: one cell that touches the margin
+HIDDEN = 0.001  # share of the ground under the text that may miss it: a few pixels at the margin of the letters
 PROJECTS = tuple(sorted(f.stem for f in (places.HERE / "projects").glob("[!_]*.py")))
 
 

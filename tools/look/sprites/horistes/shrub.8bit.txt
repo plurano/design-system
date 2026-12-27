@@ -1,0 +1,12 @@
+pal L=1A a=0A k=0F y=29
+....kkkkk....
+...kaaaaak...
+..kayyaaaak..
+.kaaaaLaaaak.
+.kaaaaaayaak.
+kayaaaaaayaak
+aaaLaaaaaaaaa
+aaaaaaaLaaLaa
+aaaaaLaaaaaaa
+kaaaaaaaaaaak
+.kaaakkkaaak.

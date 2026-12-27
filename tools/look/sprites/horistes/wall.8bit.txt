@@ -1,0 +1,7 @@
+pal D=20 N=00 o=10
+DDDDDDDDDDDDDDDDDDDDDDDD
+NNNNNNNNNNNNNNNNNNNNNNNN
+oooNoooooooNoooooooNoooo
+oooNoooooooNoooooooNoooo
+NNNNNNNNNNNNNNNNNNNNNNNN
+oooooooNoooooooNoooooooN

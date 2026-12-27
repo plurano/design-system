@@ -1,0 +1,13 @@
+pal D=20 N=00 k=0F o=10
+.....kkkkkk.....
+....koDDDook....
+....kooNoNok....
+...kkkkkkkkkk...
+..koDDDDDDDook..
+..kooNoooooNok..
+..kooooooooook..
+kkkkkkkkkkkkkkkk
+oDDDDDookoDDDDoo
+ooNoooNokooNooNo
+ooooooookooooooo
+kkkkkkkk.kkkkkkk
