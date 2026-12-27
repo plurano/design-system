@@ -1,0 +1,11 @@
+pal C=30 H=27 I=00 M=28 R=16 W=17 k=0F w=07
+.kkkkkkk...
+kHHHHHHHk..
+kHWWWWWwk..
+kHWCCCWwkk.
+kHWCRCWkIIk
+kHWCRCWkIIk
+kHWCCCWwkk.
+kHWWWWWwkMk
+kHwwwwwwkMk
+.kkkkkkk.k.
