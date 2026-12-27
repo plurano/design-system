@@ -1,10 +1,12 @@
 """One arrangement for each shape: the same world, seen through another window, with the name in its own box."""
 
+import math
 from dataclasses import dataclass
 
 from eras import LookError
 from outline import Font
 from stage import View, world
+from world import FAR_START
 
 FONT = Font("NationalPark-Bold.ttf")
 START = -(10**5)
@@ -119,6 +121,22 @@ def view(p, name):
     v = View(shape.w, shape.h, shape.side, col, max(shape.row, -p.peak), cuts)
     v.clear += shape.clear
     return v
+
+
+def far_behind_text(p, name):
+    """Cells by which the far background of the old eras rises above the foot of the text, in the columns behind the
+    text. 0 or less: it stays below. The newest era is not measured: its background is a smooth drawing."""
+    v, s = view(p, name), SHAPES[name].side
+    x, y, w, h = words(p, SHAPES[name])[1]
+    tops = []
+    for era, first, last in v.spans():
+        if era > 2:
+            continue
+        far = p.sp("far", era)
+        for col in range(max(first, int(x // s)), min(last, math.ceil((x + w) / s))):
+            cells = [row[(col - v.hx - FAR_START) % far.w] != "." for row in far.rows]
+            tops.append(far.h - cells.index(True) if True in cells else 0)
+    return max(tops, default=0) - (v.hy - (y + h) / s)
 
 
 def draw(p, name, text=True):
