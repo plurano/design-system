@@ -126,10 +126,10 @@ def crate_stack():
 def arcade_far():
     """pale half-built arcade of round limestone arches, 96 wide"""
     s = '<g id="far" opacity=".82"><rect x="0" y="-2" width="96" height="3" fill="#cfc7b8"/>'
-    s += '<path fill="#cfc7b8" fill-rule="evenodd" d="M4-19h54V0h-6V-10a9 9 0 0 0-18 0V0h-6V-10a9 9 0 0 0-18 0V0H4z"/>'
-    s += '<rect x="2" y="-20" width="56" height="1.500" fill="#e6dfd0"/>'
-    s += '<path fill="#cfc7b8" d="M58-11v-3h3v-2h3v-1.500h3v2.500a9 9 0 0 0-9 4zM76-11h6V0h-6z"/>'
-    return s + '<path stroke="#dfd7c6" stroke-width="1" d="M58-10h16M66-14.500V-10"/></g>'
+    s += '<path fill="#cfc7b8" fill-rule="evenodd" d="M4-14h54V0h-6V-5a9 9 0 0 0-18 0V0h-6V-5a9 9 0 0 0-18 0V0H4z"/>'
+    s += '<rect x="2" y="-15" width="56" height="1.500" fill="#e6dfd0"/>'
+    s += '<path fill="#cfc7b8" d="M58-6v-3h3v-2h3v-1.500h3v2.500a9 9 0 0 0-9 4zM76-6h6V0h-6z"/>'
+    return s + '<path stroke="#dfd7c6" stroke-width="1" d="M58-5h16M66-9.500V-5"/></g>'
 
 
 def straight_rule():

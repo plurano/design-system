@@ -161,12 +161,12 @@ def bench_baskets():
 def loft_far():
     """pale airy barn loft with timber posts, braces and one round window, 96 wide"""
     s = '<g id="far" opacity=".82"><rect x="0" y="-3" width="96" height="4" fill="#cbb28a"/>'
-    s += '<rect x="0" y="-20" width="96" height="3" fill="#cbb28a"/><rect x="0" y="-20" width="96" height=".9" fill="#e4cfa8"/>'
+    s += '<rect x="0" y="-15" width="96" height="2" fill="#cbb28a"/><rect x="0" y="-15" width="96" height=".9" fill="#e4cfa8"/>'
     for px in (10, 62):
-        s += f'<rect x="{px}" y="-17" width="4" height="15" fill="#cbb28a"/>'
-        s += f'<path stroke="#cbb28a" stroke-width="1.800" d="M{px - 6}-17l6 6M{px + 4}-11l6-6"/>'
-    s += '<circle cx="38" cy="-11" r="6" fill="#f8f2dc" stroke="#cbb28a" stroke-width="1.800"/>'
-    return s + '<path stroke="#cbb28a" stroke-width="1.100" d="M32-11h12M38-17v12"/></g>'
+        s += f'<rect x="{px}" y="-13" width="4" height="11" fill="#cbb28a"/>'
+        s += f'<path stroke="#cbb28a" stroke-width="1.800" d="M{px - 6}-13l6 6M{px + 4}-7l6-6"/>'
+    s += '<circle cx="38" cy="-8.500" r="4" fill="#f8f2dc" stroke="#cbb28a" stroke-width="1.800"/>'
+    return s + '<path stroke="#cbb28a" stroke-width="1.100" d="M34-8.500h8M38-12.500v8"/></g>'
 
 
 def willow_rods():
