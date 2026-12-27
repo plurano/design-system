@@ -80,6 +80,9 @@ class BrandValuesTest(unittest.TestCase):
             ("Equal peers from the start:", "Equal peers:", "Plurano focus"),
             ("| Evidence before compute. |", "| Evidence first. |", "Tekmora tagline"),
             ("| `Space Grotesk` |", "| `DM Sans` |", "Tekmora primary type"),
+            ("| video organisation |", "| product organisation |", "Vidiko role"),
+            ("| `DM Mono` |", "| `Comic Mono` |", "Vidiko companion type"),
+            ("(`JetBrains Mono` on this site)", "(`DM Mono` on this site)", "Plurano companion type"),
             ("| `Raster` (", "| `Horos` (", "Vidiko mark"),
             ("| [Vidiko](../brand/vidiko.md) | video organisation |", "| Vidiko | video organisation |", "for Vidiko, found 0"),
         )

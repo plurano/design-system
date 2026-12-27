@@ -302,12 +302,17 @@ def _check_summary_row(text: str, brand: dict[str, object]) -> list[str]:
     if len(summary) != 1:
         return [f"docs/reference/index.md: expected one summary row for {name}, found {len(summary)}"]
     row = summary[0]
+    companion = f"`{btype['companion']}`"
+    if btype.get("site_mono"):
+        companion += f" (`{btype['site_mono']}` on this site)"
     expected = {
+        "role": (row[1], str(brand["role"])),
         "tagline": (row[2], str(brand["tagline"])),
         "focus": (row[3], str(brand["focus"])),
         "light accent": (row[4], f"`{accent['light']}`"),
         "dark accent": (row[5], f"`{accent['dark']}`"),
         "primary type": (row[6], f"`{btype['primary']}`"),
+        "companion type": (row[7], companion),
         "mark": (row[8].split(" ")[0], f"`{mark['name']}`"),
     }
     return [
@@ -489,7 +494,7 @@ class _ExternalLoadHTMLParser(HTMLParser):
                 self.errors.append(f"{self.source_label}: external <{tag} srcset={candidate!r}>")
 
     def _check_srcdoc(self, srcdoc: str) -> None:
-        """Scan the page held in ``<iframe srcdoc>``; a frame inside that page is refused."""
+        """Scan the page held in ``<iframe srcdoc>``; a second ``srcdoc`` inside it is refused."""
         label = f"{self.source_label} <iframe srcdoc>"
         if "srcdoc" in srcdoc.lower():
             self.errors.append(f"{label}: nested srcdoc is not checked")

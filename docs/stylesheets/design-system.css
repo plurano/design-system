@@ -645,7 +645,14 @@
   color: #FAF6F2;
 }
 
+/* The sample is dark in both schemes, so its copy button takes light colours on a dark box. */
 .md-typeset .ds-hero .highlight {
+  --md-accent-fg-color: var(--ds-hero-accent);
+  --md-code-bg-color--light: #100C0A;
+  --md-code-bg-color--lighter: #100C0A;
+  --md-default-fg-color: var(--ds-hero-fg);
+  --md-default-fg-color--light: var(--ds-hero-fg-2);
+  --md-default-fg-color--lightest: var(--ds-hero-fg-2);
   --md-code-hl-name-color: #FAF6F2;
   --md-code-hl-operator-color: #D4C7BE;
   --md-code-hl-punctuation-color: #D4C7BE;
@@ -1025,6 +1032,8 @@
 .md-header,
 .md-tabs,
 .md-footer,
+.md-nav--primary > .md-nav__title[for="__drawer"],
+.md-nav__source,
 .md-typeset .ds-hero {
   --ds-focus: var(--ds-hero-accent);
 }
