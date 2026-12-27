@@ -6,7 +6,9 @@
 
 import contextlib
 import copy
+import datetime
 import io
+import math
 import os
 import tempfile
 import unittest
@@ -16,7 +18,7 @@ from unittest import mock
 
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.svgLib.path import parse_path
-from PIL import Image
+from PIL import Image, ImageChops
 
 import eras
 import kit
@@ -30,6 +32,78 @@ from eras import LookError
 QUICK = os.environ.get("LOOK_QUICK", "") == "1"
 slow = unittest.skipIf(QUICK, "takes seconds, goes through many projects or shapes: make test-pictures")
 asks = unittest.skipIf(QUICK, "asks GitHub: make test-pictures")
+
+# Kits drawn before the rule that the far background stays below the text, with the most cells it may rise into the
+# text until they are repaired. A repaired kit leaves the list and a limit may not be wider than the kit needs; after
+# the last day (ten days, category C) all fail.
+FAR_LAST_DAY = datetime.date(2027, 1, 6)
+FAR_TO_REPAIR = {
+    "20-watts-was-enough": 1.4,
+    "alveus": 3.5,
+    "epitrop": 3.8,
+    "golusoris": 4.1,
+    "horistes": 1.0,
+    "jellysin": 5.8,
+    "peritia": 3.9,
+    "praetor": 7.7,
+    "vidiko": 0.9,
+}
+
+
+def check_far_below_text(p, today):
+    """The far background stays below the text in every shape, or within what the list still allows the kit."""
+    if p.wall:
+        return
+    worst, shape = max((shapes.far_behind_text(p, name), name) for name in shapes.SHAPES)
+    if worst > 0 and (today > FAR_LAST_DAY or worst > FAR_TO_REPAIR.get(p.name, 0)):
+        raise LookError(f"{p.name}/{shape}: the far background rises {worst:.1f} cells into the text")
+    if worst <= 0 and p.name in FAR_TO_REPAIR:
+        raise LookError(f"{p.name}: the far background is below the text, take the kit off FAR_TO_REPAIR")
+    if FAR_TO_REPAIR.get(p.name, 0) > max(worst, 0) + 0.2:
+        raise LookError(f"{p.name}: FAR_TO_REPAIR allows more than the {worst:.1f} cells the kit needs")
+
+
+def raised(p, rows):
+    """the project with that many more rows under its far background"""
+    p, load = copy.copy(p), p.sp
+
+    def sp(name, era):
+        """the sprite, the far background set higher"""
+        part = load(name, era)
+        if name != "far":
+            return part
+        solid = part.rows[-1].replace(".", next(k for k in part.rows[-1] if k != "."))
+        part = copy.copy(part)
+        part.rows, part.h = [*part.rows, *[solid] * rows], part.h + rows
+        return part
+
+    p.sp = sp
+    return p
+
+
+def with_post(p, post_era, at, high):
+    """the project with a flat far background, and in one era a post of that many rows in the sprite column at"""
+    p, load = copy.copy(p), p.sp
+
+    def sp(name, era):
+        """the sprite, the far background replaced"""
+        part = load(name, era)
+        if name != "far":
+            return part
+        ink = next(k for k in part.rows[-1] if k != ".")
+        part = copy.copy(part)
+        post = "." * at + ink + "." * (part.w - at - 1)
+        part.rows = [*[post] * (high if era == post_era else 0), ink * part.w]
+        part.h = len(part.rows)
+        return part
+
+    p.sp = sp
+    return p
+
+
+def pixels(p, name):
+    """the picture without its text, as an RGB image"""
+    return Image.open(io.BytesIO(kit.render(shapes.draw(p, name, text=False).svg))).convert("RGB")
 
 
 def quiet(call, *args):
@@ -344,6 +418,58 @@ class Build(unittest.TestCase):
         p.tagw = 0.95
         with self.assertRaisesRegex(LookError, "as dark as the text"):
             kit.check_text_clear(p, "readme")
+
+    def test_far_background_stays_below_the_text(self):
+        """every project in every shape; only the workshop of tornus stands before a wall"""
+        for name in kit.PROJECTS:
+            with self.subTest(project=name):
+                check_far_below_text(kit.load_project(name), datetime.date.today())
+        self.assertEqual([name for name in kit.PROJECTS if kit.load_project(name).wall], ["tornus"])
+        self.assertLessEqual(set(FAR_TO_REPAIR), set(kit.PROJECTS))
+
+    def test_far_background_behind_the_text_is_refused(self):
+        """a raised background without an exception; with one, a kit that got worse and a kit after the last day"""
+        clear = kit.load_project("goenvoy")
+        crossing = raised(clear, 20)
+        needs = max(shapes.far_behind_text(crossing, name) for name in shapes.SHAPES)
+        check_far_below_text(clear, FAR_LAST_DAY)
+        with self.assertRaisesRegex(LookError, "cells into the text"):
+            check_far_below_text(crossing, FAR_LAST_DAY)
+        with mock.patch.dict(FAR_TO_REPAIR, {"goenvoy": needs}):
+            check_far_below_text(crossing, FAR_LAST_DAY)
+            for p, day in ((raised(clear, 21), FAR_LAST_DAY), (crossing, FAR_LAST_DAY + datetime.timedelta(days=1))):
+                with self.subTest(day=day), self.assertRaisesRegex(LookError, "cells into the text"):
+                    check_far_below_text(p, day)
+        with mock.patch.dict(FAR_TO_REPAIR, {"goenvoy": needs + 1}), self.assertRaisesRegex(LookError, "allows more"):
+            check_far_below_text(crossing, FAR_LAST_DAY)
+
+    def test_repaired_kit_leaves_the_list(self):
+        """the list only gets shorter: a kit that needs no exception may not keep one"""
+        with mock.patch.dict(FAR_TO_REPAIR, {"goenvoy": 1.0}), self.assertRaisesRegex(LookError, "take the kit off"):
+            check_far_below_text(kit.load_project("goenvoy"), FAR_LAST_DAY)
+
+    def test_far_background_is_measured_to_the_row(self):
+        """one row more moves the measure by one cell"""
+        p = kit.load_project("goenvoy")
+        room = -shapes.far_behind_text(p, "reddit-banner")
+        self.assertAlmostEqual(shapes.far_behind_text(raised(p, 1), "reddit-banner"), 1 - room)
+        self.assertGreaterEqual(room, 0)
+
+    def test_far_background_is_measured_where_it_is_drawn(self):
+        """a post in the background of one era counts exactly when the picture shows it in the columns of the text"""
+        p, name, high = kit.load_project("goenvoy"), "post-square", 70
+        x, _, w, _ = shapes.words(p, shapes.SHAPES[name])[1]
+        flat, low = pixels(with_post(p, 0, 0, 0), name), shapes.far_behind_text(with_post(p, 0, 0, 0), name)
+        for era in range(3):
+            seen = set()
+            for at in range(0, p.farw, 6):
+                post = with_post(p, era, at, high)
+                strip = ImageChops.difference(flat, pixels(post, name)).crop((int(x), 0, math.ceil(x + w), flat.height))
+                behind = strip.getbbox() is not None
+                seen.add(behind)
+                with self.subTest(era=era, at=at):
+                    self.assertAlmostEqual(shapes.far_behind_text(post, name), low + high * behind)
+            self.assertEqual(seen, {True, False}, f"era {era}: the posts must fall on both sides")
 
     def test_contrast_at_the_ends(self):
         """black on white and a colour on itself"""

@@ -1,0 +1,9 @@
+pal f=#a8c0d8 g=#c8d8f0 h=#88a8c8
+..............ffffffffhhhfffffffff....................................fffffhhhffffffffff........
+..........ffffffffffffffffffffffffffff............................ffffffffffffffffffffffffff....
+.....fffffffffffffffffffffffffffffffffffff....................ffffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ffffffffffffffffffggggggggggggggggggffffffffffffffffffggggggggggggggggggffffffffffffffffffgggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg

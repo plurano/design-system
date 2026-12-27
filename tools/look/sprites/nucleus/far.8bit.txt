@@ -1,0 +1,9 @@
+pal a=32 f=22
+............f...............................................f...................................
+...fffffffffffffffffff.............................fffffffffffffffffff..........................
+fffffffffffffffffffffffffff...................fffffffffffffffffffffffffffff...................ff
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaa
+aaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaa
+aaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaa

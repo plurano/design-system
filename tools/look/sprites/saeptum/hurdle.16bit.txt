@@ -1,0 +1,13 @@
+pal 2=#e8a868 3=#906040 4=#f8b880 5=#805030 6=#603010 7=#e8a870 8=#c88850 9=#d89858 B=#c88848 H=#d89860 K=#703808 V=#b87838 X=#502000 k=#182028 w=#704020
+..............
+..kkkkkkkkkkk.
+.k22222222222k
+.kk3kkk3kk3k3k
+k44w44454464kk
+k47w8BHw89HKkk
+k4Vw9BVwBB6Kkk
+k4Hw8B7w8BHKkk
+k4VwBBVw9B6Kkk
+k4H58BHw8B7Kkk
+k4KXKKKXKKXKk.
+.kkkkkkkkkkk..

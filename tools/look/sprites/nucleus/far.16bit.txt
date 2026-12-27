@@ -1,0 +1,9 @@
+pal a=#d0c8e0 f=#b8b0d8
+............f...............................................f...................................
+...fffffffffffffffffff.............................fffffffffffffffffff..........................
+fffffffffffffffffffffffffff...................fffffffffffffffffffffffffffff...................ff
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaa
+aaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaa
+aaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaaaaaaafffffffaaaa

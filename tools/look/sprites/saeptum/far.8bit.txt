@@ -1,0 +1,16 @@
+pal a=3A b=3B v=29
+......................bbbbbbbbb.................................................................
+....................bbaaaaaaaaabb...............................................................
+.bbbbbbbb........bbbaaaaaaaaaaaaabb.............................................................
+baaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaaabbb.....bbbbbbbbbb..........................................b
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbaaaaaaaaaabb......................................bba
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabb.................bb...............bbaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab............bbbbaabbbb.........bbaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbb......bbbaaaaaaaaaabbbbbbbbbaaaaaaa
+vvvaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavvvbvvvbvvvaaaaaaaaaabbbbbbaaaaaaaaaaaaaaaaaaaaavvvbvvvb
+bbbbvvvaaaaaaaaaaaaaaaaaaaaaaaaaaaabvvvbbbbbbbbbbbbbvvvaaaaaaaaaaaaaaaaaaaaaaaaaaaabvvvbbbbbbbbb
+bbbbbbbbvvvaaaaaaaaaaaaaaaaaaaabvvvbbbbbbbbbbbbbbbbbbbbbvvvaaaaaaaaaaaaaaaaaaaabvvvbbbbbbbbbbbbb
+bbbbbbbbbbbbvvvbaaaaaaaaaaabvvvbbbbbbbbbbbbbbbbbbbbbbbbbbbbbvvvbaaaaaaaaaaabvvvbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbvvvbvvvbvvvbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbvvvbvvvbvvvbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb

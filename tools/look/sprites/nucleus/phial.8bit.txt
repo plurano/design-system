@@ -1,0 +1,10 @@
+pal G=28 Q=30 k=0F
+..kkkk..
+..kkkk..
+.kkkkkk.
+.kQQQQk.
+.kQQQQk.
+.kGGGGk.
+.kGGGGk.
+.kGGGGk.
+.kkkkkk.

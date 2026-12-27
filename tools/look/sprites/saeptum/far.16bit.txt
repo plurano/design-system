@@ -1,0 +1,16 @@
+pal a=#b8d8b0 b=#d0e8c8 v=#98c098
+......................bbbbbbbbb.................................................................
+....................bbaaaaaaaaabb...............................................................
+.bbbbbbbb........bbbaabaababaabaabb.............................................................
+baaaaaaaabbbbbbbbaaaaabaababaababaabbb.....bbbbbbbbbb..........................................b
+aaaabaaabaaaaaaaaaabaaaaaaaaaaaabaaaaabbbbbaaaaaaaaaabb......................................bba
+baaabaaabaaabaabbaabaaaaaaaaaaaaaaaaabaaaaaaabaabaaabaabb.................bb...............bbaaa
+baaaaaaaaaaabaabbaaaaaaaaaaaaaaaaaaaabaaaabaabaabaaabaaaab............bbbbaabbbb.........bbaabaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabaaaaaaaaaaaaababbb......bbbaaaaabaaaabbbbbbbbbaaaabaa
+vvvaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavvvbvvvbvvvaaaaabaaaabbbbbbaaabaababaabaaaaaaaaavvbbvvvb
+bbbbvvvaaaaaaaaaaaaaaaaaaaaaaaaaaaabvvvbbbbbbbbbbbbbvvvaaaaabaaaaaabaabaabaaaababaabvbvbbbbbbbbb
+bbbbbbbbvvvaaaaaaaaaaaaaaaaaaaabvvvbbbbbbbbbbbbbbbbbbbbbvvvabaabbaabaaaaaaaaaaabbvvbbbbbbbbbbbbb
+bbbbbbbbbbbbvvvbaaaaaaaaaaabvvvbbbbbbbbbbbbbbbbbbbbbbbbbbbbbvvvbbaaaaaaaaaabvvvbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbvvvbvvvbvvvbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbvvvbvvvbvvvbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+vbbbvbbbvbbbvbbvvbbvbbvbbvbvbbvbvbbbbvbbbbvbbvbbvbbbvbbbvbbbvbbvvbbvbbvbbvbvbbvbvbbbbvbbbbvbbvbb

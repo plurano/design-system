@@ -1,0 +1,11 @@
+pal C=2C Q=3C k=0F
+.kkkkkk.
+.kkkkkk.
+.kkkkkk.
+.kQQQCk.
+.kQQQCk.
+.kQQQCk.
+.kCQQCk.
+.kkkkkk.
+.kkkkkk.
+.kkkkkk.

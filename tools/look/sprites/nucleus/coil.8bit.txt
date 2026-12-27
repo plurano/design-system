@@ -1,0 +1,11 @@
+pal C=16 E=26 c=06 k=0F
+.kkkkkkkk.
+.kkkkkkkk.
+..kkkkkk..
+..kEEEck..
+..kECCck..
+..kECCck..
+..kcccck..
+..kkkkkk..
+.kkkkkkkk.
+.kkkkkkkk.

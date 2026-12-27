@@ -1,0 +1,11 @@
+pal C=2C I=00 L=20 Q=3C i=10 k=0F
+....kkkkk....
+....kkkkk....
+.kkkkkkkkkkk.
+.kLLLLLLLLIk.
+.kLiikkkiiIk.
+.kLikkQkkiIk.
+.kLikQCCkiIk.
+.kLikkCkkiIk.
+.kIIIkkkIIIk.
+.kkkkkkkkkkk.

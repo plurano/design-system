@@ -5,6 +5,7 @@ from eras import DMG, NES, load, snes
 from stage import grad, rect
 
 CLOUD = "M2 0q-3-.6-1-2.200Q3-4 5-4.300 6-6.400 8.500-6.400q2 0 2.800.9Q13-8.900 16.500-8.900q3.600 0 4.700 3.200Q24-6.800 25.600-4.600q3.400-.5 4.300 1.700Q31.500-1 29 0z"
+FAR_START = 20  # column where one copy of the far background begins
 
 
 def ugrad(i, y0, y1, *stops):
@@ -58,6 +59,7 @@ class Project:
     dx = 0  # hero moved to the right, in sprite pixels
     namew = 1  # share of the name box the hero leaves free
     haze_front = False
+    wall = False  # the far background is one even wall that stands behind the text on purpose
     items = more = ()
     more_w = 78
     span = (0, 122)  # hero from, to
@@ -98,7 +100,7 @@ class Project:
             c.bands([-58, -48, -39, -31, -24, -17], [snes(x) for x in self.sky16])
         for x, y in self.sky_free(v):
             c.put(load("shared/cloud", era), x, y)
-        c.tile(self.sp("far", era), 0, 20)
+        c.tile(self.sp("far", era), 0, FAR_START)
         self.old_mid(era, c, v)
         if v.rows - v.hy > 12:
             self.old_deep(era, c, v)
@@ -141,9 +143,9 @@ class Project:
         for x, y in self.sky_free(v):
             if v.left - 32 < x < v.right and y > v.top:
                 s += f'<use href="#cl" x="{x}" y="{y}"/>'
-        k = int((v.left - 20) // self.farw)
-        while k * self.farw + 20 < v.right:
-            s += f'<use href="#far" x="{k * self.farw + 20}"/>'
+        k = int((v.left - FAR_START) // self.farw)
+        while k * self.farw + FAR_START < v.right:
+            s += f'<use href="#far" x="{k * self.farw + FAR_START}"/>'
             k += 1
         haze = rect(x0, -20, w, 21, "url(#hz)")
         s += self.hero_new(v) + haze if self.haze_front else haze + self.hero_new(v)
