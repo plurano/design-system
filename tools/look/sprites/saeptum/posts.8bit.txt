@@ -1,0 +1,14 @@
+pal B=27 H=27 W=17 b=17 k=0F w=07
+.........
+.kkk.....
+kHHHk....
+kHWwkkkk.
+kHWwkHHHk
+kHWwkHBbk
+kHWwkHBbk
+kHWwkHBbk
+kHWwkHBbk
+kHWwkHBbk
+kHWwkHBbk
+kHwwkHbbk
+.kkk.kkk.

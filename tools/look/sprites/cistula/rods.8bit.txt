@@ -1,0 +1,10 @@
+pal B=27 H=38 P=26 R=16 b=17 k=0F
+.............
+..kkkkkkkkkk.
+.kHHPRHHPRHHk
+.kHHRRHHRRHHk
+kBBBRRBBRRBBk
+kBBBRRBBRRBBk
+kbbbRRbbRRbk.
+kbbbRRbbRRbk.
+.kkkkkkkkkk..
