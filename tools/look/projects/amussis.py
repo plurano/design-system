@@ -119,7 +119,7 @@ def crate_stack():
     s = f'<path fill="#f8d858"{LINE} d="M95.500-29l1.500-3.200 2.500 1.600 2-2.200 3 1.400 4-1.600 2.500 2 2.500-1.400 1 3.400z"/>'
     s += box(101, -35, 8, 6, "url(#br)", 0.6) + box(100, -36.5, 10, 2, "url(#br)", 0.5)
     s += box(103, -38.5, 4, 2.2, "url(#br)", 0.4) + f'<circle cx="105" cy="-32.500" r="1.200" fill="{K}"/>'
-    s += f'<path fill="url(#wd)"{LINE} d="M115-33h2.600l5.400 12h-2.600z"/>'
+    s += f'<path fill="url(#wd)"{LINE} d="M115-12h2.600l5.400 12h-2.600z"/>'
     return s + crate_box(94, -9) + crate_box(94, -19) + crate_box(94, -29)
 
 

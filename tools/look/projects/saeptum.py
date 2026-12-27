@@ -191,11 +191,11 @@ def small_pen(x0, active):
 
 def meadow_hills():
     """calm meadow hills with low hedges, 96 wide and seamless"""
-    s = '<g id="far"><path fill="url(#fh)" d="M0 1V-13Q24-18 48-13T96-13V1z"/>'
-    s += '<path fill="url(#fl)" d="M0 1V-7Q16-10 32-7T64-6 96-7V1z"/>'
+    s = '<g id="far"><path fill="url(#fh)" d="M0 1V-10Q24-15 48-10T96-10V1z"/>'
+    s += '<path fill="url(#fl)" d="M0 1V-4Q16-7 32-4T64-3 96-4V1z"/>'
     return (
         s
-        + '<path fill="none" stroke="#98c098" stroke-width="1.200" stroke-dasharray="3 1" d="M0-7Q16-10 32-7T64-6 96-7"/></g>'
+        + '<path fill="none" stroke="#98c098" stroke-width="1.200" stroke-dasharray="3 1" d="M0-4Q16-7 32-4T64-3 96-4"/></g>'
     )
 
 
