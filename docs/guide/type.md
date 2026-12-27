@@ -35,3 +35,9 @@ Because this site permits no external font host, `Space Grotesk`, `DM Sans` and 
 <div data-ds-mount></div>
 
 </div>
+
+## Copyable commands on small screens
+
+For a Material for MkDocs site, load [material-commands.css](../stylesheets/material-commands.css) after the theme. Put the command block inside a container with class `ds-hero__code` or `vx-hero__command`. Long lines wrap visually, so copying a command still yields the original text. The copy button has its own space. Other code blocks keep their original formatting.
+
+Check at 320 pixels with a long URL. The command should fit inside its block, no text should sit under the copy button, and the copied URL should match the source.
