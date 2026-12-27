@@ -142,9 +142,9 @@ def store_tower():
 
 def evening_bridge_far():
     """pale evening hills, water and a low three-arch bridge, 96 wide and seamless"""
-    s = '<g id="far"><path fill="url(#fh)" d="M0 1V-9Q20-16 38-14T68-9Q82-11 96-9V1z"/>'
-    s += rect(0, -5, 96, 6, "#b2aed8") + rect(0, -5, 96, 0.9, "#ead0e0")
-    bridge = "M12-5V-9h52v4h-6a4 3.200 0 0 0-8 0h-8a4 3.200 0 0 0-8 0h-8a4 3.200 0 0 0-8 0z"
+    s = '<g id="far"><path fill="url(#fh)" d="M0 1V-8Q20-15 38-13T68-8Q82-10 96-8V1z"/>'
+    s += rect(0, -4, 96, 5, "#b2aed8") + rect(0, -4, 96, 0.9, "#ead0e0")
+    bridge = "M12-4V-8h52v4h-6a4 3.200 0 0 0-8 0h-8a4 3.200 0 0 0-8 0h-8a4 3.200 0 0 0-8 0z"
     return s + f'<path fill="#d8b8d0" d="{bridge}"/></g>'
 
 

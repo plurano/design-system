@@ -147,9 +147,9 @@ def pigeon_rack():
 
 def harbour_far():
     """pale harbour town with low houses and masts, 96 wide and seamless"""
-    s = '<g id="far"><path fill="url(#fh)" d="M0 1V-6h4v-4l7-4 7 4v4h6v-4l6-3.500 6 3.500v4h12v-4l8-4.500 8 4.500v4h8v-4l7-3.500 7 3.500v4h10V1z"/>'
-    wins = "M7-6h2v2H7zM13-6h2v2h-2zM27-6h2v2h-2zM31-6h2v2h-2zM52-6h2v2h-2zM58-6h2v2h-2zM75-6h2v2h-2zM81-6h2v2h-2z"
-    masts = "M20.500-19v13M17.500-15h6M42.500-19v13M39.500-15h6M67.500-19v13M64.500-15h6M90.500-19v13M87.500-15h6"
+    s = '<g id="far"><path fill="url(#fh)" d="M0 1V-3h4v-4l7-4 7 4v4h6v-4l6-3.500 6 3.500v4h12v-4l8-4.500 8 4.500v4h8v-4l7-3.500 7 3.500v4h10V1z"/>'
+    wins = "M7-3h2v2H7zM13-3h2v2h-2zM27-3h2v2h-2zM31-3h2v2h-2zM52-3h2v2h-2zM58-3h2v2h-2zM75-3h2v2h-2zM81-3h2v2h-2z"
+    masts = "M20.500-16v13M17.500-12h6M42.500-16v13M39.500-12h6M67.500-16v13M64.500-12h6M90.500-16v13M87.500-12h6"
     s += f'<path fill="#d8ecf6" d="{wins}"/>'
     return s + f'<path stroke="#86aec8" stroke-width=".9" stroke-linecap="round" d="{masts}"/></g>'
 

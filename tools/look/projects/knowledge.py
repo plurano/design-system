@@ -143,12 +143,12 @@ def seal_table():
 
 def hill_wall_far():
     """pale hill with cypresses and a town wall, 96 wide and seamless"""
-    s = '<g id="far"><path fill="url(#fh)" d="M0 1V-7Q18-16 34-15T64-8Q80-6 96-7V1z"/>'
-    merlons = "".join(f"M{mx} -18v-2h2.200v2z" for mx in range(17, 50, 4))
-    s += f'<path fill="#e4dcc6" d="M16-12v-6h34v6z{merlons}"/>'
+    s = '<g id="far"><path fill="url(#fh)" d="M0 1V-2Q18-11 34-10T64-3Q80-1 96-2V1z"/>'
+    merlons = "".join(f"M{mx} -13v-2h2.200v2z" for mx in range(17, 50, 4))
+    s += f'<path fill="#e4dcc6" d="M16-7v-6h34v6z{merlons}"/>'
     trees = "".join(
         f'<path fill="#8cb48c" d="M{tx + 1.5} {by - th}Q{tx + 3.4} {by - th * 0.5:.1f} {tx + 2.8} {by}H{tx + 0.2}Q{tx - 0.4} {by - th * 0.5:.1f} {tx + 1.5} {by - th}z"/>'
-        for tx, by, th in ((8, -9, 11), (56, -11, 12), (64, -9, 10), (86, -7, 11))
+        for tx, by, th in ((8, -4, 11), (56, -6, 12), (64, -4, 10), (86, -2, 11))
     )
     return s + trees + "</g>"
 
