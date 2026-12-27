@@ -114,7 +114,7 @@ Leave out the project name to build all projects. For each project you get:
 - `guides/`: each place with the safe area in green, covered parts in red and the crop in blue
 - `sheet.png`: the pictures in drawn pages, at exact size or at a whole fraction of it
 
-The command stops when a picture has the wrong size, a file is too large, a name or a sign leaves the safe area, something as dark as the text stands under it, or the old side of a picture uses a colour that its machine did not have. A test refuses a kit whose far background rises behind the name or the tagline. `make test` runs the quick tests, and `make test-pictures` runs all of them in one to four minutes.
+The command stops when a picture has the wrong size, a file is too large, a name or a sign leaves the safe area, something as dark as the text stands under it, or the old side of a picture uses a colour that its machine did not have. A test refuses a kit whose far background rises behind the name or the tagline on the old side. Kits that still wait for this repair stand in `FAR_TO_REPAIR` in `tools/look/test_kit.py`, each with a limit and all with a last day; `tornus` stands before a wall on purpose. `make test` runs the quick tests, and `make test-pictures` runs all of them in one to four minutes.
 
 ## Share pictures for GitHub
 
