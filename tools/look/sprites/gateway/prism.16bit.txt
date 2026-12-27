@@ -1,0 +1,9 @@
+pal B=#e0a838 P=#e8f8f8 Q=#28d0e8 Y=#f8f0a0 b=#986818 k=#081828 q=#0888a8
+....k....
+...kPk...
+..kPQQk..
+.kPQQqqk.
+.kQQqqqk.
+kkkkkkkkk
+.kYYBBbk.
+.kkkkkkk.

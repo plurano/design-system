@@ -1,0 +1,9 @@
+pal B=28 P=30 Q=2C Y=38 b=18 k=0F q=1C
+....k....
+...kPk...
+..kPQQk..
+.kPQQqqk.
+.kQQqqqk.
+kkkkkkkkk
+.kYYBBbk.
+.kkkkkkk.
