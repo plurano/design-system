@@ -46,7 +46,7 @@ class Epitrop(Project):
         c.put(self.sp("box", era), 0, 1)
         c.put(self.sp("wagon_g", era), 106, 1)
         c.put(self.sp("mast", era), 88, 1)
-        c.put(self.sp("tracks", era), -240, 12)
+        c.put(self.sp("tracks", era), -320, 12)
         c.put(self.sp("switch", era), -34, 3)
         c.put(self.sp("switch", era), -4, 3)
         c.put(self.sp("wagon_b", era), 80, 5)
