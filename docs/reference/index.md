@@ -1,6 +1,6 @@
 # Reference: decided brand values
 
-All live previews on this site and the verification checks in `scripts/check_site.py` read from one machine-readable file: [`brands.json`](brands.json) (`docs/reference/brands.json`). Every value in `brands.json` and in the tables below is checked for exact agreement with [`docs/brand/plurano.md`](../brand/plurano.md), [`docs/brand/tekmora.md`](../brand/tekmora.md) and [`docs/brand/vidiko.md`](../brand/vidiko.md).
+All live previews on this site and the verification checks in `scripts/check_site.py` read from one machine-readable file: [`brands.json`](brands.json) (`docs/reference/brands.json`). The check compares its brand fields (role, decision date, name origin, tagline, focus, accents, type families, mark and listed repositories) with the brand pages for [Plurano](../brand/plurano.md), [Tekmora](../brand/tekmora.md) and [Vidiko](../brand/vidiko.md), and then compares the role, tagline, focus, accents, type families and mark name in each row of the summary table below. The other tables on this page are kept by hand.
 
 ## Decided brand summary (`2026-11-03`)
 

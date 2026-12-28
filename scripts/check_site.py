@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify decided brand values and self-hosted output of the documentation site.
 
-Uses only the Python standard library. Two independent checks:
+Brand checks use the standard library. Site checks also use tinycss2 and Pygments.
 1. ``check_brand_values`` verifies ``docs/reference/brands.json`` against
    ``docs/brand/*.md``, ``docs/reference/index.md``, WCAG 2.2 contrast >= 4.5:1
    and ``docs/assets/fonts/*/vendor.json`` file hashes.
@@ -13,16 +13,20 @@ Uses only the Python standard library. Two independent checks:
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
 import hashlib
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+from typing import Any
 import re
 import sys
 from urllib.parse import urlsplit
 
 MAX_SITE_FILES = 10_000
 MAX_BRAND_LINES = 2_000
+MAX_SRCSET_ITEMS = 256
+SRCSET_URL = re.compile(r"[^,\t\n\f\r ]+[^\t\n\f\r ]*")
 MIN_CONTRAST_RATIO = 4.5
 DEFAULT_CANONICAL_PREFIX = "https://plurano.github.io/design-system/"
 
@@ -37,14 +41,18 @@ ACCENT_RE = re.compile(
 TYPE_RE = re.compile(r"^Type:\s*(.+?)\s+with\s+(?:a\s+)?(.+?)\.$")
 ENTRY_RE = re.compile(r"^([A-Za-z][A-Za-z0-9-]*)(?:\s+\(working name\))?[,;]")
 
-CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
-CSS_URL_RE = re.compile(r"url\(\s*(['\"]?)(.*?)\1\s*\)", re.IGNORECASE)
-CSS_IMPORT_RE = re.compile(r"@import\s+(?:url\()?\s*(['\"])(.*?)\1", re.IGNORECASE)
+CSS_LOADING_FUNCTIONS = frozenset({"url", "src", "image", "image-set", "-webkit-image-set"})
 META_REFRESH_URL_RE = re.compile(r"url\s*=\s*(['\"]?)([^'\";\s]+)\1", re.IGNORECASE)
-JS_EXTERNAL_URL_RE = re.compile(r"""(['"`])((?:https?:)?//[A-Za-z0-9._~:/?#\[\]@!$&()*+,;=%-]+)\1""")
+# A string that starts with an address. A slash may be written `/`, `\/` or as an escaped backslash.
+# A template string in backticks may run over several lines, the other two may not.
+# Without a scheme it must start on the line of the quote: a `//` on a later line is a comment.
+JS_ADDRESS_START = (
+    r"(?:\s*(?=https?:)|[^\S\n]*)((?:https?:)?(?:\\?/|\\\\){2}(?=[^\s'\"`])"
+)
+JS_ADDRESS_RE = re.compile(JS_ADDRESS_START + r".*)", re.IGNORECASE | re.DOTALL)
 
 TAG_URL_ATTRS: dict[str, tuple[str, ...]] = {
-    "script": ("src",),
+    "script": ("src", "href", "xlink:href"),
     "img": ("src",),
     "source": ("src",),
     "iframe": ("src",),
@@ -237,14 +245,18 @@ def _compare_brand_visual_and_entries(
 
 
 def _check_surface_palette(mode: str, palette: dict[str, str]) -> list[str]:
-    """Verify hex syntax and ink-on-page contrast for one preview surface mode."""
+    """Verify both text colours on every preview background in this mode."""
     errors = [
         f"preview_surfaces.{mode}.{key}: invalid hex {palette.get(key, '')!r}"
         for key in ("page", "surface", "card", "ink", "muted", "on_accent")
         if not HEX_RE.match(palette.get(key, ""))
     ]
-    if not errors and contrast_ratio(palette["ink"], palette["page"]) < MIN_CONTRAST_RATIO:
-        errors.append(f"preview_surfaces.{mode}: ink vs page below {MIN_CONTRAST_RATIO}")
+    if errors:
+        return errors
+    for text in ("ink", "muted"):
+        for background in ("page", "surface", "card"):
+            if contrast_ratio(palette[text], palette[background]) < MIN_CONTRAST_RATIO:
+                errors.append(f"preview_surfaces.{mode}: {text} vs {background} below {MIN_CONTRAST_RATIO}")
     return errors
 
 
@@ -284,6 +296,41 @@ def check_brand_contrasts(data: dict[str, object]) -> list[str]:
     return errors
 
 
+def _check_summary_row(text: str, brand: dict[str, object]) -> list[str]:
+    """Compare one brand's row of the summary table, column by column."""
+    name = str(brand["name"])
+    accent: dict[str, str] = brand["accent"]  # type: ignore[assignment]
+    btype: dict[str, str] = brand["type"]  # type: ignore[assignment]
+    mark: dict[str, str] = brand["mark"]  # type: ignore[assignment]
+    rows = [
+        [cell.strip() for cell in line.strip().strip("|").split("|")]
+        for line in text.splitlines()
+        if line.startswith(f"| [{name}](")
+    ]
+    summary = [row for row in rows if len(row) == 9]
+    if len(summary) != 1:
+        return [f"docs/reference/index.md: expected one summary row for {name}, found {len(summary)}"]
+    row = summary[0]
+    companion = f"`{btype.get('companion', '')}`"
+    if btype.get("site_mono"):
+        companion += f" (`{btype['site_mono']}` on this site)"
+    expected = {
+        "role": (row[1], str(brand.get("role", ""))),
+        "tagline": (row[2], str(brand.get("tagline", ""))),
+        "focus": (row[3], str(brand.get("focus", ""))),
+        "light accent": (row[4], f"`{accent.get('light', '')}`"),
+        "dark accent": (row[5], f"`{accent.get('dark', '')}`"),
+        "primary type": (row[6], f"`{btype.get('primary', '')}`"),
+        "companion type": (row[7], companion),
+        "mark": (row[8].split(" ")[0], f"`{mark.get('name', '')}`"),
+    }
+    return [
+        f"docs/reference/index.md: {name} {column}: {found!r} != {want!r}"
+        for column, (found, want) in expected.items()
+        if found != want
+    ]
+
+
 def check_reference_page_and_fonts(repo_root: Path, brands: list[dict[str, object]]) -> list[str]:
     """Verify ``docs/reference/index.md`` values and vendored font SHA-256 hashes."""
     errors: list[str] = []
@@ -291,19 +338,7 @@ def check_reference_page_and_fonts(repo_root: Path, brands: list[dict[str, objec
     if ref_md.is_file():
         text = ref_md.read_text(encoding="utf-8")
         for brand in brands:
-            accent: dict[str, str] = brand["accent"]  # type: ignore[assignment]
-            btype: dict[str, str] = brand["type"]  # type: ignore[assignment]
-            mark: dict[str, str] = brand["mark"]  # type: ignore[assignment]
-            for token in (
-                str(brand["name"]),
-                str(brand["tagline"]),
-                accent["light"],
-                accent["dark"],
-                str(btype["primary"]),
-                mark["name"],
-            ):
-                if token not in text:
-                    errors.append(f"docs/reference/index.md: missing decided token {token!r}")
+            errors.extend(_check_summary_row(text, brand))
     fonts_dir = repo_root / "docs" / "assets" / "fonts"
     if fonts_dir.is_dir():
         for vendor_file in sorted(fonts_dir.glob("*/vendor.json"))[:32]:
@@ -358,6 +393,8 @@ def check_brand_values(repo_root: Path) -> list[str]:
 def is_external_url(raw_url: str) -> bool:
     """Return True if ``raw_url`` points to a remote host or protocol-relative URL."""
     candidate = raw_url.strip().strip("'\"")
+    if not candidate.lower().startswith("data:"):
+        candidate = candidate.replace("\\", "/")  # browsers read a backslash as a slash
     if not candidate or candidate.startswith(("#", "data:", "blob:", "mailto:", "tel:")):
         return False
     if candidate.startswith("//"):
@@ -368,41 +405,128 @@ def is_external_url(raw_url: str) -> bool:
     return bool(parsed.scheme and parsed.netloc)
 
 
+def ends_at_rule(token: Any) -> bool:
+    """A block terminates an at-rule even when a semicolon is missing."""
+    return token.type == "{} block" or (token.type == "literal" and token.value == ";")
+
+
+def css_addresses(css_text: str) -> Iterator[tuple[str, str]]:
+    """Yield each address CSS loads, with the function or rule that loads it.
+
+    tinycss2 reads the text by the rules of CSS Syntax Level 3, as a browser does. That covers
+    escapes, comments and text that ends early.
+    """
+    # Imported here, so that ``--check-values`` runs with the standard library alone.
+    import tinycss2
+
+    open_lists = [(iter(tinycss2.parse_component_value_list(css_text, skip_comments=True)), "")]
+    while open_lists:
+        nodes, loader = open_lists.pop()
+        for node in nodes:
+            if node.type == "at-keyword" and node.lower_value in {"supports", "container", "media"}:
+                # Only the declarations in the rule body can load resources.
+                for part in nodes:
+                    if part.type == "{} block":
+                        open_lists += [(nodes, loader), (iter(part.content), "")]
+                        break
+                    if part.type == "literal" and part.value == ";":
+                        open_lists.append((nodes, loader))
+                        break
+                break
+            if node.type == "at-keyword" and node.lower_value == "import":
+                # Only the first value supplies a URL. Everything after it is
+                # a layer name or condition until the end of the at-rule.
+                target = next((part for part in nodes if part.type != "whitespace"), None)
+                if target is None or ends_at_rule(target):
+                    continue
+                if target.type in {"string", "url"}:
+                    yield "@import", target.value
+                elif target.type == "function" and target.lower_name == "url":
+                    for arg in target.arguments:
+                        if arg.type == "string":
+                            yield "@import", arg.value
+                for part in nodes:
+                    if ends_at_rule(part):
+                        break
+            elif node.type == "url" or (node.type == "string" and loader):
+                yield loader or "url", node.value
+            elif node.type == "function":
+                inner = node.lower_name if node.lower_name in CSS_LOADING_FUNCTIONS else loader
+                open_lists += [(nodes, loader), (iter(node.arguments), inner)]
+                break
+            elif node.type in {"() block", "[] block", "{} block"}:
+                open_lists += [(nodes, loader), (iter(node.content), "")]
+                break
+
+
 def scan_css_text(css_text: str, source_label: str) -> list[str]:
-    """Find external ``@import`` or ``url(...)`` references in CSS text."""
-    errors: list[str] = []
-    cleaned = CSS_COMMENT_RE.sub("", css_text)
-    for match in CSS_IMPORT_RE.finditer(cleaned):
-        target = match.group(2).strip()
-        if is_external_url(target):
-            errors.append(f"{source_label}: external CSS @import {target!r}")
-    for match in CSS_URL_RE.finditer(cleaned):
-        target = match.group(2).strip()
-        if is_external_url(target):
-            errors.append(f"{source_label}: external CSS url({target!r})")
-    return errors
+    """Find external addresses in ``@import``, ``url(...)`` and ``image-set(...)``."""
+    return [
+        f"{source_label}: external CSS {loader} {target!r}"
+        for loader, target in css_addresses(css_text)
+        if is_external_url(target)
+    ]
 
 
 def scan_js_text(js_text: str, source_label: str) -> list[str]:
-    """Find external URL literals in custom or inline JavaScript."""
-    errors: list[str] = []
-    cleaned = CSS_COMMENT_RE.sub("", js_text)
-    for match in JS_EXTERNAL_URL_RE.finditer(cleaned):
-        url = match.group(2)
-        if url in ALLOWED_JS_NAMESPACES:
+    """Scan only literal strings and the leading text of each template."""
+    from pygments.lexers.javascript import JavascriptLexer
+    from pygments.token import String
+
+    found: dict[str, None] = {}
+    in_template = False
+    start: int | None = None
+    for offset, kind, value in JavascriptLexer().get_tokens_unprocessed(js_text):
+        if kind in (String.Single, String.Double):
+            literal = value[1:-1]
+        elif kind is String.Interpol and value == "}":
+            # Resume the template after an expression. Its suffix is not a new URL.
+            in_template = True
             continue
-        errors.append(f"{source_label}: external URL in script {url!r}")
-    return errors
+        elif kind is String.Backtick and value == "`" and not in_template:
+            in_template = True
+            start = offset + 1
+            continue
+        elif kind is String.Interpol or (kind is String.Backtick and value == "`"):
+            in_template = False
+            if start is None:
+                continue
+            literal = js_text[start:offset]
+            start = None
+        else:
+            continue
+        if match := JS_ADDRESS_RE.match(literal):
+            found[match.group(1).replace(r"\/", "/")] = None
+    return [
+        f"{source_label}: external URL in script {url!r}"
+        for url in found
+        if url not in ALLOWED_JS_NAMESPACES
+    ]
+
+
+def descriptor_separator(srcset: str, offset: int) -> int:
+    """Find a separator outside parentheses in an HTML image descriptor."""
+    in_parens = False
+    for pos in range(offset, len(srcset)):
+        char = srcset[pos]
+        if char == "(":
+            in_parens = True
+        elif char == ")":
+            in_parens = False
+        elif char == "," and not in_parens:
+            return pos
+    return -1
 
 
 class _ExternalLoadHTMLParser(HTMLParser):
     """HTML/SVG parser collecting external resource-loading attributes and blocks."""
 
-    def __init__(self, source_label: str, canonical_prefix: str) -> None:
-        """Start with no errors; URLs under canonical_prefix count as our own."""
+    def __init__(self, source_label: str, canonical_prefix: str, *, embedded: bool = False) -> None:
+        """Start with no errors; ``embedded`` marks a page that is itself held in ``srcdoc``."""
         super().__init__(convert_charrefs=True)
         self.source_label = source_label
         self.canonical_prefix = canonical_prefix
+        self.embedded = embedded
         self.errors: list[str] = []
         self._active_block: str | None = None
         self._script_is_data = False
@@ -444,6 +568,9 @@ class _ExternalLoadHTMLParser(HTMLParser):
             self._check_srcset_value(tag, attr_map["srcset"])
         elif tag == "link":
             self._check_link_tag(attr_map)
+            self._check_srcset_value(tag, attr_map.get("imagesrcset", ""))
+        elif tag == "iframe" and attr_map.get("srcdoc"):
+            self._check_srcdoc(attr_map["srcdoc"])
         elif tag == "meta" and attr_map.get("http-equiv", "").lower() == "refresh":
             m = META_REFRESH_URL_RE.search(attr_map.get("content", ""))
             if m and is_external_url(m.group(2)):
@@ -451,10 +578,36 @@ class _ExternalLoadHTMLParser(HTMLParser):
 
     def _check_srcset_value(self, tag: str, srcset: str) -> None:
         """Verify every image candidate URL in a ``srcset`` attribute is local."""
-        for item in srcset.split(",")[:64]:
-            candidate = item.strip().split(" ")[0]
-            if candidate and is_external_url(candidate):
+        # URLs end at ASCII whitespace. Commas within a URL are data, trailing
+        # commas end a descriptorless candidate. Descriptors end at a comma.
+        offset = 0
+        for index in range(MAX_SRCSET_ITEMS + 1):
+            token = SRCSET_URL.search(srcset, offset)
+            if token is None:
+                return
+            if index == MAX_SRCSET_ITEMS:
+                self.errors.append(f"{self.source_label}: <{tag}> srcset exceeds {MAX_SRCSET_ITEMS}")
+                return
+            candidate = token.group().rstrip(",")
+            if is_external_url(candidate):
                 self.errors.append(f"{self.source_label}: external <{tag} srcset={candidate!r}>")
+            offset = token.end()
+            if not token.group().endswith(","):
+                separator = descriptor_separator(srcset, offset)
+                if separator < 0:
+                    return
+                offset = separator + 1
+
+    def _check_srcdoc(self, srcdoc: str) -> None:
+        """Scan the page held in ``<iframe srcdoc>``; a second ``srcdoc`` inside it is refused."""
+        label = f"{self.source_label} <iframe srcdoc>"
+        if self.embedded:
+            self.errors.append(f"{label}: nested srcdoc is not checked")
+            return
+        inner = _ExternalLoadHTMLParser(label, self.canonical_prefix, embedded=True)
+        inner.feed(srcdoc)
+        inner.close()
+        self.errors.extend(inner.errors)
 
     def _check_link_tag(self, attr_map: dict[str, str]) -> None:
         """Reject external ``<link>`` loads while permitting own canonical URLs."""

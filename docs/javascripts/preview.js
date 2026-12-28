@@ -78,9 +78,12 @@ function createEl(tag, attrs = {}, children = []) {
   return node;
 }
 
+/** The running label reset of each copy button. */
+const labelResets = new WeakMap();
+
 /** Copy a hex value, show it on the button for 1.6 s and announce success or failure. */
 async function copyHexToClipboard(hex, button, announce) {
-  const original = button.textContent;
+  const original = `Copy ${hex}`;
   try {
     if (!navigator.clipboard || !navigator.clipboard.writeText) {
       throw new Error("clipboard unavailable");
@@ -89,14 +92,16 @@ async function copyHexToClipboard(hex, button, announce) {
     button.textContent = `Copied ${hex}`;
     announce(`Copied ${hex} to clipboard.`);
   } catch {
-    announce(`Select and copy ${hex} manually (clipboard permission unavailable).`);
-    return;
+    button.textContent = `Copy failed: select ${hex}`;
+    announce(`Copy failed. Select ${hex} on the page and copy it by hand.`);
   }
-  window.setTimeout(() => {
+  window.clearTimeout(labelResets.get(button));
+  const reset = window.setTimeout(() => {
     if (button.isConnected) {
       button.textContent = original;
     }
   }, 1600);
+  labelResets.set(button, reset);
 }
 
 /** Build the card of one brand accent in one mode, with its contrast values and copy button. */
@@ -119,7 +124,7 @@ function buildSwatchCard(brand, mode, surfacePalette, announce) {
   const copyBtn = createEl("button", {
     type: "button",
     className: "ds-copy-btn",
-    "aria-label": `Copy ${brand.name} ${mode} accent ${hex}`,
+    "aria-label": `Copy ${hex}, ${brand.name} ${mode} accent`,
     text: `Copy ${hex}`,
   });
   copyBtn.addEventListener("click", () => {

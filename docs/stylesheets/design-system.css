@@ -108,7 +108,6 @@
   --ds-accent: #9C4221;
   --ds-accent-hover: #782F14;
   --ds-on-accent: #FFFFFF;
-  --ds-focus: #9C4221;
 
   --ds-hero-bg: linear-gradient(135deg, #181310 0%, #241B17 60%, #2E1F17 100%);
   --ds-hero-fg: #FAF6F2;
@@ -186,7 +185,6 @@
   --ds-accent: #F07A48;
   --ds-accent-hover: #F79B74;
   --ds-on-accent: #161210;
-  --ds-focus: #F07A48;
 
   --ds-hero-bg: linear-gradient(135deg, #1E1714 0%, #271E1A 60%, #312119 100%);
   --ds-hero-fg: #FAF6F2;
@@ -645,7 +643,14 @@
   color: #FAF6F2;
 }
 
+/* The sample is dark in both schemes, so its copy button takes light colours on a dark box. */
 .md-typeset .ds-hero .highlight {
+  --md-accent-fg-color: var(--ds-hero-accent);
+  --md-code-bg-color--light: #100C0A;
+  --md-code-bg-color--lighter: #100C0A;
+  --md-default-fg-color: var(--ds-hero-fg);
+  --md-default-fg-color--light: var(--ds-hero-fg-2);
+  --md-default-fg-color--lightest: var(--ds-hero-fg-2);
   --md-code-hl-name-color: #FAF6F2;
   --md-code-hl-operator-color: #D4C7BE;
   --md-code-hl-punctuation-color: #D4C7BE;
@@ -673,7 +678,7 @@
   counter-reset: ds-step;
   display: grid;
   gap: var(--ds-space-4);
-  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
   list-style: none;
   margin: 0 0 var(--ds-space-5);
   padding: 0;
@@ -711,6 +716,7 @@
 /* --------------------------------------------------------- live preview */
 
 .md-typeset .ds-live {
+  overflow-wrap: anywhere;
   margin: var(--ds-space-5) 0 var(--ds-space-6);
 }
 
@@ -864,7 +870,7 @@
 .md-typeset .ds-stage-grid {
   display: grid;
   gap: var(--ds-space-4);
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 }
 
 .md-typeset .ds-stage {
@@ -956,7 +962,7 @@
 .md-typeset .ds-specimen-grid {
   display: grid;
   gap: var(--ds-space-4);
-  grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
 }
 
 .md-typeset .ds-specimen-box {
@@ -1010,14 +1016,36 @@
 
 /* -------------------------------------------------------- accessibility */
 
-:focus-visible {
-  outline: 0.12rem solid var(--ds-focus);
-  outline-offset: 0.12rem;
+:root {
+  --ds-ring-light: #FFFFFF;
+  --ds-ring-dark: #100C0A;
 }
 
-.md-typeset .ds-sample-btn:focus-visible {
-  outline: 0.12rem solid var(--stage-ink);
-  outline-offset: 0.14rem;
+/*
+ * One ring for every background: a light line at the element, a dark line around it. The two differ by
+ * more than 9:1, so one of them always stands out (WCAG 2.2 technique C40). It must win over the
+ * theme's own rings and over component shadows, hence `!important`. The scheme switch is a hidden radio
+ * button; in the dark scheme the label right after it is hidden too, so the ring goes to the visible one.
+ */
+:focus-visible,
+.md-header__option:has(.md-option.focus-visible) label:not([hidden]) {
+  box-shadow: 0 0 0 0.24rem var(--ds-ring-dark) !important;
+  outline: 0.12rem solid var(--ds-ring-light) !important;
+  outline-offset: 0 !important;
+}
+
+/* These sit at the edge of their container, which would cut the ring off, so it is drawn inside them. */
+.md-code__content:focus-visible,
+.md-source:focus-visible,
+.md-nav__link:focus-visible,
+.md-search__input:focus-visible {
+  box-shadow: inset 0 0 0 0.24rem var(--ds-ring-dark) !important;
+  outline-offset: -0.12rem !important;
+}
+
+/* Keeps the ring in view when the browser scrolls an element to the edge of the window. */
+html {
+  scroll-padding-bottom: 0.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
