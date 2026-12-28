@@ -40,7 +40,6 @@ ACCENT_RE = re.compile(
 TYPE_RE = re.compile(r"^Type:\s*(.+?)\s+with\s+(?:a\s+)?(.+?)\.$")
 ENTRY_RE = re.compile(r"^([A-Za-z][A-Za-z0-9-]*)(?:\s+\(working name\))?[,;]")
 
-JS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
 CSS_LOADING_FUNCTIONS = frozenset({"url", "src", "image", "image-set", "-webkit-image-set"})
 META_REFRESH_URL_RE = re.compile(r"url\s*=\s*(['\"]?)([^'\";\s]+)\1", re.IGNORECASE)
 # A string that starts with an address. A slash may be written `/`, `\/` or as an escaped backslash.
@@ -49,11 +48,7 @@ META_REFRESH_URL_RE = re.compile(r"url\s*=\s*(['\"]?)([^'\";\s]+)\1", re.IGNOREC
 JS_ADDRESS_START = (
     r"(?:\s*(?=https?:)|[^\S\n]*)((?:https?:)?(?:\\?/|\\\\){2}(?=[^\s'\"`])"
 )
-JS_EXTERNAL_URL_RES = (
-    re.compile(r"(['\"])" + JS_ADDRESS_START + r"(?:\\.|(?!\1)[^\\\n])*)\1", re.IGNORECASE),
-    # Consume local templates too. A closing backtick cannot open a URL at an inline comment.
-    re.compile(r"(`)(?:" + JS_ADDRESS_START + r"(?:\\.|[^`\\])*)|(?:\\.|[^`\\])*)`", re.IGNORECASE | re.DOTALL),
-)
+JS_ADDRESS_RE = re.compile(JS_ADDRESS_START + r".*)", re.IGNORECASE | re.DOTALL)
 
 TAG_URL_ATTRS: dict[str, tuple[str, ...]] = {
     "script": ("src", "href", "xlink:href"),
@@ -424,7 +419,11 @@ def css_addresses(css_text: str) -> Iterator[tuple[str, str]]:
                 loader = ""
             elif node.type == "url" or (node.type == "string" and loader):
                 yield loader or "url", node.value
+                if loader == "@import":
+                    loader = ""
             elif node.type == "function":
+                if loader == "@import":
+                    loader = ""
                 inner = node.lower_name if node.lower_name in CSS_LOADING_FUNCTIONS else loader
                 open_lists += [(nodes, loader), (iter(node.arguments), inner)]
                 break
@@ -443,15 +442,34 @@ def scan_css_text(css_text: str, source_label: str) -> list[str]:
 
 
 def scan_js_text(js_text: str, source_label: str) -> list[str]:
-    """Find external URL literals in custom or inline JavaScript.
+    """Scan only literal strings and the leading text of each template."""
+    from pygments.lexers.javascript import JavascriptLexer
+    from pygments.token import String
 
-    The text is read with and without its comments: a string may hold what looks like a comment,
-    and an address must not disappear with it.
-    """
     found: dict[str, None] = {}
-    for text in (js_text, JS_COMMENT_RE.sub("", js_text)):
-        for pattern in JS_EXTERNAL_URL_RES:
-            found.update((match.group(2), None) for match in pattern.finditer(text) if match.group(2))
+    in_template = False
+    start: int | None = None
+    for offset, kind, value in JavascriptLexer().get_tokens_unprocessed(js_text):
+        if kind in (String.Single, String.Double):
+            literal = value[1:-1]
+        elif kind is String.Interpol and value == "}":
+            # Resume the template after an expression. Its suffix is not a new URL.
+            in_template = True
+            continue
+        elif kind is String.Backtick and value == "`" and not in_template:
+            in_template = True
+            start = offset + 1
+            continue
+        elif kind is String.Interpol or (kind is String.Backtick and value == "`"):
+            in_template = False
+            if start is None:
+                continue
+            literal = js_text[start:offset]
+            start = None
+        else:
+            continue
+        if match := JS_ADDRESS_RE.match(literal):
+            found[match.group(1).replace(r"\/", "/")] = None
     return [
         f"{source_label}: external URL in script {url!r}"
         for url in found

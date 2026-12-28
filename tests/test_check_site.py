@@ -225,6 +225,9 @@ class SiteExternalLoadsTest(unittest.TestCase):
         """A local candidate list passes at the limit and fails past it."""
         with tempfile.TemporaryDirectory() as raw:
             site = Path(raw)
+            data = "data:image/svg+xml,%3Csvg%3E" + "," * 300 + "%3C/svg%3E"
+            (site / "index.html").write_text(f'<img srcset="{data} 1x">', encoding="utf-8")
+            self.assertEqual(check_site.check_site_external_loads(site), [])
             limit = check_site.MAX_SRCSET_ITEMS
             for count in (limit, limit + 1):
                 candidates = ", ".join(f"local-{i},dark.png {i}w" for i in range(1, count + 1))
@@ -290,6 +293,30 @@ class SiteExternalLoadsTest(unittest.TestCase):
         for literal in own:
             with self.subTest(literal=literal):
                 self.assertEqual(check_site.scan_js_text(f"s.src = {literal};", "a.js"), [])
+
+    def test_script_literal_boundaries(self) -> None:
+        """Only active URL strings count, including templates after ordinary strings."""
+        for code in (
+            'const tick = "`"; fetch(`https://cdn.example.com/a.js`);',
+            '/* ` */ fetch(`https://cdn.example.com/a.js`);',
+            'const t = `x ${fetch("https://cdn.example.com/a.js")}`;',
+        ):
+            with self.subTest(code=code):
+                self.assertEqual(len(check_site.scan_js_text(code, "a.js")), 1)
+        for code in (
+            '/* fetch("https://cdn.example.com/a.js"); */',
+            '// fetch("https://cdn.example.com/a.js");',
+            r'"http:\/\/www.w3.org\/2000\/svg"',
+        ):
+            with self.subTest(code=code):
+                self.assertEqual(check_site.scan_js_text(code, "a.js"), [])
+
+    def test_import_only_loads_its_first_argument(self) -> None:
+        """The supports condition after an import names a font without loading it."""
+        for source in ('"local.css"', 'url("local.css")', 'url(local.css)'):
+            css = f'@import {source} supports(font-family: "https://example.com");'
+            with self.subTest(css=css):
+                self.assertEqual(check_site.scan_css_text(css, "a.css"), [])
 
     def test_css_addresses(self) -> None:
         """Boundary test: CSS that loads from another host fails, own files and plain text pass."""
