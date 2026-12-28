@@ -665,12 +665,6 @@
   --md-code-hl-generic-color: #D4C7BE;
 }
 
-/* Wrapped, not scrolled: the hero sample is read, and a clipped line hides half a value. */
-.md-typeset .ds-hero pre > code {
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
 /* Four cards on the front page: two by two, never three and one. */
 .md-typeset .grid.cards {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16rem, 40%)), 1fr));
@@ -684,7 +678,7 @@
   counter-reset: ds-step;
   display: grid;
   gap: var(--ds-space-4);
-  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
   list-style: none;
   margin: 0 0 var(--ds-space-5);
   padding: 0;
@@ -722,6 +716,7 @@
 /* --------------------------------------------------------- live preview */
 
 .md-typeset .ds-live {
+  overflow-wrap: anywhere;
   margin: var(--ds-space-5) 0 var(--ds-space-6);
 }
 
@@ -875,7 +870,7 @@
 .md-typeset .ds-stage-grid {
   display: grid;
   gap: var(--ds-space-4);
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 }
 
 .md-typeset .ds-stage {
@@ -967,7 +962,7 @@
 .md-typeset .ds-specimen-grid {
   display: grid;
   gap: var(--ds-space-4);
-  grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
 }
 
 .md-typeset .ds-specimen-box {

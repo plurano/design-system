@@ -1,0 +1,9 @@
+pal d=01 f=11 h=31
+................................................................................................
+................................................................................................
+................................................................................................
+ffffffffffffffffffffffffffffffffffffffffffffffffff.............................................f
+ffffffffffffffffffffffffdfffffffffffffffffffffffffffffff................d................fffffff
+fffffffffffffdddddddddddddddddddddddfffffffffffffffffffffffffdddddddddddddddddddddddffffffffffff
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh

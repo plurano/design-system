@@ -1,11 +1,11 @@
-pal C=#c85828 E=#f8a068 c=#803018 k=#181828
+pal B=#e0a838 C=#c85828 E=#f8a068 Y=#f8f8b0 b=#906018 c=#803018 k=#181828
 .kkkkkkkk.
+.kYYBBbbk.
 .kkkkkkkk.
-..kkkkkk..
 ..kEEEck..
-..kECCck..
-..kECCck..
+..kCCCck..
+..kEECck..
 ..kcccck..
-..kkkkkk..
 .kkkkkkkk.
+.kYBBBBbk.
 .kkkkkkkk.

@@ -32,6 +32,7 @@ test: build
 test-pictures:
 	@uv run tools/look/test_kit.py
 	@uv run tools/look/test_tekmora_scenes.py
+	@uv run tools/look/test_tekmora_inference_scenes.py
 
 build:
 	@printf '%s\n' 'build: not applicable: no build system; verify-all checks agent context, caveman sources and audit.'

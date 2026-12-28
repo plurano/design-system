@@ -208,6 +208,31 @@ class SiteExternalLoadsTest(unittest.TestCase):
                 errors = check_site.check_site_external_loads(site)
                 self.assertTrue(errors, f"expected external load failure for {snippet}")
 
+    def test_image_preload_candidate_limit(self) -> None:
+        """A local candidate list passes at the limit and fails past it."""
+        with tempfile.TemporaryDirectory() as raw:
+            site = Path(raw)
+            limit = check_site.MAX_SRCSET_ITEMS
+            for count in (limit, limit + 1):
+                candidates = ", ".join(f"local-{i}.png {i}w" for i in range(1, count + 1))
+                (site / "index.html").write_text(
+                    f'<link rel="preload" as="image" imagesrcset="{candidates}">',
+                    encoding="utf-8",
+                )
+                errors = check_site.check_site_external_loads(site)
+                if count == limit:
+                    self.assertEqual(errors, [])
+                else:
+                    self.assertIn(f"srcset exceeds {limit}", " ".join(errors))
+
+    def test_preview_grid_tracks_can_shrink_on_narrow_phones(self) -> None:
+        """A fixed track floor pushed the specimen past the 320px viewport."""
+        css = (REPO_ROOT / "docs/stylesheets/design-system.css").read_text(encoding="utf-8")
+        grids = [line.strip() for line in css.splitlines() if "repeat(auto-fit," in line]
+        self.assertTrue(grids)
+        for grid in grids:
+            self.assertIn("minmax(min(100%,", grid)
+
     def test_external_css_js_and_svg_loads_fail(self) -> None:
         """Negative test: external CSS @import/url, JS URL literal and SVG image fail."""
         with tempfile.TemporaryDirectory() as raw:

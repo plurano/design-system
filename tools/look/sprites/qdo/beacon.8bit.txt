@@ -1,0 +1,11 @@
+pal B=28 E=2A I=12 M=3A S=22 Y=38 e=1A k=0F
+.kkkkk.
+.kYYBk.
+kkkkkkk
+kMMEeek
+kMEEEEk
+kMMEeek
+kkkkkkk
+.kSSIk.
+.kIIIk.
+kkkkkkk

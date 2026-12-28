@@ -65,6 +65,7 @@ markdown_extensions:
 
 extra_css:
   - stylesheets/design-system.css
+  - stylesheets/material-commands.css
 
 extra_javascript:
   - path: javascripts/preview.js
