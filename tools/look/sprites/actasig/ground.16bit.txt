@@ -1,0 +1,13 @@
+pal c=#a85818 d=#682830 g=#f0a820 r=#b83840 y=#f8e070
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+dddddddddddddddddddddddddddddddd
+rrrddddddddddddrrrrddddddddddddr
+rrrdccccccccccdrrrrdccccccccccdr
+rrrdcgggyygggcdrrrrdcgggyygggcdr
+rrrdccccccccccdrrrrdccccccccccdr
+rrrddddddddddddrrrrddddddddddddr
+gggggggggggggggggggggggggggggggg
+dddddddddddddddddddddddddddddddd
