@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify decided brand values and self-hosted output of the documentation site.
 
-Uses the Python standard library, and tinycss2 to read CSS in the second one. Two independent checks:
+Brand checks use the standard library. Site checks also use tinycss2 and Pygments.
 1. ``check_brand_values`` verifies ``docs/reference/brands.json`` against
    ``docs/brand/*.md``, ``docs/reference/index.md``, WCAG 2.2 contrast >= 4.5:1
    and ``docs/assets/fonts/*/vendor.json`` file hashes.
@@ -413,6 +413,16 @@ def css_addresses(css_text: str) -> Iterator[tuple[str, str]]:
     while open_lists:
         nodes, loader = open_lists.pop()
         for node in nodes:
+            if node.type == "at-keyword" and node.lower_value == "supports":
+                # Only the declarations in the rule body can load resources.
+                for part in nodes:
+                    if part.type == "{} block":
+                        open_lists += [(nodes, loader), (iter(part.content), "")]
+                        break
+                    if part.type == "literal" and part.value == ";":
+                        open_lists.append((nodes, loader))
+                        break
+                break
             if node.type == "at-keyword" and node.lower_value == "import":
                 loader = "@import"
             elif node.type == "literal" and node.value == ";" and loader == "@import":
@@ -422,6 +432,8 @@ def css_addresses(css_text: str) -> Iterator[tuple[str, str]]:
                 if loader == "@import":
                     loader = ""
             elif node.type == "function":
+                if node.lower_name == "supports":
+                    continue  # An import condition can contain nested image functions.
                 if loader == "@import":
                     loader = ""
                 inner = node.lower_name if node.lower_name in CSS_LOADING_FUNCTIONS else loader

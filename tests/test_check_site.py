@@ -318,6 +318,24 @@ class SiteExternalLoadsTest(unittest.TestCase):
             with self.subTest(css=css):
                 self.assertEqual(check_site.scan_css_text(css, "a.css"), [])
 
+    def test_feature_conditions_are_not_downloads(self) -> None:
+        """Check resources in the rule body and ignore tests of hypothetical values."""
+        for image in ('image-set("https://example.com/a.png" 1x)', 'url("//cdn.example.com/q")'):
+            for css in (
+                f'@import "local.css" supports(background-image: {image});',
+                f'@supports (background-image: {image}) {{ a {{ color: red }} }}',
+                f'@supports not ((color: blue) and (background: {image})) {{}}',
+            ):
+                with self.subTest(css=css):
+                    self.assertEqual(check_site.scan_css_text(css, "a.css"), [])
+            for css in (
+                f'@supports (display: grid) {{ a {{ background: {image} }} }}',
+                f'@import "local.css" supports(display: grid); a {{ background: {image} }}',
+                f'@import "https://example.com/style.css" supports(background: {image});',
+            ):
+                with self.subTest(css=css):
+                    self.assertEqual(len(check_site.scan_css_text(css, "a.css")), 1)
+
     def test_css_addresses(self) -> None:
         """Boundary test: CSS that loads from another host fails, own files and plain text pass."""
         external = (
