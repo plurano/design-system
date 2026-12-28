@@ -413,7 +413,7 @@ def css_addresses(css_text: str) -> Iterator[tuple[str, str]]:
     while open_lists:
         nodes, loader = open_lists.pop()
         for node in nodes:
-            if node.type == "at-keyword" and node.lower_value == "supports":
+            if node.type == "at-keyword" and node.lower_value in {"supports", "container", "media"}:
                 # Only the declarations in the rule body can load resources.
                 for part in nodes:
                     if part.type == "{} block":
@@ -487,6 +487,20 @@ def scan_js_text(js_text: str, source_label: str) -> list[str]:
         for url in found
         if url not in ALLOWED_JS_NAMESPACES
     ]
+
+
+def descriptor_separator(srcset: str, offset: int) -> int:
+    """Find a separator outside parentheses in an HTML image descriptor."""
+    in_parens = False
+    for pos in range(offset, len(srcset)):
+        char = srcset[pos]
+        if char == "(":
+            in_parens = True
+        elif char == ")":
+            in_parens = False
+        elif char == "," and not in_parens:
+            return pos
+    return -1
 
 
 class _ExternalLoadHTMLParser(HTMLParser):
@@ -564,7 +578,7 @@ class _ExternalLoadHTMLParser(HTMLParser):
                 self.errors.append(f"{self.source_label}: external <{tag} srcset={candidate!r}>")
             offset = token.end()
             if not token.group().endswith(","):
-                separator = srcset.find(",", offset)
+                separator = descriptor_separator(srcset, offset)
                 if separator < 0:
                     return
                 offset = separator + 1
