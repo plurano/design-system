@@ -350,6 +350,11 @@ class SiteExternalLoadsTest(unittest.TestCase):
                     css += ' @import url("https://cdn.example/next.css");'
                     self.assertEqual(len(check_site.scan_css_text(css, "a.css")), 1)
 
+        for target in ('"local.css"', '', 'url(local.css) supports(display: grid)'):
+            css = f'@import {target} {{}} .hero {{ background: url(https://cdn.example/image.png); }}'
+            with self.subTest(css=css):
+                self.assertEqual(len(check_site.scan_css_text(css, "a.css")), 1)
+
     def test_feature_conditions_are_not_downloads(self) -> None:
         """Check resources in the rule body and ignore tests of hypothetical values."""
         for image in ('image-set("https://example.com/a.png" 1x)', 'url("//cdn.example.com/q")'):

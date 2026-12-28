@@ -18,6 +18,7 @@ import hashlib
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+from typing import Any
 import re
 import sys
 from urllib.parse import urlsplit
@@ -404,6 +405,11 @@ def is_external_url(raw_url: str) -> bool:
     return bool(parsed.scheme and parsed.netloc)
 
 
+def ends_at_rule(token: Any) -> bool:
+    """A block terminates an at-rule even when a semicolon is missing."""
+    return token.type == "{} block" or (token.type == "literal" and token.value == ";")
+
+
 def css_addresses(css_text: str) -> Iterator[tuple[str, str]]:
     """Yield each address CSS loads, with the function or rule that loads it.
 
@@ -429,9 +435,9 @@ def css_addresses(css_text: str) -> Iterator[tuple[str, str]]:
                 break
             if node.type == "at-keyword" and node.lower_value == "import":
                 # Only the first value supplies a URL. Everything after it is
-                # a layer name or condition until the next top-level semicolon.
+                # a layer name or condition until the end of the at-rule.
                 target = next((part for part in nodes if part.type != "whitespace"), None)
-                if target is None or (target.type == "literal" and target.value == ";"):
+                if target is None or ends_at_rule(target):
                     continue
                 if target.type in {"string", "url"}:
                     yield "@import", target.value
@@ -440,7 +446,7 @@ def css_addresses(css_text: str) -> Iterator[tuple[str, str]]:
                         if arg.type == "string":
                             yield "@import", arg.value
                 for part in nodes:
-                    if part.type == "literal" and part.value == ";":
+                    if ends_at_rule(part):
                         break
             elif node.type == "url" or (node.type == "string" and loader):
                 yield loader or "url", node.value
