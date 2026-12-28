@@ -244,14 +244,18 @@ def _compare_brand_visual_and_entries(
 
 
 def _check_surface_palette(mode: str, palette: dict[str, str]) -> list[str]:
-    """Verify hex syntax and ink-on-page contrast for one preview surface mode."""
+    """Verify both text colours on every preview background in this mode."""
     errors = [
         f"preview_surfaces.{mode}.{key}: invalid hex {palette.get(key, '')!r}"
         for key in ("page", "surface", "card", "ink", "muted", "on_accent")
         if not HEX_RE.match(palette.get(key, ""))
     ]
-    if not errors and contrast_ratio(palette["ink"], palette["page"]) < MIN_CONTRAST_RATIO:
-        errors.append(f"preview_surfaces.{mode}: ink vs page below {MIN_CONTRAST_RATIO}")
+    if errors:
+        return errors
+    for text in ("ink", "muted"):
+        for background in ("page", "surface", "card"):
+            if contrast_ratio(palette[text], palette[background]) < MIN_CONTRAST_RATIO:
+                errors.append(f"preview_surfaces.{mode}: {text} vs {background} below {MIN_CONTRAST_RATIO}")
     return errors
 
 
@@ -424,18 +428,23 @@ def css_addresses(css_text: str) -> Iterator[tuple[str, str]]:
                         break
                 break
             if node.type == "at-keyword" and node.lower_value == "import":
-                loader = "@import"
-            elif node.type == "literal" and node.value == ";" and loader == "@import":
-                loader = ""
+                # Only the first value supplies a URL. Everything after it is
+                # a layer name or condition until the next top-level semicolon.
+                target = next((part for part in nodes if part.type != "whitespace"), None)
+                if target is None or (target.type == "literal" and target.value == ";"):
+                    continue
+                if target.type in {"string", "url"}:
+                    yield "@import", target.value
+                elif target.type == "function" and target.lower_name == "url":
+                    for arg in target.arguments:
+                        if arg.type == "string":
+                            yield "@import", arg.value
+                for part in nodes:
+                    if part.type == "literal" and part.value == ";":
+                        break
             elif node.type == "url" or (node.type == "string" and loader):
                 yield loader or "url", node.value
-                if loader == "@import":
-                    loader = ""
             elif node.type == "function":
-                if node.lower_name == "supports":
-                    continue  # An import condition can contain nested image functions.
-                if loader == "@import":
-                    loader = ""
                 inner = node.lower_name if node.lower_name in CSS_LOADING_FUNCTIONS else loader
                 open_lists += [(nodes, loader), (iter(node.arguments), inner)]
                 break

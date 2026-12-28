@@ -126,6 +126,17 @@ class BrandValuesTest(unittest.TestCase):
             errors = check_site.check_brand_values(root)
             self.assertTrue(any("private repository" in err for err in errors), errors)
 
+    def test_preview_text_contrast(self) -> None:
+        """All body text pairs on the three preview backgrounds must remain legible."""
+        base = dict(page="#FFFFFF", surface="#FFFFFF", card="#FFFFFF",
+                    ink="#000000", muted="#000000", on_accent="#FFFFFF")
+        self.assertEqual(check_site._check_surface_palette("test", base), [])
+        for text in ("ink", "muted"):
+            for background in ("page", "surface", "card"):
+                palette = {**base, background: base[text]}
+                errors = check_site._check_surface_palette("test", palette)
+                self.assertTrue(any(f"{text} vs {background}" in row for row in errors), errors)
+
     def test_low_contrast_accent_fails(self) -> None:
         """Negative test: accent failing the 4.5:1 WCAG 2.2 threshold is rejected."""
         with tempfile.TemporaryDirectory() as raw:
@@ -327,6 +338,17 @@ class SiteExternalLoadsTest(unittest.TestCase):
                 (site / "index.html").write_text(f'<img srcset="{value}">', encoding="utf-8")
                 errors = check_site.check_site_external_loads(site)
                 self.assertEqual(len(errors), expected, errors)
+
+    def test_import_prelude_boundaries(self) -> None:
+        """Only the import target and resources after the terminator can load."""
+        image = 'image-set("https://cdn.example/a.png" 1x)'
+        for target in ('"local.css"', 'url("local.css")', 'url(local.css)'):
+            for query in (f"(background: {image})", f"screen and (background: {image})"):
+                css = f"@import {target} {query};"
+                with self.subTest(css=css):
+                    self.assertEqual(check_site.scan_css_text(css, "a.css"), [])
+                    css += ' @import url("https://cdn.example/next.css");'
+                    self.assertEqual(len(check_site.scan_css_text(css, "a.css")), 1)
 
     def test_feature_conditions_are_not_downloads(self) -> None:
         """Check resources in the rule body and ignore tests of hypothetical values."""
