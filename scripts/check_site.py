@@ -25,6 +25,7 @@ from urllib.parse import urlsplit
 MAX_SITE_FILES = 10_000
 MAX_BRAND_LINES = 2_000
 MAX_SRCSET_ITEMS = 256
+SRCSET_URL = re.compile(r"[^,\t\n\f\r ]+[^\t\n\f\r ]*")
 MIN_CONTRAST_RATIO = 4.5
 DEFAULT_CANONICAL_PREFIX = "https://plurano.github.io/design-system/"
 
@@ -50,7 +51,8 @@ JS_ADDRESS_START = (
 )
 JS_EXTERNAL_URL_RES = (
     re.compile(r"(['\"])" + JS_ADDRESS_START + r"(?:\\.|(?!\1)[^\\\n])*)\1", re.IGNORECASE),
-    re.compile(r"(`)" + JS_ADDRESS_START + r"(?:\\.|[^`\\])*)`", re.IGNORECASE | re.DOTALL),
+    # Consume local templates too. A closing backtick cannot open a URL at an inline comment.
+    re.compile(r"(`)(?:" + JS_ADDRESS_START + r"(?:\\.|[^`\\])*)|(?:\\.|[^`\\])*)`", re.IGNORECASE | re.DOTALL),
 )
 
 TAG_URL_ATTRS: dict[str, tuple[str, ...]] = {
@@ -309,18 +311,18 @@ def _check_summary_row(text: str, brand: dict[str, object]) -> list[str]:
     if len(summary) != 1:
         return [f"docs/reference/index.md: expected one summary row for {name}, found {len(summary)}"]
     row = summary[0]
-    companion = f"`{btype['companion']}`"
+    companion = f"`{btype.get('companion', '')}`"
     if btype.get("site_mono"):
         companion += f" (`{btype['site_mono']}` on this site)"
     expected = {
-        "role": (row[1], str(brand["role"])),
-        "tagline": (row[2], str(brand["tagline"])),
-        "focus": (row[3], str(brand["focus"])),
-        "light accent": (row[4], f"`{accent['light']}`"),
-        "dark accent": (row[5], f"`{accent['dark']}`"),
-        "primary type": (row[6], f"`{btype['primary']}`"),
+        "role": (row[1], str(brand.get("role", ""))),
+        "tagline": (row[2], str(brand.get("tagline", ""))),
+        "focus": (row[3], str(brand.get("focus", ""))),
+        "light accent": (row[4], f"`{accent.get('light', '')}`"),
+        "dark accent": (row[5], f"`{accent.get('dark', '')}`"),
+        "primary type": (row[6], f"`{btype.get('primary', '')}`"),
         "companion type": (row[7], companion),
-        "mark": (row[8].split(" ")[0], f"`{mark['name']}`"),
+        "mark": (row[8].split(" ")[0], f"`{mark.get('name', '')}`"),
     }
     return [
         f"docs/reference/index.md: {name} {column}: {found!r} != {want!r}"
@@ -449,7 +451,7 @@ def scan_js_text(js_text: str, source_label: str) -> list[str]:
     found: dict[str, None] = {}
     for text in (js_text, JS_COMMENT_RE.sub("", js_text)):
         for pattern in JS_EXTERNAL_URL_RES:
-            found.update((match.group(2), None) for match in pattern.finditer(text))
+            found.update((match.group(2), None) for match in pattern.finditer(text) if match.group(2))
     return [
         f"{source_label}: external URL in script {url!r}"
         for url in found
@@ -517,13 +519,25 @@ class _ExternalLoadHTMLParser(HTMLParser):
 
     def _check_srcset_value(self, tag: str, srcset: str) -> None:
         """Verify every image candidate URL in a ``srcset`` attribute is local."""
-        items = srcset.split(",")
-        if len(items) > MAX_SRCSET_ITEMS:
-            self.errors.append(f"{self.source_label}: <{tag}> srcset exceeds {MAX_SRCSET_ITEMS}")
-        for item in items[:MAX_SRCSET_ITEMS]:
-            candidate = (item.split() or [""])[0]
+        # URLs end at ASCII whitespace. Commas within a URL are data, trailing
+        # commas end a descriptorless candidate. Descriptors end at a comma.
+        offset = 0
+        for index in range(MAX_SRCSET_ITEMS + 1):
+            token = SRCSET_URL.search(srcset, offset)
+            if token is None:
+                return
+            if index == MAX_SRCSET_ITEMS:
+                self.errors.append(f"{self.source_label}: <{tag}> srcset exceeds {MAX_SRCSET_ITEMS}")
+                return
+            candidate = token.group().rstrip(",")
             if is_external_url(candidate):
                 self.errors.append(f"{self.source_label}: external <{tag} srcset={candidate!r}>")
+            offset = token.end()
+            if not token.group().endswith(","):
+                separator = srcset.find(",", offset)
+                if separator < 0:
+                    return
+                offset = separator + 1
 
     def _check_srcdoc(self, srcdoc: str) -> None:
         """Scan the page held in ``<iframe srcdoc>``; a second ``srcdoc`` inside it is refused."""

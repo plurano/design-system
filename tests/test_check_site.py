@@ -74,6 +74,19 @@ class BrandValuesTest(unittest.TestCase):
             self.assertTrue(any("tekmora: tagline" in err for err in errors), errors)
             self.assertTrue(any("vidiko: type.primary" in err for err in errors), errors)
 
+    def test_missing_summary_fields_report_diagnostics(self) -> None:
+        """Incomplete brand data produces actionable errors instead of a traceback."""
+        with tempfile.TemporaryDirectory() as raw:
+            root = self._copy_minimal_repo(Path(raw))
+            path = root / "docs/reference/brands.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            brand = data["brands"][0]
+            del brand["role"], brand["focus"], brand["type"]["companion"]
+            path.write_text(json.dumps(data), encoding="utf-8")
+            errors = check_site.check_brand_values(root)
+            for field in ("role", "focus", "companion"):
+                self.assertIn(field, " ".join(errors))
+
     def test_summary_table_drift_fails(self) -> None:
         """Negative and boundary tests: each summary column and the row itself are compared."""
         cases = (
@@ -214,7 +227,7 @@ class SiteExternalLoadsTest(unittest.TestCase):
             site = Path(raw)
             limit = check_site.MAX_SRCSET_ITEMS
             for count in (limit, limit + 1):
-                candidates = ", ".join(f"local-{i}.png {i}w" for i in range(1, count + 1))
+                candidates = ", ".join(f"local-{i},dark.png {i}w" for i in range(1, count + 1))
                 (site / "index.html").write_text(
                     f'<link rel="preload" as="image" imagesrcset="{candidates}">',
                     encoding="utf-8",
@@ -327,6 +340,15 @@ class SiteExternalLoadsTest(unittest.TestCase):
         """Positive test: a line comment between two template strings is not an address."""
         script = "const a = `x`\n//eslint-disable-next-line\nconst b = `y`;"
         self.assertEqual(check_site.scan_js_text(script, "a.js"), [])
+
+    def test_template_followed_by_inline_comment(self) -> None:
+        """The end of a template must not absorb a later remote address."""
+        script = "const a = `x` //TODO\nconst b = `y`;"
+        self.assertEqual(check_site.scan_js_text(script, "a.js"), [])
+        remote = script.replace("`y`", "`//cdn.example.com/b`")
+        errors = check_site.scan_js_text(remote, "a.js")
+        self.assertEqual(len(errors), 1)
+        self.assertIn("//cdn.example.com/b", errors[0])
 
     def test_text_that_names_srcdoc_passes(self) -> None:
         """Positive test: only a real nested ``srcdoc`` attribute is refused, not the word."""
