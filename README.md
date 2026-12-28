@@ -1,6 +1,14 @@
+<p align="center">
+  <img src="docs/assets/design-system-readme-banner.svg" alt="A windmill that grinds colours, next to a printing block with the letter a and four open paint tins" width="100%" />
+</p>
+
 # Plurano design system
 
 Shared colours, typefaces and picture sizes for the Plurano, Tekmora and Vidiko open-source projects.
+
+[![Documentation](https://img.shields.io/badge/Documentation-read-9C4221?style=for-the-badge&labelColor=272037)](https://plurano.github.io/design-system/)
+[![Licence](https://img.shields.io/badge/Licence-EUPL--1.2-0d837d?style=for-the-badge&labelColor=272037)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-join-6444bc?style=for-the-badge&labelColor=272037&logo=discord&logoColor=white)](https://discord.gg/xrNmh56vb7)
 
 You need it when you make a web page, a README or a picture for one of these projects and want it to look like it belongs. The list of picture sizes helps with any other project too: it tells you how large a profile picture, banner or link preview has to be on GitHub, Discord, YouTube and other services, and which part of it stays visible.
 
@@ -15,6 +23,31 @@ uv run tools/look/kit.py build pictures vmafx
 ```
 
 The last line you see is `vmafx: 45 pictures, sheet: pictures/vmafx/sheet.png`. Open that file: it shows the pictures of one project, vmafx, as they look on a README page, in a chat, on a profile and in a post. The pictures themselves lie next to it, as SVG and as PNG.
+
+The picture at the top of this page comes from the same command:
+
+```mermaid
+flowchart LR
+    project["One project file<br/>name, tagline, colours"]:::input
+    sprites["Pixel art<br/>rows of letters"]:::input
+    places["List of places<br/>sizes and safe areas"]:::rule
+    kit["kit.py build<br/>draws and checks"]:::tool
+    readme["README header"]:::output
+    share["Link previews<br/>and posts"]:::output
+    signs["Profile pictures<br/>and icons"]:::output
+
+    project --> kit
+    sprites --> kit
+    places --> kit
+    kit --> readme
+    kit --> share
+    kit --> signs
+
+    classDef input fill:#9C4221,stroke:#F07A48,color:#ffffff
+    classDef rule fill:#6444bc,stroke:#ad94ff,color:#ffffff
+    classDef tool fill:#a81f54,stroke:#ff79aa,color:#ffffff
+    classDef output fill:#0b6f6a,stroke:#4addca,color:#ffffff
+```
 
 ## What you find here
 
