@@ -1,0 +1,13 @@
+pal f=01 i=03 m=33 s=22 v=23
+mmmmmmmmmmmmmmmmmmmmmmmm
+ssssssssssssssssssssssss
+ssssssssssssssssssssssss
+iiiiiiiiiiiiiiiiiiiiiiii
+vvvvvvvvvvvvvvvvvvvvvvvv
+iiiiiiiiiiiiiiiiiiiiiiii
+ffffffffffffffffffffffff
+iissiiiissiiiissiiiissii
+isvmsiisvmsiisvmsiisvmsi
+iissiiiissiiiissiiiissii
+ffffffffffffffffffffffff
+iiiiiiiiiiiiiiiiiiiiiiii

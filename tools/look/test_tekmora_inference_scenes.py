@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["fonttools==4.69.1", "pillow==13.0.0"]
 # ///
-"""Focused unit tests (positive, negative and boundary) for Tekmora kits qdo and gateway."""
+"""Registration, art and output checks for Tekmora product kits."""
 
 import copy
 from pathlib import Path
@@ -31,7 +31,13 @@ from test_tekmora_scenes import (
     with_raised_far,
 )
 
-INFERENCE_SCENES = (("qdo", "hopper"), ("gateway", "vault"))
+PRODUCT_SCENES = (
+    ("qdo", "qdo", "hopper"),
+    ("gateway", "gateway", "vault"),
+    ("xevisor", "XeVisor", "visor"),
+    ("actasig", "ActaSig", "seal"),
+    ("nodavia", "Nodavia", "chart"),
+)
 MIN_ERA_SHADES = (4, 8, 8)
 MIN_SILHOUETTE_DIFF = 0.22
 
@@ -152,8 +158,27 @@ def with_flat_hero(p, hero_name):
     return flat_proj
 
 
+def check_registration(p, slug, display_name):
+    """Keep the repository slug separate from the lettering on the hero."""
+    if p.name != slug or share.repository(p) != f"tekmora/{slug}":
+        raise LookError(f"{slug}: wrong repository registration")
+    if (p.lines or (p.name,)) != (display_name,):
+        raise LookError(f"{slug}: expected lettering {display_name}")
+
+
+def check_sign_set(signs):
+    """Require each size, crop and one-colour variant, including the platform-specific signs."""
+    suffixes = ("", "-round", *(f"-one-colour-on-{theme}" for theme, _ in marks.THEMES))
+    expected = {f"{size}{suffix}" for size in marks.SMALL + marks.LARGE for suffix in suffixes}
+    expected.update(marks.PLAIN)
+    expected.add(marks.MASKABLE[0])
+    missing = expected.difference(signs)
+    if missing:
+        raise LookError(f"missing signs: {sorted(missing)}")
+
+
 class TekmoraInferenceScenesTest(unittest.TestCase):
-    """Positive, negative and boundary verification for tekmora/qdo and tekmora/gateway."""
+    """Positive, negative and boundary verification for the Tekmora product scenes."""
 
     @classmethod
     def setUpClass(cls):
@@ -161,12 +186,12 @@ class TekmoraInferenceScenesTest(unittest.TestCase):
         cls.table = places.load_places()
 
     def test_exact_slugs_captions_and_distinct_silhouettes(self):
-        """tekmora/qdo and tekmora/gateway register exact slugs, distinct palettes, grounded marks and clean seams."""
+        """Check exact slugs, display names, distinct palettes, grounded marks and clean seams."""
         seen_accents, seen_inks, seen_tags = set(), set(), set()
-        for slug, hero_name in INFERENCE_SCENES:
+        for slug, display_name, hero_name in PRODUCT_SCENES:
             self.assertIn(slug, kit.PROJECTS)
             p = kit.load_project(slug)
-            self.assertEqual(share.repository(p), f"tekmora/{slug}")
+            check_registration(p, slug, display_name)
             with self.subTest(project=slug, check="project"):
                 check_tekmora_project(p, self.table)
             with self.subTest(project=slug, check="horizon"):
@@ -178,9 +203,9 @@ class TekmoraInferenceScenesTest(unittest.TestCase):
             seen_accents.add(p.accent)
             seen_inks.add(p.ink)
             seen_tags.add(p.tag)
-        self.assertEqual(len(seen_accents), 2)
-        self.assertEqual(len(seen_inks), 2)
-        self.assertEqual(len(seen_tags), 2)
+        self.assertEqual(len(seen_accents), len(PRODUCT_SCENES))
+        self.assertEqual(len(seen_inks), len(PRODUCT_SCENES))
+        self.assertEqual(len(seen_tags), len(PRODUCT_SCENES))
         check_avatar_silhouettes_distinct("qdo", "gateway")
 
     def test_shapes_and_marks_pass_palette_contrast_and_fill_checks(self):
@@ -188,9 +213,10 @@ class TekmoraInferenceScenesTest(unittest.TestCase):
         filled_signs = (*marks.PLAIN, marks.MASKABLE[0])
         with tempfile.TemporaryDirectory() as tmp:
             icon_path = Path(tmp) / "mark.png"
-            for slug, _ in INFERENCE_SCENES:
+            for slug, _, _ in PRODUCT_SCENES:
                 p = kit.load_project(slug)
                 rendered_signs = marks.files(p)
+                check_sign_set(rendered_signs)
                 for sign_name in filled_signs:
                     with self.subTest(project=slug, sign=sign_name):
                         icon_path.write_bytes(kit.render(rendered_signs[sign_name]))
@@ -200,6 +226,21 @@ class TekmoraInferenceScenesTest(unittest.TestCase):
                         ground = kit.scene(p, shape_name)
                         kit.check_old_side(p, shape_name, ground)
                         kit.check_text_clear(p, shape_name, ground)
+
+    def test_planted_misregistration_and_incomplete_sign_sets(self):
+        """Reject a swapped owner, lost display case and missing small, large or maskable outputs."""
+        misplaced = copy.copy(kit.load_project("xevisor"))
+        misplaced.org = "plurano"
+        with self.assertRaisesRegex(LookError, "wrong repository"):
+            check_registration(misplaced, "xevisor", "XeVisor")
+        unlabelled = copy.copy(kit.load_project("actasig"))
+        unlabelled.lines = ()
+        with self.assertRaisesRegex(LookError, "expected lettering ActaSig"):
+            check_registration(unlabelled, "actasig", "ActaSig")
+        signs = marks.files(kit.load_project("nodavia"))
+        for name in ("16", "32-round", "512-one-colour-on-dark", "github-500", marks.MASKABLE[0]):
+            with self.subTest(missing=name), self.assertRaisesRegex(LookError, f"missing signs: .*{name}"):
+                check_sign_set(signs.keys() - {name})
 
     def test_planted_far_sky_collisions_and_wrap_seams_across_all_pixel_eras(self):
         """Sky-coloured far terrain, horizon foot holes, wrap-seam cliffs and cross-era steps fail in eras 0..2."""

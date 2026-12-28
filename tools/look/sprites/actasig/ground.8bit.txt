@@ -1,0 +1,13 @@
+pal c=17 d=06 g=27 r=16 y=38
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+dddddddddddddddddddddddddddddddd
+rrrddddddddddddrrrrddddddddddddr
+rrrdccccccccccdrrrrdccccccccccdr
+rrrdcgggyygggcdrrrrdcgggyygggcdr
+rrrdccccccccccdrrrrdccccccccccdr
+rrrddddddddddddrrrrddddddddddddr
+gggggggggggggggggggggggggggggggg
+dddddddddddddddddddddddddddddddd

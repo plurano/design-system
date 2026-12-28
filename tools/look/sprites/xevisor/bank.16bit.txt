@@ -1,0 +1,9 @@
+pal a=#18c8c0 g=#e89838 i=#103058 k=#081830 m=#a8c8d8 s=#6088a0 t=#58f8e0 u=#088888 y=#f8e888
+.kkkkkkkk.
+.ktytatak.
+.kuiuiuik.
+.katatatk.
+.kuiuiuik.
+kkkkkkkkkk
+kmmsssgggk
+kkkkkkkkkk
