@@ -295,8 +295,8 @@ class Build(unittest.TestCase):
 
     def test_banner_of_this_repository_is_the_built_one(self):
         """the picture in README.md is the file that the command writes; a change of the kit renews it"""
-        banner = places.HERE.parents[1] / "docs" / "assets" / "design-system-readme-banner.svg"
-        drawn = shapes.draw(kit.load_project("design-system"), "readme").svg
+        banner = places.HERE.parents[1] / "docs" / "assets" / "lineamentum-readme-banner.svg"
+        drawn = shapes.draw(kit.load_project("lineamentum"), "readme").svg
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(kit, "render", return_value=b""):
             kit.write(Path(folder) / "readme", drawn)
             self.assertEqual(banner.read_bytes(), (Path(folder) / "readme.svg").read_bytes())
@@ -383,7 +383,7 @@ class Build(unittest.TestCase):
                 with self.subTest(project=name):
                     path.write_bytes(kit.render(marks.files(kit.load_project(name))[file]))
                     kit.check_filled(path)
-            p = copy.copy(kit.load_project("design-system"))
+            p = copy.copy(kit.load_project("lineamentum"))
             defs, body = p.sign()
             low = f'{defs}<clipPath id="low"><path d="M0-10H45V45H0z"/></clipPath>'
             p.sign = lambda: (low, f'<g clip-path="url(#low)">{body}</g>')

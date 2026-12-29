@@ -1,4 +1,4 @@
-# Paperclip Operating Rules (plurano/design-system)
+# Paperclip Operating Rules (plurano/lineamentum)
 
 ## Operating Contract
 

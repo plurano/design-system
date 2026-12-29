@@ -184,16 +184,16 @@ class SiteExternalLoadsTest(unittest.TestCase):
             (site / "assets").mkdir()
             (site / "index.html").write_text(
                 '<!doctype html><html><head>'
-                '<link rel="canonical" href="https://plurano.github.io/design-system/">'
-                '<link rel="stylesheet" href="stylesheets/design-system.css">'
+                '<link rel="canonical" href="https://plurano.github.io/lineamentum/">'
+                '<link rel="stylesheet" href="stylesheets/lineamentum.css">'
                 '<script type="module" src="javascripts/preview.js"></script>'
                 '</head><body>'
-                '<a href="https://github.com/plurano/design-system">Repository</a>'
+                '<a href="https://github.com/plurano/lineamentum">Repository</a>'
                 '<img src="assets/picture.svg" alt="Picture">'
                 "</body></html>",
                 encoding="utf-8",
             )
-            (site / "stylesheets" / "design-system.css").write_text(
+            (site / "stylesheets" / "lineamentum.css").write_text(
                 '/* Licence: https://scripts.sil.org/OFL */\n'
                 '@font-face { src: url("../assets/fonts/font.woff2") format("woff2"); }\n',
                 encoding="utf-8",
@@ -230,7 +230,7 @@ class SiteExternalLoadsTest(unittest.TestCase):
             f'<link rel="preload" as="image" imagesrcset="{"a.png 1x, " * 200}//cdn.example.com/b.png">',
             f'<img srcset="{"a.png 1x, " * 300}">',
             '<pre class="mermaid">flowchart TD; A-->B;</pre>',
-            '<a data-md-component="source" href="https://github.com/plurano/design-system">R</a>',
+            '<a data-md-component="source" href="https://github.com/plurano/lineamentum">R</a>',
         )
         for snippet in cases:
             with self.subTest(snippet=snippet), tempfile.TemporaryDirectory() as raw:
@@ -264,7 +264,7 @@ class SiteExternalLoadsTest(unittest.TestCase):
 
     def test_preview_grid_tracks_can_shrink_on_narrow_phones(self) -> None:
         """A fixed track floor pushed the specimen past the 320px viewport."""
-        css = (REPO_ROOT / "docs/stylesheets/design-system.css").read_text(encoding="utf-8")
+        css = (REPO_ROOT / "docs/stylesheets/lineamentum.css").read_text(encoding="utf-8")
         grids = [line.strip() for line in css.splitlines() if "repeat(auto-fit," in line]
         self.assertTrue(grids)
         for grid in grids:

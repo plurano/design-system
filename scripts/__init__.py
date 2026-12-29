@@ -1,1 +1,1 @@
-"""Site verification scripts for plurano/design-system."""
+"""Site verification scripts for plurano/lineamentum."""

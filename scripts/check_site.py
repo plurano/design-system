@@ -28,7 +28,7 @@ MAX_BRAND_LINES = 2_000
 MAX_SRCSET_ITEMS = 256
 SRCSET_URL = re.compile(r"[^,\t\n\f\r ]+[^\t\n\f\r ]*")
 MIN_CONTRAST_RATIO = 4.5
-DEFAULT_CANONICAL_PREFIX = "https://plurano.github.io/design-system/"
+DEFAULT_CANONICAL_PREFIX = "https://plurano.github.io/lineamentum/"
 
 HEX_RE = re.compile(r"^#[0-9A-F]{6}$")
 LEDGER_SUFFIX_RE = re.compile(r"\s*\(ledger:[^)]+\)\s*$")
@@ -166,7 +166,7 @@ def compare_single_brand(repo_root: Path, brand: dict[str, object]) -> list[str]
         return [f"{label}: missing source file {md_path}"]
     parsed = parse_brand_markdown(md_path)
     if "the private repository that holds this page" in str(parsed["raw_text"]):
-        errors.append(f"{md_path}: still describes design-system as a private repository")
+        errors.append(f"{md_path}: still describes lineamentum as a private repository")
     errors.extend(_compare_brand_intro_and_text(label, brand, parsed))
     errors.extend(_compare_brand_visual_and_entries(label, brand, parsed))
     return errors

@@ -10,7 +10,7 @@ Each organisation in the family has one decided light-mode accent and one decide
 
 ## Warm neutral preview surfaces and contrast
 
-The shared cross-repository neutral, semantic and component token scales are not released yet; they are tracked under [issue #4](https://github.com/plurano/design-system/issues/4) (accessibility baseline) and [issue #5](https://github.com/plurano/design-system/issues/5) (consolidating duplicated design tokens).
+The shared cross-repository neutral, semantic and component token scales are not released yet; they are tracked under [issue #4](https://github.com/plurano/lineamentum/issues/4) (accessibility baseline) and [issue #5](https://github.com/plurano/lineamentum/issues/5) (consolidating duplicated design tokens).
 
 To render and test the decided accents today without inventing a token release, this documentation site uses a warm neutral preview frame that holds **at least `4.5:1` WCAG 2.2 contrast** against every decided brand accent in both schemes:
 
