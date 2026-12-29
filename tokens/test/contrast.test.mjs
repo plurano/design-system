@@ -16,8 +16,9 @@ const TOKENS_ROOT = path.resolve(TEST_DIR, '..');
 const DIST_DIR = path.join(TOKENS_ROOT, 'dist');
 const TZ_CLI = path.join(TOKENS_ROOT, 'node_modules/@terrazzo/cli/bin/cli.js');
 
-// 20 WCAG 2.2 contrast pairs from packages/ui/src/presets/contrast.ts:
-// 14 text pairs (4.5:1, WCAG 1.4.3) and 6 non-text pairs (3:1, WCAG 1.4.11).
+// 22 WCAG 2.2 contrast pairs: 14 text pairs (4.5:1, WCAG 1.4.3) and 8 non-text
+// pairs (3:1, WCAG 1.4.11). 20 come from packages/ui/src/presets/contrast.ts; the
+// outline and the focus ring on the muted surface were added here.
 const SVELTESENTIO_PAIRS = [
   { fg: '--color-foreground', bg: '--color-background', min: 4.5 },
   { fg: '--color-foreground', bg: '--color-card', min: 4.5 },
@@ -37,6 +38,8 @@ const SVELTESENTIO_PAIRS = [
   { fg: '--color-input', bg: '--color-card', min: 3 },
   { fg: '--color-ring', bg: '--color-background', min: 3 },
   { fg: '--color-ring', bg: '--color-card', min: 3 },
+  { fg: '--color-ring', bg: '--color-muted', min: 3 },
+  { fg: '--color-input', bg: '--color-muted', min: 3 },
   { fg: '--color-brand', bg: '--color-background', min: 3, paletteOnly: true },
   { fg: '--color-primary', bg: '--color-background', min: 3 },
 ];
@@ -56,17 +59,9 @@ const CONCORDIA_PAIRS = [
   { fg: '--concordia-color-accent', bg: '--concordia-color-surface-raised', min: 3 },
 ];
 
-// Known shortfalls of the neutral theme tracked under issue 4.
-export const NEUTRAL_KNOWN_SHORTFALLS = [
-  { pair: '--color-muted-foreground/--color-muted', mode: 'light', ratio: 4.34 },
-  { pair: '--color-input/--color-background', mode: 'light', ratio: 1.26 },
-  { pair: '--color-input/--color-card', mode: 'light', ratio: 1.26 },
-  { pair: '--color-ring/--color-background', mode: 'light', ratio: 2.59 },
-  { pair: '--color-ring/--color-card', mode: 'light', ratio: 2.59 },
-  { pair: '--color-destructive-foreground/--color-destructive', mode: 'dark', ratio: 2.75 },
-  { pair: '--color-input/--color-background', mode: 'dark', ratio: 1.31 },
-  { pair: '--color-input/--color-card', mode: 'dark', ratio: 1.19 },
-];
+// Neutral-theme pairs that are allowed to fall short, with their ratio. None
+// today: the neutral theme meets WCAG 2.2 AA in light and dark modes.
+export const NEUTRAL_KNOWN_SHORTFALLS = [];
 
 /** Returns the unrounded WCAG contrast ratio; throws when a colour cannot be parsed. */
 function measureContrast(fgValue, bgValue) {
@@ -132,7 +127,7 @@ export function evaluateContrastAgainstBaseline(blocksByMode, pairs, knownShortf
   return failures;
 }
 
-test('violet-amber meets all 20 text (4.5) and non-text (3) contrast pairs in light and dark modes', () => {
+test('violet-amber meets all 22 text (4.5) and non-text (3) contrast pairs in light and dark modes', () => {
   const blocks = parseCssBlocks(fs.readFileSync(path.join(DIST_DIR, 'violet-amber.css'), 'utf8'));
   const failures = evaluateContrastAgainstBaseline(
     { light: blocks[':root'], dark: blocks['.dark'] },
@@ -148,7 +143,7 @@ test('concordia meets all 11 text (4.5) and non-text (3) contrast role pairs', (
   assert.deepEqual(failures, []);
 });
 
-test('neutral passes all non-shortfall pairs and matches the exact issue 4 shortfall list bidirectionally', () => {
+test('neutral meets every text (4.5) and non-text (3) contrast pair in light and dark modes', () => {
   const blocks = parseCssBlocks(fs.readFileSync(path.join(DIST_DIR, 'neutral.css'), 'utf8'));
   const semanticPairs = SVELTESENTIO_PAIRS.filter((p) => !p.paletteOnly);
   const failures = evaluateContrastAgainstBaseline(
@@ -183,25 +178,25 @@ function runTzMinContrastPair(tempDir, label, foreground, background) {
 test('experiment: Terrazzo a11y/min-contrast checks resolver default mode (light) but skips dark mode', () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tokens-a11y-'));
   try {
-    // neutral.destructive-foreground on neutral.destructive passes in light (4.71)
-    // and fails in dark (2.75); tz check only evaluates default light -> exits 0.
+    // neutral.primary on neutral.ring passes in light and fails in dark; no
+    // component uses this pair. tz check only evaluates default light -> exits 0.
     const darkOnly = runTzMinContrastPair(
       tempDir,
       'dark-only',
-      'neutral.destructive-foreground',
-      'neutral.destructive',
+      'neutral.primary',
+      'neutral.ring',
     );
     assert.equal(darkOnly.status, 0, darkOnly.stderr);
 
-    // neutral.muted-foreground on neutral.muted fails in default light (4.34) -> exits non-zero.
+    // neutral.border on neutral.background is decoration and fails as text -> exits non-zero.
     const lightFail = runTzMinContrastPair(
       tempDir,
       'light-fail',
-      'neutral.muted-foreground',
-      'neutral.muted',
+      'neutral.border',
+      'neutral.background',
     );
     assert.notEqual(lightFail.status, 0);
-    assert.match(`${lightFail.stdout}\n${lightFail.stderr}`, /expected 4\.5, got 4\.34/);
+    assert.match(`${lightFail.stdout}\n${lightFail.stderr}`, /expected 4\.5, got 1\.26/);
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
@@ -226,15 +221,11 @@ test('planted defect: contrast check fails on a new shortfall AND when a listed 
     true,
   );
 
-  // Planted defect 2: fix light --color-ring without removing it from NEUTRAL_KNOWN_SHORTFALLS.
-  const fixedRingLight = {
-    light: { ...blocks[':root'], '--color-ring': 'oklch(0.45 0 0)' },
-    dark: blocks['.dark'],
-  };
+  // Planted defect 2: keep a pair on the shortfall list after it was corrected.
   const staleListErrors = evaluateContrastAgainstBaseline(
-    fixedRingLight,
+    { light: blocks[':root'], dark: blocks['.dark'] },
     semanticPairs,
-    NEUTRAL_KNOWN_SHORTFALLS,
+    [{ pair: '--color-ring/--color-background', mode: 'light', ratio: 2.59 }],
   );
   assert.equal(
     staleListErrors.some((msg) =>

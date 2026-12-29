@@ -28,19 +28,11 @@ const PALETTE_NON_TEXT_PAIRS = [
   ['input', 'card'],
   ['ring', 'background'],
   ['ring', 'card'],
+  ['ring', 'muted'],
+  ['input', 'muted'],
   ['brand', 'background'],
   ['primary', 'background'],
 ];
-
-// Known neutral light-mode shortfalls tracked under issue 4; verified with
-// exact ratios and bidirectional checks in test/contrast.test.mjs.
-const NEUTRAL_LIGHT_SHORTFALLS = new Set([
-  'muted-foreground/muted',
-  'input/background',
-  'input/card',
-  'ring/background',
-  'ring/card',
-]);
 
 const NEUTRAL_EXTRA_PALETTE_KEYS = new Set([
   'brand',
@@ -49,20 +41,17 @@ const NEUTRAL_EXTRA_PALETTE_KEYS = new Set([
   'nav-active-foreground',
 ]);
 
-/**
- * Lists the contrast pairs of one theme for the min-contrast rule.
- * Skips every pair that names a skipped key or is listed in skipPairs.
- */
-function buildThemeContrastPairs(prefix, skipKeys, skipPairs) {
+/** Lists the contrast pairs of one theme for the min-contrast rule, without the skipped keys. */
+function buildThemeContrastPairs(prefix, skipKeys) {
   const pairs = [];
   for (const [fg, bg] of PALETTE_TEXT_PAIRS) {
-    if (skipKeys?.has(fg) || skipKeys?.has(bg) || skipPairs?.has(`${fg}/${bg}`)) {
+    if (skipKeys?.has(fg) || skipKeys?.has(bg)) {
       continue;
     }
     pairs.push({ foreground: `${prefix}.${fg}`, background: `${prefix}.${bg}` });
   }
   for (const [fg, bg] of PALETTE_NON_TEXT_PAIRS) {
-    if (skipKeys?.has(fg) || skipKeys?.has(bg) || skipPairs?.has(`${fg}/${bg}`)) {
+    if (skipKeys?.has(fg) || skipKeys?.has(bg)) {
       continue;
     }
     pairs.push({
@@ -89,11 +78,11 @@ function lightDarkPermutations() {
 }
 
 // Note: Terrazzo 2.11.0 runs a11y/min-contrast only on the resolver's default
-// permutation (mode: "light"); dark-mode pairs and issue-4 shortfall ratios
-// are verified across all permutations in test/contrast.test.mjs with culori.
+// permutation (mode: "light"); dark-mode pairs
+// are verified in test/contrast.test.mjs with culori.
 const PALETTE_MIN_CONTRAST_PAIRS = [
   ...buildThemeContrastPairs('violet-amber'),
-  ...buildThemeContrastPairs('neutral', NEUTRAL_EXTRA_PALETTE_KEYS, NEUTRAL_LIGHT_SHORTFALLS),
+  ...buildThemeContrastPairs('neutral', NEUTRAL_EXTRA_PALETTE_KEYS),
 ];
 
 export default defineConfig({
