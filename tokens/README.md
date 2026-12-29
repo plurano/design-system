@@ -10,7 +10,7 @@ Design tokens are the named values behind a look: colours, typeface stacks, focu
 - `src/` holds the tokens as JSON in the format of the Design Tokens Community Group (DTCG, 2025.10).
 - `dist/` holds the stylesheets and the typed JavaScript module built from them with Terrazzo 2.11.0.
 
-The values are the ones three projects use today, with five corrections listed below. [ADR 0001](../docs/adr/0001-design-token-source.md) explains the format and the tool.
+The values are the ones three projects use today, with five corrections listed below. [ADR 0001](https://github.com/plurano/lineamentum/blob/main/docs/adr/0001-design-token-source.md) explains the format and the tool.
 
 ## Contrast
 
@@ -30,26 +30,35 @@ Use `border` for decoration only. It is too faint to be the only sign of where a
 
 ## Status
 
-Nothing is published yet. No npm package is released, and `tokens/package.json` stays `"private": true` without a `name` field until the permanent package name is chosen.
+Nothing is released yet. The package is called `@lineamentum/tokens`; `"private": true` in `tokens/package.json` keeps it from being sent to npm by accident. [Releasing](https://github.com/plurano/lineamentum/blob/main/docs/guide/releasing.md) explains how a release will be made.
 
 ## Import a theme
 
-Import the built stylesheet for one colour theme from `tokens/dist/` in your application entry point or global stylesheet:
+Import the stylesheet for one colour theme in your global stylesheet:
 
 ```css
 /* Pick one theme stylesheet: neutral.css, violet-amber.css, concordia.css, or editorial.css. */
-@import "./dist/neutral.css";
+@import "@lineamentum/tokens/neutral.css";
 
 /* Optional: add per-interface sizing custom properties (--ui-*) scoped to [data-interface="..."]. */
-@import "./dist/interface.css";
+@import "@lineamentum/tokens/interface.css";
 ```
 
-- `dist/neutral.css` and `dist/violet-amber.css` set light `--color-*` custom properties on `:root` and dark overrides on `.dark`.
-- `dist/concordia.css` sets `--concordia-*` custom properties on `:root`, zeroes `--concordia-motion-duration` under `prefers-reduced-motion: reduce`, and maps focus-ring and border colours to CSS system keywords under `forced-colors: active`.
-- `dist/editorial.css` sets the editorial `--ink`, paper, accent, and `--font-*` custom properties on `:root`.
-- `dist/interface.css` sets `--ui-*` sizing custom properties on `[data-interface="desktop"]`, `[data-interface="10foot"]`, `[data-interface="handheld"]`, and `[data-interface="dashboard"]`.
+The package name works once the package is installed. In a checkout of this repository, use the same files from `tokens/dist/`.
 
-For JavaScript or TypeScript consumers such as `sveltesentio`, import `resolver` from `tokens/dist/index.js` (typed by `tokens/dist/index.d.ts`) and call `resolver.apply({ mode: "light" })` or `resolver.apply({ mode: "dark" })`.
+- `neutral.css` and `violet-amber.css` set light `--color-*` custom properties on `:root` and dark overrides on `.dark`.
+- `concordia.css` sets `--concordia-*` custom properties on `:root`, zeroes `--concordia-motion-duration` under `prefers-reduced-motion: reduce`, and maps focus-ring and border colours to CSS system keywords under `forced-colors: active`.
+- `editorial.css` sets the editorial `--ink`, paper, accent, and `--font-*` custom properties on `:root`.
+- `interface.css` sets `--ui-*` sizing custom properties on `[data-interface="desktop"]`, `[data-interface="10foot"]`, `[data-interface="handheld"]`, and `[data-interface="dashboard"]`.
+
+In JavaScript or TypeScript, read the values through `resolver`; the types come with the package:
+
+```js
+import { resolver } from "@lineamentum/tokens";
+
+const light = resolver.apply({ mode: "light" });
+const dark = resolver.apply({ mode: "dark" });
+```
 
 ## Add or change a token
 

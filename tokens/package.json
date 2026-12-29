@@ -1,18 +1,43 @@
 {
+  "name": "@lineamentum/tokens",
+  "version": "0.1.0",
+  "description": "Shared colours, typefaces and sizes for the Plurano, Tekmora and Vidiko projects, as CSS and JavaScript",
+  "license": "EUPL-1.2",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.14.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/plurano/lineamentum.git",
+    "directory": "tokens"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./*.css": "./dist/*.css"
+  },
   "scripts": {
     "build": "tz build && tz build -c \"$PWD/terrazzo.interface.config.mjs\" && tz build -c \"$PWD/terrazzo.concordia.config.mjs\" && tz build -c \"$PWD/terrazzo.editorial.config.mjs\"",
     "lint": "tz check && tz check -c \"$PWD/terrazzo.interface.config.mjs\" && tz check -c \"$PWD/terrazzo.concordia.config.mjs\" && tz check -c \"$PWD/terrazzo.editorial.config.mjs\"",
     "test": "node --test test/*.test.mjs"
   },
+  "dependencies": {
+    "@terrazzo/token-types": "2.11.0"
+  },
   "devDependencies": {
     "@terrazzo/cli": "2.11.0",
     "@terrazzo/plugin-css": "2.11.0",
     "@terrazzo/plugin-js": "2.11.0",
-    "@terrazzo/token-types": "2.11.0",
     "culori": "4.0.2",
-    "postcss": "8.5.35"
+    "postcss": "8.5.35",
+    "yaml": "2.9.1"
   }
 }

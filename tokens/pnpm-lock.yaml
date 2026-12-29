@@ -165,6 +165,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      '@terrazzo/token-types':
+        specifier: 2.11.0
+        version: 2.11.0
     devDependencies:
       '@terrazzo/cli':
         specifier: 2.11.0
@@ -175,15 +179,15 @@ importers:
       '@terrazzo/plugin-js':
         specifier: 2.11.0
         version: 2.11.0(@terrazzo/cli@2.11.0(esbuild@0.28.2))(@terrazzo/parser@2.11.0(yaml-to-momoa@0.1.0))
-      '@terrazzo/token-types':
-        specifier: 2.11.0
-        version: 2.11.0
       culori:
         specifier: 4.0.2
         version: 4.0.2
       postcss:
         specifier: 8.5.35
         version: 8.5.35
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
 
 packages:
 
