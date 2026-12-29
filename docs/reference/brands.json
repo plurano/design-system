@@ -3,13 +3,13 @@
   "notice": "Preview of decided values, not a released component.",
   "release_state": {
     "repository_visibility": "public",
-    "released_packages": 0,
+    "released_packages": 1,
     "repository_name": "lineamentum",
-    "milestone": "0.1.0",
-    "milestone_url": "https://github.com/plurano/lineamentum/milestone/3"
+    "milestone": "0.2.0",
+    "milestone_url": "https://github.com/plurano/lineamentum/milestone/4"
   },
   "preview_surfaces": {
-    "status": "documentation-site preview surface; shared token set open in issues #4 and #5",
+    "status": "documentation-site preview surface; not part of the released shared token set",
     "light": {
       "page": "#FCF9F6",
       "surface": "#F5EFEA",

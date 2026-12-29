@@ -63,7 +63,7 @@ The [documentation site](https://plurano.github.io/lineamentum/) has a short gui
 
 ## Status
 
-Nothing is released yet. The colours, the typefaces and the look of the pictures are decided, and the first projects have their pictures. The style files are in [`tokens/`](tokens/README.md), but not yet as a package you can install. Pictures for the other projects and a documentation theme are still to come.
+The style files are released as a package you can [download](https://github.com/plurano/lineamentum/releases/latest) and install; it is not on npm. The colours, the typefaces and the look of the pictures are decided, and the first projects have their pictures. The projects still have to switch to the package. Pictures for the other projects and a documentation theme are still to come.
 
 ## Contribute
 

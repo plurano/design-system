@@ -1,8 +1,8 @@
 # Get started
 
-`plurano/lineamentum` ([what the name means](name.md)) is a public repository with **no released package, token bundle, UI component or drawn logo mark yet**. Every released package waits on [milestone 0.1.0](status.md).
+`plurano/lineamentum` ([what the name means](name.md)) is a public repository. Its design tokens are [released](https://github.com/plurano/lineamentum/releases/latest) as a package with CSS files and a JavaScript module; [the package README](https://github.com/plurano/lineamentum/blob/main/tokens/README.md) shows how to install and import them. There is **no UI component or drawn logo mark yet**; the [status page](status.md) says what comes next.
 
-What you can use today is the decided brand record for the three sibling organisations — [Plurano](brand/plurano.md), [Tekmora](brand/tekmora.md) and [Vidiko](brand/vidiko.md) — together with the machine-readable data file [`reference/brands.json`](reference/brands.json) and the verification script `scripts/check_site.py`.
+You can also use the decided brand record for the three sibling organisations — [Plurano](brand/plurano.md), [Tekmora](brand/tekmora.md) and [Vidiko](brand/vidiko.md) — together with the machine-readable data file [`reference/brands.json`](reference/brands.json) and the verification script `scripts/check_site.py`.
 
 ## 1. Apply the decided Plurano values in CSS
 
@@ -29,7 +29,7 @@ For documentation or prototypes under Plurano (the library organisation), copy t
 ```
 
 !!! note "Preview surfaces vs shared tokens"
-    The accent values `#9C4221` and `#F07A48` and the `Plus Jakarta Sans` typeface are decided ledger records in [Plurano brand platform](brand/plurano.md). The warm neutral background and ink pairs above (`#FCF9F6` / `#1F1916` and `#161210` / `#F5EFEA`) are this documentation site's preview surfaces (`>= 4.5:1` WCAG 2.2 contrast); the shared cross-repository token set is open in [issue #4](https://github.com/plurano/lineamentum/issues/4) and [issue #5](https://github.com/plurano/lineamentum/issues/5).
+    The accent values `#9C4221` and `#F07A48` and the `Plus Jakarta Sans` typeface are decided ledger records in [Plurano brand platform](brand/plurano.md). The warm neutral background and ink pairs above (`#FCF9F6` / `#1F1916` and `#161210` / `#F5EFEA`) are this documentation site's preview surfaces (`>= 4.5:1` WCAG 2.2 contrast); they are not part of the released [shared token set](https://github.com/plurano/lineamentum/blob/main/tokens/README.md).
 
 For Tekmora and Vidiko accent pairs, see [Colours](guide/colours.md) and the [Reference table](reference/index.md).
 

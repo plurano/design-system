@@ -10,13 +10,13 @@ hide:
 
 <div class="ds-hero__intro" markdown>
 
-<p class="ds-hero__eyebrow">Nothing released yet</p>
+<p class="ds-hero__eyebrow">Design tokens released</p>
 
 # Lineamentum
 
 The design system of Plurano, Tekmora and Vidiko: the colours and typefaces their projects share, in one place.
 
-If you build a page or an app for one of these projects, take the values from here, so that it looks like the others and stays readable in light and dark. Today you can copy the values. Ready-made packages and components [come later](status.md).
+If you build a page or an app for one of these projects, take the values from here, so that it looks like the others and stays readable in light and dark. You can copy the brand colours and typefaces from these pages. The shared app themes are [a package you can install](https://github.com/plurano/lineamentum/releases/latest); the brand colours are not in it. Ready-made components [come later](status.md).
 
 [Get started](start.md){ .md-button .md-button--primary }
 [Reference values](reference/index.md){ .md-button }
@@ -54,7 +54,7 @@ The Plurano values, ready to copy
 1. [Use what works today](start.md): copy the CSS values into your project.
 2. [Check the colour pairs](guide/colours.md): see which accent colour is readable on which background.
 3. [Inspect the typography](guide/type.md): see the typefaces and how to serve them from your own site.
-4. [See what is planned](status.md): what exists today and what is missing for the first release.
+4. [See what is planned](status.md): what exists today and what comes next.
 
 </div>
 

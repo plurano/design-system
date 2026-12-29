@@ -10,9 +10,9 @@ Each organisation in the family has one decided light-mode accent and one decide
 
 ## Warm neutral preview surfaces and contrast
 
-The shared cross-repository neutral, semantic and component token scales are not released yet; they are tracked under [issue #4](https://github.com/plurano/lineamentum/issues/4) (accessibility baseline) and [issue #5](https://github.com/plurano/lineamentum/issues/5) (consolidating duplicated design tokens).
+The shared themes for the projects are released as the [design token package](https://github.com/plurano/lineamentum/blob/main/tokens/README.md). The accents of the three organisations on this page are not in it.
 
-To render and test the decided accents today without inventing a token release, this documentation site uses a warm neutral preview frame that holds **at least `4.5:1` WCAG 2.2 contrast** against every decided brand accent in both schemes:
+To render and test the decided accents, this documentation site uses a warm neutral preview frame that holds **at least `4.5:1` WCAG 2.2 contrast** against every decided brand accent in both schemes:
 
 - **Light preview surfaces**: page `#FCF9F6`, panel `#F5EFEA`, card `#FFFFFF`, primary ink `#1F1916`, secondary ink `#574B44`, solid accent label `#FFFFFF`.
 - **Dark preview surfaces**: page `#161210`, panel `#211B18`, card `#1C1714`, primary ink `#F5EFEA`, secondary ink `#C9BDB5`, solid accent label `#161210`.

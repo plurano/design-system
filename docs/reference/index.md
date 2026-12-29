@@ -35,6 +35,5 @@ Wordmarks are used across all three organisations today; none of the three geome
 
 ## Open items (not decided or not released yet)
 
-- **Shared token set and accessibility baseline**: open in [issue #4](https://github.com/plurano/lineamentum/issues/4) and [issue #5](https://github.com/plurano/lineamentum/issues/5).
 - **Per-organisation token packages, components and drawn marks**: open in [issue #2](https://github.com/plurano/lineamentum/issues/2).
-- **Trademark policy**: names and marks are excluded from EUPL-1.2; the trademark policy ships with the first release unit.
+- **Trademark policy**: names and marks are excluded from EUPL-1.2; the trademark policy is still open.
