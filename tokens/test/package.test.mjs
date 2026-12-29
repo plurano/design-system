@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { Scalar, parse, parseDocument, stringify } from 'yaml';
 import { REPO_ROOT, TOKENS_ROOT } from './lib/paths.mjs';
 
 const MAX_EXPORT_ENTRIES = 64;
@@ -350,40 +351,272 @@ test('planted defect: buildPnpmPackInvocation rejects cmd.exe metacharacters and
 });
 
 const WORKFLOWS = path.join(REPO_ROOT, '.github', 'workflows');
-const TAG_ONLY = "    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')";
-const WRITE_RIGHT = /^\s*(?:permissions:\s*write-all|(?!#)[\w-]+:\s*write)\b/m;
+const TAG_ONLY_IF = "github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')";
+const MAX_WORKFLOW_JOBS = 256;
+const MAX_PERMISSION_SCOPES = 64;
+const MAX_NON_STRING_CASES = 8;
+const WORKFLOW_PARSE_OPTS = {
+  logLevel: 'error',
+  merge: false,
+  strict: true,
+  stringKeys: true,
+  uniqueKeys: true,
+};
 
-// Names every job of the release workflow, or its head, that holds a write
-// right without being limited to a version tag push.
+/** Parses a workflow YAML string into `Map`s; throws on YAML errors, duplicate keys or missing `jobs`. */
+function parseWorkflowYaml(workflow) {
+  if (typeof workflow !== 'string') {
+    throw new Error('Workflow YAML must be a string');
+  }
+  const doc = parseDocument(workflow, WORKFLOW_PARSE_OPTS);
+  if (doc.errors.length > 0) {
+    throw new Error(`Invalid workflow YAML: ${doc.errors[0].message}`);
+  }
+  let root;
+  try {
+    root = doc.toJS({ mapAsMap: true });
+  } catch (err) {
+    throw new Error(`Invalid workflow YAML: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  if (!(root instanceof Map)) {
+    throw new Error('Workflow YAML root must be a mapping');
+  }
+  const jobs = root.get('jobs');
+  if (!(jobs instanceof Map)) {
+    throw new Error('Workflow YAML must define a jobs mapping');
+  }
+  const jobEntries = Array.from(jobs.entries());
+  if (jobEntries.length > MAX_WORKFLOW_JOBS) {
+    throw new Error(`Workflow exceeds ${MAX_WORKFLOW_JOBS} jobs (${jobEntries.length})`);
+  }
+  for (let i = 0; i < MAX_WORKFLOW_JOBS && i < jobEntries.length; i++) {
+    const [jobName, job] = jobEntries[i];
+    if (!(job instanceof Map)) {
+      throw new Error(`Workflow job "${jobName}" must be a mapping`);
+    }
+  }
+  return { root, jobs, jobEntries };
+}
+
+/** Returns true only when `permissions` is `'read-all'` or a mapping of `'read'`/`'none'` values. */
+function isSafePermissions(permissions) {
+  if (permissions === 'read-all') {
+    return true;
+  }
+  if (!(permissions instanceof Map)) {
+    return false;
+  }
+  const values = Array.from(permissions.values());
+  if (values.length > MAX_PERMISSION_SCOPES) {
+    throw new Error(`Permissions block exceeds ${MAX_PERMISSION_SCOPES} scopes (${values.length})`);
+  }
+  for (let i = 0; i < MAX_PERMISSION_SCOPES && i < values.length; i++) {
+    if (values[i] !== 'read' && values[i] !== 'none') {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** Names `head` or any job in a workflow YAML string that holds non-read rights without the exact version-tag guard. */
 export function findUnguardedRights(workflow) {
-  const [head, jobs = ''] = workflow.split(/^jobs:\n/m);
-  const blocks = jobs.split(/^(?= {2}[\w-]+:\n)/m).filter((b) => /^ {2}[\w-]+:\n/.test(b));
-  const found = WRITE_RIGHT.test(head) ? ['head'] : [];
-  for (const block of blocks) {
-    if (WRITE_RIGHT.test(block) && !block.split('\n').includes(TAG_ONLY)) {
-      found.push(block.trimStart().split(':')[0]);
+  const { root, jobEntries } = parseWorkflowYaml(workflow);
+  const found = root.has('permissions') && isSafePermissions(root.get('permissions'))
+    ? []
+    : ['head'];
+  for (let i = 0; i < MAX_WORKFLOW_JOBS && i < jobEntries.length; i++) {
+    const [jobName, job] = jobEntries[i];
+    if (!job.has('permissions')) {
+      continue;
+    }
+    if (!isSafePermissions(job.get('permissions')) && job.get('if') !== TAG_ONLY_IF) {
+      found.push(jobName);
     }
   }
   return found;
 }
 
+/** Names `head` or any job in a workflow YAML string that declares a `permissions` key. */
+function findDeclaredPermissions(workflow) {
+  const { root, jobEntries } = parseWorkflowYaml(workflow);
+  const declared = root.has('permissions') ? ['head'] : [];
+  for (let i = 0; i < MAX_WORKFLOW_JOBS && i < jobEntries.length; i++) {
+    const [jobName, job] = jobEntries[i];
+    if (job.has('permissions')) {
+      declared.push(jobName);
+    }
+  }
+  return declared;
+}
+
+/** Clones a workflow through `yaml` parse/stringify, applies `mutate`, and asserts the output changed. */
+function mutateWorkflowObject(workflow, mutate) {
+  const baseline = stringify(parse(workflow, WORKFLOW_PARSE_OPTS));
+  const clone = parse(workflow, WORKFLOW_PARSE_OPTS);
+  mutate(clone);
+  const updated = stringify(clone);
+  assert.notEqual(updated, baseline, 'Expected planted object mutation to change workflow YAML');
+  return updated;
+}
+
+/** Clones a workflow `Document`, applies `mutate`, and asserts the serialized YAML text changed. */
+function mutateWorkflowDocument(workflow, mutate) {
+  const baseline = parseDocument(workflow, WORKFLOW_PARSE_OPTS).toString();
+  const doc = parseDocument(workflow, WORKFLOW_PARSE_OPTS);
+  mutate(doc);
+  const updated = doc.toString();
+  assert.notEqual(updated, baseline, 'Expected planted document mutation to change workflow YAML');
+  return updated;
+}
+
 test('only version tags get signing or write rights in the release workflow', () => {
   const release = fs.readFileSync(path.join(WORKFLOWS, 'release.yml'), 'utf8');
   const builder = fs.readFileSync(path.join(WORKFLOWS, 'release-build.yml'), 'utf8');
-  assert.match(release, /^ {6}id-token: write$/m);
+  const { jobs } = parseWorkflowYaml(release);
+  const buildPermissions = jobs.get('build')?.get('permissions');
+  assert.equal(buildPermissions instanceof Map, true, 'Expected build job permissions mapping');
+  assert.equal(buildPermissions.get('id-token'), 'write');
+  assert.equal(buildPermissions.get('attestations'), 'write');
   assert.deepEqual(findUnguardedRights(release), []);
-  assert.doesNotMatch(builder, /^\s*permissions:/m, 'the builder takes its rights from the caller');
+  assert.deepEqual(
+    findDeclaredPermissions(builder),
+    [],
+    'the builder takes its rights from the caller',
+  );
+
+  const readAllInherited = mutateWorkflowObject(release, (doc) => {
+    doc.permissions = 'read-all';
+    delete doc.jobs['dry-run'].permissions;
+  });
+  assert.deepEqual(findUnguardedRights(readAllInherited), []);
+
+  const emptyAndNone = mutateWorkflowObject(release, (doc) => {
+    doc.permissions = {};
+    doc.jobs['dry-run'].permissions = { contents: 'read', actions: 'none' };
+  });
+  assert.deepEqual(findUnguardedRights(emptyAndNone), []);
 });
 
 test('planted defect: a write right outside a version tag job is named', () => {
   const release = fs.readFileSync(path.join(WORKFLOWS, 'release.yml'), 'utf8');
-  assert.deepEqual(findUnguardedRights(release.replaceAll(`${TAG_ONLY}\n`, '')), ['build', 'draft']);
-  assert.deepEqual(
-    findUnguardedRights(release.replace('      contents: read\n', '      contents: read\n      id-token: write\n')),
-    ['dry-run'],
+  const noTagGuard = mutateWorkflowObject(release, (doc) => {
+    delete doc.jobs.build.if;
+    delete doc.jobs.draft.if;
+  });
+  assert.deepEqual(findUnguardedRights(noTagGuard), ['build', 'draft']);
+
+  const dryRunIdToken = mutateWorkflowObject(release, (doc) => {
+    doc.jobs['dry-run'].permissions['id-token'] = 'write';
+  });
+  assert.deepEqual(findUnguardedRights(dryRunIdToken), ['dry-run']);
+
+  const flowDryRun = mutateWorkflowDocument(release, (doc) => {
+    doc.setIn(
+      ['jobs', 'dry-run', 'permissions'],
+      doc.createNode({ contents: 'write' }, { flow: true }),
+    );
+  });
+  assert.match(flowDryRun, /permissions: \{ contents: write \}/);
+  assert.deepEqual(findUnguardedRights(flowDryRun), ['dry-run']);
+
+  const quotedWrite = mutateWorkflowDocument(release, (doc) => {
+    const quoted = new Scalar('write');
+    quoted.type = Scalar.QUOTE_DOUBLE;
+    doc.setIn(['jobs', 'dry-run', 'permissions', 'contents'], quoted);
+  });
+  assert.match(quotedWrite, /contents: "write"/);
+  assert.deepEqual(findUnguardedRights(quotedWrite), ['dry-run']);
+
+  const headWriteAll = mutateWorkflowObject(release, (doc) => {
+    doc.permissions = 'write-all';
+  });
+  assert.deepEqual(findUnguardedRights(headWriteAll), ['head']);
+
+  const headMissing = mutateWorkflowObject(release, (doc) => {
+    delete doc.permissions;
+  });
+  assert.deepEqual(findUnguardedRights(headMissing), ['head']);
+
+  const headAndJobMissing = mutateWorkflowObject(release, (doc) => {
+    delete doc.permissions;
+    delete doc.jobs['dry-run'].permissions;
+  });
+  assert.deepEqual(findUnguardedRights(headAndJobMissing), ['head']);
+});
+
+test('planted defect: non-allow-listed permission values and altered if guards are named', () => {
+  const release = fs.readFileSync(path.join(WORKFLOWS, 'release.yml'), 'utf8');
+  const unknownWord = mutateWorkflowObject(release, (doc) => {
+    doc.jobs['dry-run'].permissions.contents = 'admin';
+  });
+  assert.deepEqual(findUnguardedRights(unknownWord), ['dry-run']);
+
+  const nonStringValues = [1, null, ['read']];
+  for (let i = 0; i < MAX_NON_STRING_CASES && i < nonStringValues.length; i++) {
+    const badPerm = mutateWorkflowObject(release, (doc) => {
+      doc.jobs['dry-run'].permissions.contents = nonStringValues[i];
+    });
+    assert.deepEqual(findUnguardedRights(badPerm), ['dry-run']);
+  }
+
+  const widenedIf = mutateWorkflowObject(release, (doc) => {
+    doc.jobs.build.if = `${doc.jobs.build.if} || true`;
+  });
+  assert.deepEqual(findUnguardedRights(widenedIf), ['build']);
+
+  const wrappedIf = mutateWorkflowObject(release, (doc) => {
+    doc.jobs.build.if = `\${{ ${doc.jobs.build.if} }}`;
+  });
+  assert.deepEqual(findUnguardedRights(wrappedIf), ['build']);
+});
+
+test('planted defect: CRLF workflows, duplicate keys, missing jobs and builder permissions are caught', () => {
+  const release = fs.readFileSync(path.join(WORKFLOWS, 'release.yml'), 'utf8');
+  const builder = fs.readFileSync(path.join(WORKFLOWS, 'release-build.yml'), 'utf8');
+  const lfRelease = release.replaceAll('\r\n', '\n');
+  const crlfRelease = lfRelease.replaceAll('\n', '\r\n');
+  assert.notEqual(crlfRelease, lfRelease);
+  assert.equal(/[^\r]\n/.test(crlfRelease), false);
+  assert.deepEqual(findUnguardedRights(crlfRelease), []);
+
+  const lfDryRunWrite = mutateWorkflowObject(release, (doc) => {
+    doc.jobs['dry-run'].permissions['id-token'] = 'write';
+  }).replaceAll('\r\n', '\n');
+  const crlfDryRunWrite = lfDryRunWrite.replaceAll('\n', '\r\n');
+  assert.notEqual(crlfDryRunWrite, crlfRelease);
+  assert.equal(/[^\r]\n/.test(crlfDryRunWrite), false);
+  assert.deepEqual(findUnguardedRights(crlfDryRunWrite), ['dry-run']);
+
+  const duplicateKey = lfRelease.replace(
+    'permissions:\n  contents: read\n',
+    'permissions:\n  contents: write\n  contents: read\n',
   );
-  assert.deepEqual(
-    findUnguardedRights(release.replace('permissions:\n  contents: read', 'permissions: write-all')),
-    ['head'],
+  assert.notEqual(duplicateKey, lfRelease);
+  assert.throws(() => findUnguardedRights(duplicateKey), /Invalid workflow YAML|unique/i);
+
+  const duplicateFlowKey = lfRelease.replace(
+    'permissions:\n  contents: read\n',
+    'permissions: { contents: write, contents: read }\n',
   );
+  assert.notEqual(duplicateFlowKey, lfRelease);
+  assert.throws(() => findUnguardedRights(duplicateFlowKey), /Invalid workflow YAML|unique/i);
+
+  const missingJobs = mutateWorkflowObject(release, (doc) => {
+    delete doc.jobs;
+  });
+  assert.throws(() => findUnguardedRights(missingJobs), /jobs mapping/);
+
+  const brokenYaml = `${lfRelease}\npermissions: [\n`;
+  assert.notEqual(brokenYaml, lfRelease);
+  assert.throws(() => findUnguardedRights(brokenYaml), /Invalid workflow YAML/);
+
+  const builderHeadPerms = mutateWorkflowObject(builder, (doc) => {
+    doc.permissions = { contents: 'read' };
+  });
+  assert.deepEqual(findDeclaredPermissions(builderHeadPerms), ['head']);
+
+  const builderJobPerms = mutateWorkflowObject(builder, (doc) => {
+    doc.jobs.build.permissions = { contents: 'read' };
+  });
+  assert.deepEqual(findDeclaredPermissions(builderJobPerms), ['build']);
 });
