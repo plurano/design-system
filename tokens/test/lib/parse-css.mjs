@@ -50,7 +50,8 @@ export function normalizeCssValue(propName, value) {
   }
   const scalar = value.match(SCALAR);
   if (scalar !== null) {
-    return `${Number(scalar[1])}${scalar[2] ?? ''}`;
+    // Without a unit `1` is an integer in CSS and `1.0` is not, so the spelling stays.
+    return scalar[2] === undefined ? value : `${Number(scalar[1])}${scalar[2]}`;
   }
   const oklch = value.match(OKLCH);
   if (oklch !== null) {
@@ -65,13 +66,13 @@ export function normalizeCssValue(propName, value) {
 }
 
 /**
- * Throws when PostCSS kept anything but whitespace and semicolons beside a node.
- * PostCSS drops comments and hacks from the clean fields and leaves them only in `raws`.
+ * Throws when PostCSS kept anything but whitespace beside a node. PostCSS drops
+ * comments, hacks and stray semicolons from the clean fields and leaves them only in `raws`.
  */
 function assertPlainRaws(node) {
   for (const [name, raw] of Object.entries(node.raws)) {
     const text = node.type === 'decl' && name === 'between' ? raw.replace(/^:/, '') : raw;
-    if (typeof text !== 'boolean' && !/^[ \t\n\f\r;]*$/.test(typeof text === 'string' ? text : 'object')) {
+    if (typeof text !== 'boolean' && !/^[ \t\n\f\r]*$/.test(typeof text === 'string' ? text : 'object')) {
       throw new Error(`Unsupported CSS text beside "${node.toString().slice(0, 80)}"`);
     }
   }
@@ -79,7 +80,7 @@ function assertPlainRaws(node) {
 
 /** Checks one declaration and adds it to the declarations of its block. */
 function recordDeclaration(decls, node, blockKey) {
-  if (node.type !== 'decl' || !PROPERTY.test(node.prop) || !node.raws.between.startsWith(':')) {
+  if (node.type !== 'decl' || !PROPERTY.test(node.prop)) {
     throw new Error(`Malformed CSS declaration "${node.toString()}" in "${blockKey}"`);
   }
   assertPlainRaws(node);
@@ -105,7 +106,9 @@ function recordRule(blocks, rule, keyPrefix) {
   }
   const decls = {};
   for (const node of rule.nodes) {
-    if (node.type !== 'comment') {
+    if (node.type === 'comment') {
+      assertPlainRaws(node);
+    } else {
       recordDeclaration(decls, node, blockKey);
     }
   }
@@ -122,15 +125,25 @@ function recordRule(blocks, rule, keyPrefix) {
  */
 export function parseCssBlocks(cssText) {
   const blocks = {};
-  for (const node of postcss.parse(cssText).nodes) {
+  const root = postcss.parse(cssText);
+  assertPlainRaws(root);
+  for (const node of root.nodes) {
     if (node.type === 'comment') {
+      assertPlainRaws(node);
       continue;
     }
     if (node.type !== 'atrule') {
       recordRule(blocks, node, '');
       continue;
     }
-    const rules = (node.nodes ?? []).filter((child) => child.type !== 'comment');
+    const rules = [];
+    for (const child of node.nodes ?? []) {
+      if (child.type === 'comment') {
+        assertPlainRaws(child);
+      } else {
+        rules.push(child);
+      }
+    }
     if (node.name !== 'media' || !MEDIA_PARAMS.test(node.params) || rules.length === 0) {
       throw new Error(`Unsupported CSS block "${node.toString().slice(0, 80)}"`);
     }

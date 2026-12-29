@@ -366,6 +366,35 @@ test('planted defect: anything but one colon between property and value throws',
   }
 });
 
+test('planted defect: a semicolon that no declaration needs throws', () => {
+  const ink = '--ink: #17231b;';
+  const media = '@media (forced-colors: active)';
+  const sheets = [
+    `:root { ${ink} }; .dark { ${ink} }`,
+    `:root { ${ink} }; ${media} { :root { ${ink} } }`,
+    `; :root { ${ink} }`,
+    `; /* c */ :root { ${ink} }`,
+    `${media} { ; :root { ${ink} } }`,
+    `${media} { ; /* c */ :root { ${ink} } }`,
+    `${media} { :root { ${ink} }; }`,
+    `:root { ${ink}; }`,
+    `:root { ; /* c */ ${ink} }`,
+    `:root { ${ink} } ;`,
+    `:root { ${ink} } /* c */ ;`,
+  ];
+  for (const css of sheets) {
+    assert.throws(() => parseCssBlocks(css), /Unsupported CSS text/, css);
+  }
+});
+
+test('planted defect: an integer written as a decimal reports different', () => {
+  const css = (value) => parseCssBlocks(`:root { --scale: ${value}; }`);
+  assert.deepEqual(
+    compareCssBlocks(css('1'), css('1.0')).different.map((d) => d.key),
+    [':root --scale'],
+  );
+});
+
 test('planted defect: a block outside the forms of the token files throws', () => {
   const ink = '{ --ink: #17231b; }';
   const media = '@media (forced-colors: active)';
