@@ -156,19 +156,24 @@ def is_collapsed_outline_row(row, pal, darkest):
     return len(opaque) >= 4 and all(col == darkest for col in opaque)
 
 
-def check_prop_shading(p):
-    """Every foreground prop sprite in all pixel eras must have multi-tone interior shading without collapsed caps."""
-    prop_names = sorted({name for _, name, _ in (*p.items, *p.more)})
-    for prop in prop_names:
+def prop_sprites(p):
+    """Yield (prop, era, sprite, used_colours) for every distinct foreground prop across pixel eras 0..2."""
+    for prop in sorted({name for _, name, _ in (*p.items, *p.more)}):
         for era in range(3):
             sp = p.sp(prop, era)
             used = {sp.pal[ch] for row in sp.rows for ch in row if ch != "."}
-            if len(used) < 3:
-                raise LookError(f"{p.name}/{prop} era {era}: expected >=3 shaded colours, got {len(used)}")
-            darkest = min(used, key=lambda col: kit.light(ImageColor.getrgb(col)))
-            flags = [is_collapsed_outline_row(row, sp.pal, darkest) for row in sp.rows]
-            if any(a and b for a, b in zip(flags, flags[1:])):
-                raise LookError(f"{p.name}/{prop} era {era}: consecutive outline-only rows indicate stroke collapse")
+            yield prop, era, sp, used
+
+
+def check_prop_shading(p):
+    """Every foreground prop sprite in all pixel eras must have multi-tone interior shading without collapsed caps."""
+    for prop, era, sp, used in prop_sprites(p):
+        if len(used) < 3:
+            raise LookError(f"{p.name}/{prop} era {era}: expected >=3 shaded colours, got {len(used)}")
+        darkest = min(used, key=lambda col: kit.light(ImageColor.getrgb(col)))
+        flags = [is_collapsed_outline_row(row, sp.pal, darkest) for row in sp.rows]
+        if any(a and b for a, b in zip(flags, flags[1:])):
+            raise LookError(f"{p.name}/{prop} era {era}: consecutive outline-only rows indicate stroke collapse")
 
 
 def check_mark16_detail(p):
@@ -264,6 +269,27 @@ def check_tekmora_project(p, table):
             marks.check_sign(p.name, place)
 
 
+def check_shapes_and_marks(case, slugs, check_signs=None):
+    """Verify filled square/maskable marks, retro palette and WCAG text clearance across all shapes for slugs."""
+    filled_signs = (*marks.PLAIN, marks.MASKABLE[0])
+    with tempfile.TemporaryDirectory() as tmp:
+        icon_path = Path(tmp) / "mark.png"
+        for slug in slugs:
+            p = kit.load_project(slug)
+            rendered_signs = marks.files(p)
+            if check_signs is not None:
+                check_signs(rendered_signs)
+            for sign_name in filled_signs:
+                with case.subTest(project=slug, sign=sign_name):
+                    icon_path.write_bytes(kit.render(rendered_signs[sign_name]))
+                    kit.check_filled(icon_path)
+            for shape_name in shapes.SHAPES:
+                with case.subTest(project=slug, shape=shape_name):
+                    ground = kit.scene(p, shape_name)
+                    kit.check_old_side(p, shape_name, ground)
+                    kit.check_text_clear(p, shape_name, ground)
+
+
 class TekmoraScenesTest(unittest.TestCase):
     """Positive, negative and boundary verification for imago, nucleus and Aegis-OS."""
 
@@ -293,21 +319,7 @@ class TekmoraScenesTest(unittest.TestCase):
 
     def test_all_shapes_and_marks_pass_palette_contrast_and_fill_checks(self):
         """Every shape passes retro palette and WCAG text clearance; square and maskable marks fill edges."""
-        filled_signs = (*marks.PLAIN, marks.MASKABLE[0])
-        with tempfile.TemporaryDirectory() as tmp:
-            icon_path = Path(tmp) / "mark.png"
-            for slug in TEKMORA_SCENES:
-                p = kit.load_project(slug)
-                rendered_signs = marks.files(p)
-                for sign_name in filled_signs:
-                    with self.subTest(project=slug, sign=sign_name):
-                        icon_path.write_bytes(kit.render(rendered_signs[sign_name]))
-                        kit.check_filled(icon_path)
-                for shape_name in shapes.SHAPES:
-                    with self.subTest(project=slug, shape=shape_name):
-                        ground = kit.scene(p, shape_name)
-                        kit.check_old_side(p, shape_name, ground)
-                        kit.check_text_clear(p, shape_name, ground)
+        check_shapes_and_marks(self, TEKMORA_SCENES)
 
     def test_far_ground_continuity_permits_leading_sky_and_refuses_floating_silhouettes(self):
         """Leading sky-only rows pass; sky-coloured gaps below terrain start or floating islands fail closed."""
