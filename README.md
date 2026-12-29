@@ -74,7 +74,7 @@ The code is under the EUPL-1.2, see [LICENSE](LICENSE). The licence does not cov
 
 ## Name
 
-*Lineamentum* is Latin for a drawn line or an outline, from *linea*, a line. This repository draws the outline that every project then fills in: the colours, the type and the shape of the pictures. It is said lin-ee-ah-MEN-tum. More on the [name page](docs/name.md).
+*Lineamentum* is Latin for a drawn line or an outline, from *linea*, a line. This repository draws the outline that every project then fills in: the colours, the type and the shape of the pictures. It is said lin-ee-ah-MEN-tum. The word is in [Wiktionary](https://en.wiktionary.org/wiki/lineamentum#Latin); more on the [name page](docs/name.md).
 
 ## Governance
 

@@ -3,7 +3,7 @@
 ## True status today
 
 - **Repository visibility**: public (`https://github.com/plurano/lineamentum`).
-- **Repository name**: `lineamentum`, final since 2026-12-29 ([what it means](name.md)). The repository was called `design-system` before; old repository links are forwarded.
+- **Repository name**: `lineamentum`, final since 2026-12-29 ([what it means](name.md)).
 - **Releases and packages**: **nothing is released yet**. There is no release tag, no published package, no tokens package and no UI component library yet.
 - **Marks and trademark policy**: wordmarks are used now. The mark concepts (*Compages*, *Horos*, *Raster*) are decided in text only and are not drawn yet. Names and marks are excluded from the repository's EUPL-1.2 code licence, and the trademark policy is still open.
 - **What is live today**:
