@@ -12,6 +12,7 @@ import { REPO_ROOT, TOKENS_ROOT } from './lib/paths.mjs';
 const MAX_EXPORT_ENTRIES = 64;
 const WIN32_SAFE_ARG_RE = /^[-\p{L}\p{N}_./\\:~+()[\]'@#$=, ]+$/u;
 
+/** Quotes one argument for cmd.exe; throws on characters cmd.exe would interpret. */
 export function quoteWin32CmdArg(arg) {
   if (typeof arg !== 'string' || arg.length === 0 || !WIN32_SAFE_ARG_RE.test(arg)) {
     throw new Error(`Unsafe Windows cmd.exe argument: ${String(arg)}`);
@@ -20,6 +21,7 @@ export function quoteWin32CmdArg(arg) {
   return `"${escaped}"`;
 }
 
+/** Returns the `pnpm pack` call; Windows needs a shell to start `pnpm.cmd`. */
 export function buildPnpmPackInvocation(packDest, platform = process.platform) {
   if (platform === 'win32') {
     const command = [
@@ -51,6 +53,7 @@ function readTarEntries(tgzPath) {
     .sort();
 }
 
+/** Lists every file path named in the exports field, including nested conditions. */
 function collectExportTargets(exportsField) {
   if (!exportsField || typeof exportsField !== 'object') {
     return { targets: [], errors: ['missing package.json exports object'] };
@@ -76,6 +79,7 @@ function collectExportTargets(exportsField) {
   return { targets, errors };
 }
 
+/** Lists the packed files that a `*` export matches; the star does not cross a folder. */
 function matchWildcardFiles(patternRel, packedFiles) {
   const starIdx = patternRel.indexOf('*');
   const prefix = patternRel.slice(0, starIdx);
@@ -93,6 +97,7 @@ function matchWildcardFiles(patternRel, packedFiles) {
   return matches;
 }
 
+/** Checks name, version, licence and that the package stays private. */
 function checkPackageMetadata(pkg) {
   const errors = [];
   if (pkg.name !== '@lineamentum/tokens') {
@@ -110,6 +115,7 @@ function checkPackageMetadata(pkg) {
   return errors;
 }
 
+/** Checks that every export leads to a file in the archive. */
 function checkExportResolution(pkg, packedFiles, packedSet, expectedCssFiles) {
   const { targets, errors } = collectExportTargets(pkg.exports);
   for (let i = 0; i < targets.length; i++) {
@@ -128,6 +134,7 @@ function checkExportResolution(pkg, packedFiles, packedSet, expectedCssFiles) {
   return errors;
 }
 
+/** Returns every difference between the archive and the expected files as text. */
 function validatePackedTarball({
   pkg,
   tarEntries,
@@ -181,6 +188,7 @@ function validatePackedTarball({
   return errors;
 }
 
+/** Packs a folder with pnpm and returns the path of the one archive it made. */
 function packToDir(sourceDir, packDest) {
   const inv = buildPnpmPackInvocation(packDest);
   const execOpts = { cwd: sourceDir, stdio: 'pipe', timeout: 30000, ...inv.options };
@@ -194,6 +202,7 @@ function packToDir(sourceDir, packDest) {
   return path.join(packDest, archives[0]);
 }
 
+/** Lists the names in a folder in order, only those with the suffix when one is given. */
 function listDirFiles(dirPath, suffix) {
   return fs
     .readdirSync(dirPath)
