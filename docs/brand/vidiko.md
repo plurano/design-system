@@ -4,6 +4,10 @@ Vidiko is the video organisation of the fleet. This page holds only decided fact
 
 Status: decided record as of 2026-11-03.
 
+## Name
+
+- Vidiko comes from Latin videre, to see, with the ending -iko for a craft or practice: the craft of seeing. It is said vih-DEE-koh. (ledger: diallak-vidiko-name-origin-found-20261226)
+
 ## Tagline
 
 - See quality before encoding. (ledger: brand-vidiko-tagline)

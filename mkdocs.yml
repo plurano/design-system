@@ -1,10 +1,10 @@
 site_name: "Plurano design system"
-site_url: https://plurano.github.io/design-system/
-site_description: "Decided brand platforms, colour and typography previews for the Plurano, Tekmora and Vidiko organisations (working name: design-system)."
-repo_url: https://github.com/plurano/design-system
-repo_name: plurano/design-system
+site_url: https://plurano.github.io/lineamentum/
+site_description: "Decided brand platforms, colour and typography previews for the Plurano, Tekmora and Vidiko organisations."
+repo_url: https://github.com/plurano/lineamentum
+repo_name: plurano/lineamentum
 edit_uri: edit/main/docs/
-copyright: 'Code: EUPL-1.2 (<a href="https://github.com/plurano/design-system/blob/main/LICENSE">LICENSE</a>); vendored fonts: SIL OFL 1.1; names and marks excluded (trademark policy open).'
+copyright: 'Code: EUPL-1.2 (<a href="https://github.com/plurano/lineamentum/blob/main/LICENSE">LICENSE</a>); vendored fonts: SIL OFL 1.1; names and marks excluded (trademark policy open).'
 
 docs_dir: docs
 site_dir: site
@@ -64,7 +64,7 @@ markdown_extensions:
   - def_list
 
 extra_css:
-  - stylesheets/design-system.css
+  - stylesheets/lineamentum.css
   - stylesheets/material-commands.css
 
 extra_javascript:
@@ -74,7 +74,7 @@ extra_javascript:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/plurano/design-system
+      link: https://github.com/plurano/lineamentum
 
 nav:
   - Home: index.md
@@ -88,6 +88,7 @@ nav:
       - Tekmora: brand/tekmora.md
       - Vidiko: brand/vidiko.md
   - Reference: reference/index.md
+  - Name: name.md
   - Status: status.md
   - Decisions:
       - Overview: adr/README.md

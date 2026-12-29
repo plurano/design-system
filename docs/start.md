@@ -1,6 +1,6 @@
 # Get started
 
-`plurano/design-system` (`design-system` is a working name) is a public repository with **no released package, token bundle, UI component or drawn logo mark yet**. Every released package waits on [milestone 0.1.0](status.md).
+`plurano/lineamentum` ([what the name means](name.md)) is a public repository with **no released package, token bundle, UI component or drawn logo mark yet**. Every released package waits on [milestone 0.1.0](status.md).
 
 What you can use today is the decided brand record for the three sibling organisations — [Plurano](brand/plurano.md), [Tekmora](brand/tekmora.md) and [Vidiko](brand/vidiko.md) — together with the machine-readable data file [`reference/brands.json`](reference/brands.json) and the verification script `scripts/check_site.py`.
 
@@ -29,7 +29,7 @@ For documentation or prototypes under Plurano (the library organisation), copy t
 ```
 
 !!! note "Preview surfaces vs shared tokens"
-    The accent values `#9C4221` and `#F07A48` and the `Plus Jakarta Sans` typeface are decided ledger records in [Plurano brand platform](brand/plurano.md). The warm neutral background and ink pairs above (`#FCF9F6` / `#1F1916` and `#161210` / `#F5EFEA`) are this documentation site's preview surfaces (`>= 4.5:1` WCAG 2.2 contrast); the shared cross-repository token set is open in [issue #4](https://github.com/plurano/design-system/issues/4) and [issue #5](https://github.com/plurano/design-system/issues/5).
+    The accent values `#9C4221` and `#F07A48` and the `Plus Jakarta Sans` typeface are decided ledger records in [Plurano brand platform](brand/plurano.md). The warm neutral background and ink pairs above (`#FCF9F6` / `#1F1916` and `#161210` / `#F5EFEA`) are this documentation site's preview surfaces (`>= 4.5:1` WCAG 2.2 contrast); the shared cross-repository token set is open in [issue #4](https://github.com/plurano/lineamentum/issues/4) and [issue #5](https://github.com/plurano/lineamentum/issues/5).
 
 For Tekmora and Vidiko accent pairs, see [Colours](guide/colours.md) and the [Reference table](reference/index.md).
 
@@ -38,8 +38,8 @@ For Tekmora and Vidiko accent pairs, see [Colours](guide/colours.md) and the [Re
 Clone the repository to read the brand platform pages and run the standard-library checks (Python 3, zero third-party packages required):
 
 ```sh
-git clone https://github.com/plurano/design-system.git
-cd design-system
+git clone https://github.com/plurano/lineamentum.git
+cd lineamentum
 cat docs/brand/plurano.md docs/brand/tekmora.md docs/brand/vidiko.md
 python3 scripts/check_site.py --check-values
 ```
@@ -51,11 +51,11 @@ python3 scripts/check_site.py --check-values
 To build this MkDocs Material site locally with hash-verified dependencies in an external virtual environment:
 
 ```sh
-python3 -m venv /tmp/design-system-docs-venv
-/tmp/design-system-docs-venv/bin/pip install --require-hashes -r docs/requirements-lock.txt
-/tmp/design-system-docs-venv/bin/mkdocs build --strict
-/tmp/design-system-docs-venv/bin/python scripts/check_site.py --check-site site
-/tmp/design-system-docs-venv/bin/python -m unittest discover -s tests -v
+python3 -m venv /tmp/lineamentum-docs-venv
+/tmp/lineamentum-docs-venv/bin/pip install --require-hashes -r docs/requirements-lock.txt
+/tmp/lineamentum-docs-venv/bin/mkdocs build --strict
+/tmp/lineamentum-docs-venv/bin/python scripts/check_site.py --check-site site
+/tmp/lineamentum-docs-venv/bin/python -m unittest discover -s tests -v
 ```
 
 `scripts/check_site.py --check-site site` scans the generated HTML, CSS, JavaScript and SVG files in `site/` and fails when one names an external host as the source of a stylesheet, font, script, image or frame. It skips the theme's own bundled scripts in `assets/javascripts/`, and it guards against slips, not against intent. CSS is read with [tinycss2](https://github.com/Kozea/tinycss2), a parser that follows the CSS standard. In scripts it finds addresses at the start of a string. Among others, it does not see an address that a script puts together while the page runs, one written with character codes, one inside a longer string, or one in an event attribute such as `onerror`.

@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/assets/design-system-readme-banner.svg" alt="A windmill that grinds colours, next to a printing block with the letter a and four open paint tins" width="100%" />
+  <img src="docs/assets/lineamentum-readme-banner.svg" alt="A windmill that grinds colours, next to a printing block with the letter a and four open paint tins" width="100%" />
 </p>
 
 # Plurano design system
 
 Shared colours, typefaces and picture sizes for the Plurano, Tekmora and Vidiko open-source projects.
 
-[![Documentation](https://img.shields.io/badge/Documentation-read-9C4221?style=for-the-badge&labelColor=272037)](https://plurano.github.io/design-system/)
+[![Documentation](https://img.shields.io/badge/Documentation-read-9C4221?style=for-the-badge&labelColor=272037)](https://plurano.github.io/lineamentum/)
 [![Licence](https://img.shields.io/badge/Licence-EUPL--1.2-0d837d?style=for-the-badge&labelColor=272037)](LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-6444bc?style=for-the-badge&labelColor=272037&logo=discord&logoColor=white)](https://discord.gg/xrNmh56vb7)
 
@@ -17,14 +17,14 @@ You need it when you make a web page, a README or a picture for one of these pro
 You need [Git](https://git-scm.com/), [uv](https://docs.astral.sh/uv/getting-started/installation/), which fetches Python and its libraries for you, and `rsvg-convert`, which comes with [librsvg](https://gitlab.gnome.org/GNOME/librsvg).
 
 ```bash
-git clone https://github.com/plurano/design-system.git
-cd design-system
+git clone https://github.com/plurano/lineamentum.git
+cd lineamentum
 uv run tools/look/kit.py build pictures vmafx
 ```
 
 The last line you see is `vmafx: 45 pictures, sheet: pictures/vmafx/sheet.png`. Open that file: it shows the pictures of one project, vmafx, as they look on a README page, in a chat, on a profile and in a post. The pictures themselves lie next to it, as SVG and as PNG.
 
-The picture at the top of this page comes from the same command, with `design-system` in place of `vmafx`. It is `pictures/design-system/readme.svg`, kept in the repository as `docs/assets/design-system-readme-banner.svg`:
+The picture at the top of this page comes from the same command, with `lineamentum` in place of `vmafx`. It is `pictures/lineamentum/readme.svg`, kept in the repository as `docs/assets/lineamentum-readme-banner.svg`:
 
 ```mermaid
 flowchart LR
@@ -51,7 +51,7 @@ flowchart LR
 
 ## What you find here
 
-The [documentation site](https://plurano.github.io/design-system/) has a short guide to the colours and typefaces. The pages behind it:
+The [documentation site](https://plurano.github.io/lineamentum/) has a short guide to the colours and typefaces. The pages behind it:
 
 | You want | Read |
 | :--- | :--- |
@@ -66,7 +66,7 @@ Nothing is released yet: the colours, the typefaces and the look of the pictures
 
 ## Contribute
 
-Questions and ideas are welcome as [issues](https://github.com/plurano/design-system/issues). Before you send a change, read [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as described in [SECURITY.md](SECURITY.md).
+Questions and ideas are welcome as [issues](https://github.com/plurano/lineamentum/issues). Before you send a change, read [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as described in [SECURITY.md](SECURITY.md).
 
 ## Licence
 
@@ -74,7 +74,7 @@ The code is under the EUPL-1.2, see [LICENSE](LICENSE). The licence does not cov
 
 ## Name
 
-A design system is a shared set of colours, type and parts that keeps many pages looking alike. `design-system` is a working name and says just that; the final name is chosen before the first release.
+*Lineamentum* is Latin for a drawn line or an outline, from *linea*, a line. This repository draws the outline that every project then fills in: the colours, the type and the shape of the pictures. It is said lin-ee-ah-MEN-tum. More on the [name page](docs/name.md).
 
 ## Governance
 
@@ -97,5 +97,5 @@ generated agent context against `AGENTS.md`.
 0 recorded infractions; audit forbids growth.
 
 [praetor-hiss-badge]: https://img.shields.io/badge/Standards-HISS%20Adopted-blue
-[praetor-hiss-agents]: https://github.com/plurano/design-system/blob/HEAD/AGENTS.md
+[praetor-hiss-agents]: https://github.com/plurano/lineamentum/blob/HEAD/AGENTS.md
 <!-- praetor:readme-governance:end -->

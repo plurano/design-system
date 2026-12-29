@@ -4,6 +4,10 @@ Plurano is the library organisation of the fleet. This page holds only decided f
 
 Status: decided record as of 2026-11-03.
 
+## Name
+
+- Plurano comes from Latin plures, many: many projects sharing one base. It is said ploo-RAH-no. (ledger: design-system-plurano-name-story)
+
 ## Tagline
 
 - Many components, one craft. (ledger: brand-plurano-tagline)
@@ -24,7 +28,7 @@ Status: decided record as of 2026-11-03.
 - columen, the Go application framework (today golusoris). From Latin columen, the ridge-beam or central pillar that holds a frame together; said KOL-oo-men. (ledger: name-go-framework)
 - Amussis, the Rust framework crates. From Latin amussis, the mason's levelling board (ad amussim: exactly); said ah-MOOS-sis. (ledger: name-rust-framework)
 - pertica, the sparse-evaluation library. From Latin pertica, the Roman surveyor's ten-foot measuring rod; said PER-ti-ka. (ledger: name-sparse-eval)
-- design-system (working name), the public repository that holds this page. Its first units are the brand platform pages, the name stories in the READMEs that lack one, and the wordmarks; tokens and the shared documentation theme follow. (ledger: brand-lane-session)
+- lineamentum, the public repository that holds this page. From Latin lineamentum, a drawn line or outline; said lin-ee-ah-MEN-tum. Its first units are the brand platform pages, the name stories in the READMEs that lack one, and the wordmarks; tokens and the shared documentation theme follow. (ledger: brand-lane-session, design-system-repo-name)
 
 ## Visual direction
 

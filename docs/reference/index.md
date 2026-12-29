@@ -14,9 +14,9 @@ All live previews on this site and the verification checks in `scripts/check_sit
 
 | Brand | Naming rule | Organisation name origin | Listed libraries or products |
 | --- | --- | --- | --- |
-| [Plurano](../brand/plurano.md) | Library names under Plurano take Latin roots; Greek roots belong to Tekmora. | Open ([issue #11](https://github.com/plurano/design-system/issues/11)) | `columen`, `Amussis`, `pertica`, `design-system` (working name; [issue #6](https://github.com/plurano/design-system/issues/6)) |
+| [Plurano](../brand/plurano.md) | Library names under Plurano take Latin roots; Greek roots belong to Tekmora. | Plurano comes from Latin plures, many: many projects sharing one base. It is said ploo-RAH-no. | `columen`, `Amussis`, `pertica`, `lineamentum` |
 | [Tekmora](../brand/tekmora.md) | Product names under Tekmora take Greek roots; Latin roots belong to Plurano. | Tekmora comes from Greek tekmor (Homeric tekmor): a set goal, and the sign that shows the way to it. It is said TEK-mo-ra. | `Brabeus`, `Epitrop`, `Diallak`, `prytanis`, `grapheus` |
-| [Vidiko](../brand/vidiko.md) | New video products get plain descriptive names. | Open ([issue #11](https://github.com/plurano/design-system/issues/11)) | `vmafx`, `Pelorus`, `torcul` |
+| [Vidiko](../brand/vidiko.md) | New video products get plain descriptive names. | Vidiko comes from Latin videre, to see, with the ending -iko for a craft or practice: the craft of seeing. It is said vih-DEE-koh. | `vmafx`, `Pelorus`, `torcul` |
 
 ## Mark concepts and current mark status
 
@@ -35,8 +35,6 @@ Wordmarks are used across all three organisations today; none of the three geome
 
 ## Open items (not decided or not released yet)
 
-- **Real repository name**: `design-system` is a working name; the real name is chosen before `0.1.0` ([issue #6](https://github.com/plurano/design-system/issues/6)).
-- **Plurano and Vidiko `Name` sections**: etymology and pronunciation paragraphs for Plurano and Vidiko are open ([issue #11](https://github.com/plurano/design-system/issues/11)).
-- **Shared token set and accessibility baseline**: open in [issue #4](https://github.com/plurano/design-system/issues/4) and [issue #5](https://github.com/plurano/design-system/issues/5).
-- **Per-organisation token packages, components and drawn marks**: open in [issue #2](https://github.com/plurano/design-system/issues/2).
+- **Shared token set and accessibility baseline**: open in [issue #4](https://github.com/plurano/lineamentum/issues/4) and [issue #5](https://github.com/plurano/lineamentum/issues/5).
+- **Per-organisation token packages, components and drawn marks**: open in [issue #2](https://github.com/plurano/lineamentum/issues/2).
 - **Trademark policy**: names and marks are excluded from EUPL-1.2; the trademark policy ships with the first release unit.
