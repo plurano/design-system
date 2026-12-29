@@ -8,3 +8,4 @@ record that supersedes it.
 | Number | Date | Title | Status |
 | :--- | :--- | :--- | :--- |
 | [0000](0000-template.md) | 2026-09-11 | ADR template | Accepted |
+| [0001](0001-design-token-source.md) | 2026-12-29 | Design tokens in the DTCG format, built with Terrazzo | Accepted |

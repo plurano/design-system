@@ -1,0 +1,36 @@
+{
+  "version": "2025.10",
+  "name": "Plurano interface sizing presets",
+  "modifiers": {
+    "interface": {
+      "default": "desktop",
+      "contexts": {
+        "desktop": [
+          {
+            "$ref": "./interface.desktop.tokens.json"
+          }
+        ],
+        "10foot": [
+          {
+            "$ref": "./interface.10foot.tokens.json"
+          }
+        ],
+        "handheld": [
+          {
+            "$ref": "./interface.handheld.tokens.json"
+          }
+        ],
+        "dashboard": [
+          {
+            "$ref": "./interface.dashboard.tokens.json"
+          }
+        ]
+      }
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/modifiers/interface"
+    }
+  ]
+}

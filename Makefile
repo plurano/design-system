@@ -2,7 +2,7 @@
 -include .config/praetor/engine.mk
 # Praetor ships one binary under two names; resolve whichever is installed.
 PRAETORCTL ?= $(shell command -v praetorctl 2>/dev/null || command -v standardsctl 2>/dev/null || echo praetorctl)
-.PHONY: all verify-all compile-context compile-context-verify caveman-sources audit secrets build test test-pictures
+.PHONY: all verify-all compile-context compile-context-verify caveman-sources audit secrets build test test-tokens test-pictures
 
 all: build
 
@@ -22,12 +22,18 @@ audit:
 
 secrets:
 	@if command -v gitleaks >/dev/null 2>&1; then $(PRAETORCTL) security secrets; else echo gitleaks is not installed, install it with mise use --global gitleaks@8.30.1 or the gitleaks v8.30.1 release archive binary - a Go-built gitleaks lacks the version stamp and shadows the pinned binary when earlier on PATH e.g. ~/go/bin >&2; exit 1; fi
-test: build
+
+test: build test-tokens
 	@echo "test: site check (tests/)"
 	@uv run --no-project --with-requirements docs/requirements-lock.txt python -m unittest discover -s tests -p "test_*.py"
 	@echo "test: picture kit, quick part (tools/look/test_kit.py)"
 	@LOOK_QUICK=1 uv run tools/look/test_kit.py
 	@echo "test: the skipped kit tests take longer or ask GitHub (all: 1 to 4 minutes, needs rsvg-convert); before a change of tools/look lands run: make test-pictures"
+
+# The tests rebuild the tokens and compare the result with tokens/dist.
+test-tokens:
+	@command -v pnpm >/dev/null 2>&1 || { echo "test-tokens: pnpm is not installed; tokens/package.json names the version" >&2; exit 1; }
+	@cd tokens && pnpm install --frozen-lockfile --silent && pnpm run lint && pnpm test
 
 test-pictures:
 	@uv run tools/look/test_kit.py

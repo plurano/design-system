@@ -1,0 +1,17 @@
+{
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "scripts": {
+    "build": "tz build && tz build -c \"$PWD/terrazzo.interface.config.mjs\" && tz build -c \"$PWD/terrazzo.concordia.config.mjs\" && tz build -c \"$PWD/terrazzo.editorial.config.mjs\"",
+    "lint": "tz check && tz check -c \"$PWD/terrazzo.interface.config.mjs\" && tz check -c \"$PWD/terrazzo.concordia.config.mjs\" && tz check -c \"$PWD/terrazzo.editorial.config.mjs\"",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@terrazzo/cli": "2.11.0",
+    "@terrazzo/plugin-css": "2.11.0",
+    "@terrazzo/plugin-js": "2.11.0",
+    "@terrazzo/token-types": "2.11.0",
+    "culori": "4.0.2"
+  }
+}

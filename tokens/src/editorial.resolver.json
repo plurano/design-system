@@ -1,0 +1,18 @@
+{
+  "version": "2025.10",
+  "name": "Editorial base tokens",
+  "sets": {
+    "editorial": {
+      "sources": [
+        {
+          "$ref": "./editorial.tokens.json"
+        }
+      ]
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/editorial"
+    }
+  ]
+}

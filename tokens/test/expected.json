@@ -1,0 +1,232 @@
+{
+  "themes": {
+    "neutral": {
+      "file": "neutral.css",
+      "source": {
+        "repository": "https://github.com/plurano/sveltesentio",
+        "commit": "c48b42302a48973d88fc34a45d76fa7ae22c62ec",
+        "snapshot": "sveltesentio-tokens-index.ts"
+      },
+      "blocks": {
+        ":root": {
+          "--color-background": "oklch(1 0 0)",
+          "--color-foreground": "oklch(0.145 0 0)",
+          "--color-card": "oklch(1 0 0)",
+          "--color-card-foreground": "oklch(0.145 0 0)",
+          "--color-popover": "oklch(1 0 0)",
+          "--color-popover-foreground": "oklch(0.145 0 0)",
+          "--color-primary": "oklch(0.205 0 0)",
+          "--color-primary-foreground": "oklch(0.985 0 0)",
+          "--color-secondary": "oklch(0.97 0 0)",
+          "--color-secondary-foreground": "oklch(0.205 0 0)",
+          "--color-muted": "oklch(0.97 0 0)",
+          "--color-muted-foreground": "oklch(0.556 0 0)",
+          "--color-accent": "oklch(0.97 0 0)",
+          "--color-accent-foreground": "oklch(0.205 0 0)",
+          "--color-destructive": "oklch(0.577 0.245 27.325)",
+          "--color-destructive-foreground": "oklch(0.985 0 0)",
+          "--color-border": "oklch(0.922 0 0)",
+          "--color-input": "oklch(0.922 0 0)",
+          "--color-ring": "oklch(0.708 0 0)"
+        },
+        ".dark": {
+          "--color-background": "oklch(0.145 0 0)",
+          "--color-foreground": "oklch(0.985 0 0)",
+          "--color-card": "oklch(0.205 0 0)",
+          "--color-card-foreground": "oklch(0.985 0 0)",
+          "--color-popover": "oklch(0.205 0 0)",
+          "--color-popover-foreground": "oklch(0.985 0 0)",
+          "--color-primary": "oklch(0.922 0 0)",
+          "--color-primary-foreground": "oklch(0.205 0 0)",
+          "--color-secondary": "oklch(0.269 0 0)",
+          "--color-secondary-foreground": "oklch(0.985 0 0)",
+          "--color-muted": "oklch(0.269 0 0)",
+          "--color-muted-foreground": "oklch(0.708 0 0)",
+          "--color-accent": "oklch(0.269 0 0)",
+          "--color-accent-foreground": "oklch(0.985 0 0)",
+          "--color-destructive": "oklch(0.704 0.191 22.216)",
+          "--color-destructive-foreground": "oklch(0.985 0 0)",
+          "--color-border": "oklch(0.269 0 0)",
+          "--color-input": "oklch(0.269 0 0)",
+          "--color-ring": "oklch(0.556 0 0)"
+        }
+      }
+    },
+    "violet-amber": {
+      "file": "violet-amber.css",
+      "source": {
+        "repository": "https://github.com/plurano/sveltesentio",
+        "commit": "c48b42302a48973d88fc34a45d76fa7ae22c62ec",
+        "snapshot": "sveltesentio-presets-palette.ts"
+      },
+      "blocks": {
+        ":root": {
+          "--color-background": "oklch(0.985 0.015 285)",
+          "--color-foreground": "oklch(0.18 0.04 285)",
+          "--color-card": "oklch(1 0 0)",
+          "--color-card-foreground": "oklch(0.18 0.04 285)",
+          "--color-popover": "oklch(1 0 0)",
+          "--color-popover-foreground": "oklch(0.18 0.04 285)",
+          "--color-primary": "oklch(0.38 0.22 285)",
+          "--color-primary-foreground": "oklch(0.985 0.005 285)",
+          "--color-secondary": "oklch(0.94 0.025 285)",
+          "--color-secondary-foreground": "oklch(0.20 0.04 285)",
+          "--color-muted": "oklch(0.94 0.02 285)",
+          "--color-muted-foreground": "oklch(0.48 0.05 285)",
+          "--color-accent": "oklch(0.93 0.06 85)",
+          "--color-accent-foreground": "oklch(0.24 0.08 85)",
+          "--color-destructive": "oklch(0.55 0.22 25)",
+          "--color-destructive-foreground": "oklch(0.985 0 0)",
+          "--color-border": "oklch(0.90 0.02 285)",
+          "--color-input": "oklch(0.60 0.04 285)",
+          "--color-ring": "oklch(0.50 0.18 285)",
+          "--color-brand": "oklch(0.38 0.22 285)",
+          "--color-brand-foreground": "oklch(0.985 0.005 285)",
+          "--color-nav-active": "oklch(0.93 0.04 285)",
+          "--color-nav-active-foreground": "oklch(0.20 0.12 285)"
+        },
+        ".dark": {
+          "--color-background": "oklch(0.14 0.035 285)",
+          "--color-foreground": "oklch(0.96 0.015 285)",
+          "--color-card": "oklch(0.20 0.045 285)",
+          "--color-card-foreground": "oklch(0.96 0.015 285)",
+          "--color-popover": "oklch(0.20 0.045 285)",
+          "--color-popover-foreground": "oklch(0.96 0.015 285)",
+          "--color-primary": "oklch(0.76 0.20 290)",
+          "--color-primary-foreground": "oklch(0.14 0.04 285)",
+          "--color-secondary": "oklch(0.26 0.05 285)",
+          "--color-secondary-foreground": "oklch(0.96 0.015 285)",
+          "--color-muted": "oklch(0.26 0.05 285)",
+          "--color-muted-foreground": "oklch(0.72 0.04 285)",
+          "--color-accent": "oklch(0.28 0.08 85)",
+          "--color-accent-foreground": "oklch(0.96 0.03 85)",
+          "--color-destructive": "oklch(0.55 0.22 25)",
+          "--color-destructive-foreground": "oklch(0.985 0 0)",
+          "--color-border": "oklch(0.28 0.04 285)",
+          "--color-input": "oklch(0.60 0.04 285)",
+          "--color-ring": "oklch(0.70 0.18 290)",
+          "--color-brand": "oklch(0.76 0.20 290)",
+          "--color-brand-foreground": "oklch(0.14 0.04 285)",
+          "--color-nav-active": "oklch(0.24 0.06 285)",
+          "--color-nav-active-foreground": "oklch(0.92 0.10 290)"
+        }
+      }
+    },
+    "concordia": {
+      "file": "concordia.css",
+      "source": {
+        "repository": "https://github.com/tekmora/Aegis-OS.git",
+        "commit": "fd5894d6bb9c5987842c05a0b94ea16b77264070",
+        "snapshot": "concordia-tokens.css"
+      },
+      "blocks": {
+        ":root": {
+          "--concordia-color-surface": "#ffffff",
+          "--concordia-color-surface-raised": "#f3f4f6",
+          "--concordia-color-text": "#1b1f24",
+          "--concordia-color-text-muted": "#4b5563",
+          "--concordia-color-accent": "#0a58ca",
+          "--concordia-color-on-accent": "#ffffff",
+          "--concordia-color-border": "#6b7280",
+          "--concordia-color-focus-ring": "#0a58ca",
+          "--concordia-stroke-width": "1px",
+          "--concordia-stroke-style": "solid",
+          "--concordia-focus-ring-width": "3px",
+          "--concordia-focus-ring-style": "solid",
+          "--concordia-focus-ring-offset": "2px",
+          "--concordia-motion-duration": "150ms",
+          "--concordia-motion-easing": "cubic-bezier(0.2, 0, 0, 1)",
+          "--concordia-font-family": "system-ui, sans-serif",
+          "--concordia-font-size": "1rem",
+          "--concordia-line-height": "1.5",
+          "--concordia-space-1": "0.5rem",
+          "--concordia-space-2": "1rem",
+          "--concordia-space-3": "1.5rem",
+          "--concordia-radius": "0.375rem",
+          "--concordia-target-min": "2.75rem",
+          "--concordia-measure": "40rem"
+        },
+        "@media (prefers-reduced-motion: reduce) > :root": {
+          "--concordia-motion-duration": "0ms"
+        },
+        "@media (forced-colors: active) > :root": {
+          "--concordia-color-focus-ring": "Highlight",
+          "--concordia-color-border": "CanvasText"
+        }
+      }
+    },
+    "editorial": {
+      "file": "editorial.css",
+      "source": {
+        "repository": "https://github.com/tekmora/20-watts-was-enough",
+        "commit": "a9c3505c4860e5b11e8731aeb997be9fbe4d7d7b",
+        "snapshot": "20-watts-globals.css"
+      },
+      "blocks": {
+        ":root": {
+          "--ink": "#17231b",
+          "--muted": "#4d5c52",
+          "--paper": "#f3f4ee",
+          "--paper-deep": "#e8ede7",
+          "--paper-raised": "#fffdf7",
+          "--shell": "#0b1d14",
+          "--shell-soft": "#e8ede7",
+          "--line": "#c5cec5",
+          "--line-dark": "#809188",
+          "--green": "#1e6b45",
+          "--green-strong": "#124c30",
+          "--green-bright": "#86efac",
+          "--amber": "#c86f08",
+          "--blue": "#176b91",
+          "--coral": "#b83f4e",
+          "--violet": "#674aa3",
+          "--font-sans": "\"Aptos\", \"Segoe UI Variable\", \"Segoe UI\", sans-serif",
+          "--font-serif": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
+          "--font-mono": "\"Cascadia Mono\", \"SFMono-Regular\", Consolas, monospace"
+        }
+      }
+    },
+    "interface": {
+      "file": "interface.css",
+      "source": {
+        "repository": "https://github.com/plurano/sveltesentio",
+        "commit": "c48b42302a48973d88fc34a45d76fa7ae22c62ec",
+        "snapshot": "sveltesentio-presets-index.ts"
+      },
+      "blocks": {
+        "[data-interface=\"desktop\"]": {
+          "--ui-min-target-size": "24px",
+          "--ui-control-height": "2.25rem",
+          "--ui-font-size-base": "16px",
+          "--ui-spacing-scale": "1",
+          "--ui-radius": "0.5rem",
+          "--ui-focus-emphasis": "0"
+        },
+        "[data-interface=\"10foot\"]": {
+          "--ui-min-target-size": "44px",
+          "--ui-control-height": "3.5rem",
+          "--ui-font-size-base": "20px",
+          "--ui-spacing-scale": "1.5",
+          "--ui-radius": "0.75rem",
+          "--ui-focus-emphasis": "1"
+        },
+        "[data-interface=\"handheld\"]": {
+          "--ui-min-target-size": "44px",
+          "--ui-control-height": "3rem",
+          "--ui-font-size-base": "17px",
+          "--ui-spacing-scale": "1.25",
+          "--ui-radius": "0.625rem",
+          "--ui-focus-emphasis": "1"
+        },
+        "[data-interface=\"dashboard\"]": {
+          "--ui-min-target-size": "24px",
+          "--ui-control-height": "2rem",
+          "--ui-font-size-base": "14px",
+          "--ui-spacing-scale": "0.875",
+          "--ui-radius": "0.375rem",
+          "--ui-focus-emphasis": "0"
+        }
+      }
+    }
+  }
+}
