@@ -30,10 +30,15 @@ test: build test-tokens
 	@LOOK_QUICK=1 uv run tools/look/test_kit.py
 	@echo "test: the skipped kit tests take longer or ask GitHub (all: 1 to 4 minutes, needs rsvg-convert); before a change of tools/look lands run: make test-pictures"
 
+TOKEN_PACKAGES := package.json pnpm-lock.yaml pnpm-workspace.yaml
+
 # The tests rebuild the tokens and compare the result with tokens/dist.
+# The packages are installed only when their list changed: every install rewrites
+# node_modules, and the push gate refuses a check that writes there.
 test-tokens:
 	@command -v pnpm >/dev/null 2>&1 || { echo "test-tokens: pnpm is not installed; tokens/package.json names the version" >&2; exit 1; }
-	@cd tokens && pnpm install --frozen-lockfile --silent && pnpm run lint && pnpm test
+	@cd tokens && { cat $(TOKEN_PACKAGES) | cmp -s - node_modules/.installed-from || { pnpm install --frozen-lockfile --silent && cat $(TOKEN_PACKAGES) > node_modules/.installed-from; }; }
+	@cd tokens && pnpm run lint && pnpm test
 
 test-pictures:
 	@uv run tools/look/test_kit.py
