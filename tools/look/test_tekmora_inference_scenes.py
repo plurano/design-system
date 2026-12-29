@@ -5,9 +5,7 @@
 """Registration, art and output checks for Tekmora product kits."""
 
 import copy
-from pathlib import Path
 import re
-import tempfile
 import unittest
 from unittest import mock
 import xml.etree.ElementTree as ET
@@ -18,13 +16,14 @@ import eras
 import kit
 import marks
 import places
-import shapes
 import share
 from eras import LookError
 from test_tekmora_scenes import (
     SVG_NS,
+    check_shapes_and_marks,
     check_tekmora_project,
     far_sky_colour,
+    prop_sprites,
     with_far_rows,
     with_ground_gap,
     with_prop_rows,
@@ -93,16 +92,12 @@ def check_era_detail_and_horizon(p, hero_name):
 
 def check_prop_outlines(p):
     """Require every non-empty row of every foreground prop to close left and right with its darkest outline."""
-    prop_names = sorted({name for _, name, _ in (*p.items, *p.more)})
-    for prop in prop_names:
-        for era in range(3):
-            sp = p.sp(prop, era)
-            used = {sp.pal[ch] for row in sp.rows for ch in row if ch != "."}
-            darkest = min(used, key=lambda col: kit.light(ImageColor.getrgb(col)))
-            for row_idx, row in enumerate(sp.rows):
-                opaque = [sp.pal[ch] for ch in row if ch != "."]
-                if opaque and (opaque[0] != darkest or opaque[-1] != darkest):
-                    raise LookError(f"{p.name}/{prop} era {era} row {row_idx}: missing dark lateral outline")
+    for prop, era, sp, used in prop_sprites(p):
+        darkest = min(used, key=lambda col: kit.light(ImageColor.getrgb(col)))
+        for row_idx, row in enumerate(sp.rows):
+            opaque = [sp.pal[ch] for ch in row if ch != "."]
+            if opaque and (opaque[0] != darkest or opaque[-1] != darkest):
+                raise LookError(f"{p.name}/{prop} era {era} row {row_idx}: missing dark lateral outline")
 
 
 def check_mark_grounded(p):
@@ -210,22 +205,7 @@ class TekmoraInferenceScenesTest(unittest.TestCase):
 
     def test_shapes_and_marks_pass_palette_contrast_and_fill_checks(self):
         """All 16 shapes pass retro palette and WCAG text clearance; square and maskable marks fill edges."""
-        filled_signs = (*marks.PLAIN, marks.MASKABLE[0])
-        with tempfile.TemporaryDirectory() as tmp:
-            icon_path = Path(tmp) / "mark.png"
-            for slug, _, _ in PRODUCT_SCENES:
-                p = kit.load_project(slug)
-                rendered_signs = marks.files(p)
-                check_sign_set(rendered_signs)
-                for sign_name in filled_signs:
-                    with self.subTest(project=slug, sign=sign_name):
-                        icon_path.write_bytes(kit.render(rendered_signs[sign_name]))
-                        kit.check_filled(icon_path)
-                for shape_name in shapes.SHAPES:
-                    with self.subTest(project=slug, shape=shape_name):
-                        ground = kit.scene(p, shape_name)
-                        kit.check_old_side(p, shape_name, ground)
-                        kit.check_text_clear(p, shape_name, ground)
+        check_shapes_and_marks(self, (slug for slug, _, _ in PRODUCT_SCENES), check_signs=check_sign_set)
 
     def test_planted_misregistration_and_incomplete_sign_sets(self):
         """Reject a swapped owner, lost display case and missing small, large or maskable outputs."""
