@@ -1,0 +1,9 @@
+pal W=17 h=37 j=27 k=0F u=07
+...kkkkk...
+..kjjjjjk..
+.khhhhhhjk.
+kjjjuuujjjk
+kjWWWWWWWjk
+kjjjjjjjjjk
+.kjjjjjjjk.
+..kkkkkkk..
