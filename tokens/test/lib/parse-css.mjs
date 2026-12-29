@@ -19,6 +19,11 @@ const GENERIC_FONT_KEYWORDS = new Set([
   'ui-serif',
 ]);
 
+/** Returns true for the five CSS whitespace characters; a no-break space is part of a name. */
+function isCssSpace(ch) {
+  return /^[ \t\n\f\r]$/.test(ch);
+}
+
 /** Returns true when a character belongs to a CSS identifier or number token. */
 function isCssWordChar(ch) {
   return /^[0-9A-Za-z_\-\u0080-\uffff]$/.test(ch ?? '');
@@ -65,7 +70,7 @@ function cleanCssFragment(rawText) {
         pendingSpace = true;
       }
       i = close + 1;
-    } else if (/\s/.test(ch)) {
+    } else if (isCssSpace(ch)) {
       pendingSpace = out.length > 0;
     } else if (ch === '\\' && i + 1 < rawText.length) {
       out = appendCssChunk(out, pendingSpace, ch + rawText[i + 1]);
@@ -116,7 +121,7 @@ function recordDeclaration(frame, decl, blocks, seenBlockKeys) {
   const blockKey = frame.path.join(' > ');
   const before = decl.raws?.before ?? '';
   const between = decl.raws?.between ?? '';
-  if (!/^[\s;]*$/.test(before) || !between.includes(':')) {
+  if (!/^[ \t\n\f\r;]*$/.test(before) || cleanCssFragment(between) !== ':') {
     throw new Error(`Malformed CSS declaration "${decl.toString().trim()}" in "${blockKey}"`);
   }
   if (!frame.hasDecls) {
@@ -186,9 +191,33 @@ export function parseCssBlocks(cssText) {
   return blocks;
 }
 
+/** Splits a cleaned CSS value at its outer commas; PostCSS's own splitter also drops no-break spaces. */
+function splitAtCommas(cleaned) {
+  const items = [];
+  let start = 0;
+  let depth = 0;
+  for (let i = 0; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    if (ch === '"' || ch === "'") {
+      i = readQuotedCssString(cleaned, i).endIndex;
+    } else if (ch === '\\') {
+      i += 1;
+    } else if (ch === '(') {
+      depth += 1;
+    } else if (ch === ')') {
+      depth -= 1;
+    } else if (ch === ',' && depth === 0) {
+      items.push(cleaned.slice(start, i));
+      start = i + 1;
+    }
+  }
+  items.push(cleaned.slice(start));
+  return items.map((item) => item.replace(/^ | $/g, ''));
+}
+
 /** Marks each font as a family or a generic keyword, preserving inner whitespace of quoted names. */
 function normalizeFontList(rawValue) {
-  const items = postcss.list.comma(rawValue);
+  const items = splitAtCommas(rawValue);
   const normalized = [];
   for (let i = 0; i < items.length; i++) {
     const part = items[i];
@@ -223,9 +252,9 @@ function splitImportantSuffix(cleaned) {
       lastUnquotedBang = i;
     }
   }
-  if (lastUnquotedBang !== -1 && /^!\s*important$/i.test(cleaned.slice(lastUnquotedBang))) {
+  if (lastUnquotedBang !== -1 && /^! ?important$/i.test(cleaned.slice(lastUnquotedBang))) {
     return {
-      baseValue: cleaned.slice(0, lastUnquotedBang).trimEnd(),
+      baseValue: cleaned.slice(0, lastUnquotedBang).replace(/ $/, ''),
       important: true,
     };
   }
@@ -238,7 +267,7 @@ export function normalizeCssValue(propName, rawValue) {
   const { baseValue, important } = splitImportantSuffix(cleaned);
   let normalized = baseValue;
   const oklchMatch = baseValue.match(
-    /^oklch\(\s*([+-]?[\d.]+)\s+([+-]?[\d.]+)\s+([+-]?[\d.]+)(?:\s*\/\s*([+-]?[\d.]+))?\s*\)$/,
+    /^oklch\( ?([+-]?[\d.]+) ([+-]?[\d.]+) ([+-]?[\d.]+)(?: ?\/ ?([+-]?[\d.]+))? ?\)$/,
   );
   if (oklchMatch) {
     const l = Number(oklchMatch[1]);

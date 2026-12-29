@@ -498,6 +498,48 @@ test('planted defect: duplicate block, duplicate declaration, unclosed block or 
   assert.throws(() => parseCssBlocks(tooDeepCss), /nesting depth exceeds bound 4/);
 });
 
+test('planted defect: a no-break space in or around an unquoted font name reports different', () => {
+  const editorialCss = fs.readFileSync(path.join(DIST_DIR, 'editorial.css'), 'utf8');
+  const spacedCss = replaceRequired(editorialCss, '"Cascadia Mono"', 'Cascadia Mono');
+  const spacedBlocks = parseCssBlocks(spacedCss);
+  const planted = ['Cascadia\u00a0Mono', '\u00a0Cascadia Mono', 'Cascadia Mono\u00a0', 'Cascadia\u000bMono'];
+  for (const name of planted) {
+    const mutatedCss = replaceRequired(editorialCss, '"Cascadia Mono"', name);
+    const diff = compareCssBlocks(spacedBlocks, parseCssBlocks(mutatedCss));
+    assert.deepEqual(
+      diff.different.map((d) => d.key),
+      [':root --font-mono'],
+      JSON.stringify(name),
+    );
+  }
+  for (const name of ['Cascadia\tMono', 'Cascadia\n    Mono', ' Cascadia \f\r\n Mono ']) {
+    const equalCss = replaceRequired(editorialCss, '"Cascadia Mono"', name);
+    const diff = compareCssBlocks(spacedBlocks, parseCssBlocks(equalCss));
+    assert.deepEqual(diff, { missing: [], extra: [], different: [], order: null }, JSON.stringify(name));
+  }
+});
+
+test('planted defect: anything but one colon between property and value never passes', () => {
+  const editorialCss = fs.readFileSync(path.join(DIST_DIR, 'editorial.css'), 'utf8');
+  for (const separator of [' /: ', ' /* note */ /: ', ' x: ', '\u00a0 : ', ' \u00a0: ']) {
+    const malformedCss = replaceRequired(editorialCss, '--ink: #17231b;', `--ink${separator}#17231b;`);
+    const readsAsExpected = () => {
+      const diff = compareCssBlocks(EXPECTED.themes.editorial.blocks, parseCssBlocks(malformedCss));
+      assert.deepEqual(diff, { missing: [], extra: [], different: [], order: null });
+    };
+    assert.throws(readsAsExpected, JSON.stringify(separator));
+  }
+  assert.throws(
+    () => parseCssBlocks(replaceRequired(editorialCss, '--ink: #17231b;', '--ink /: #17231b;')),
+    /Malformed CSS declaration/,
+  );
+  for (const separator of [' /**/: ', ':', '\n  :\t', ' /* a: b */ : /* c */ ']) {
+    const validCss = replaceRequired(editorialCss, '--ink: #17231b;', `--ink${separator}#17231b;`);
+    const diff = compareCssBlocks(EXPECTED.themes.editorial.blocks, parseCssBlocks(validCss));
+    assert.deepEqual(diff, { missing: [], extra: [], different: [], order: null }, JSON.stringify(separator));
+  }
+});
+
 test('planted defect: adding !important to a declaration reports different', () => {
   const neutralCss = fs.readFileSync(path.join(DIST_DIR, 'neutral.css'), 'utf8');
   const expectedBlocks = EXPECTED.themes.neutral.blocks;
