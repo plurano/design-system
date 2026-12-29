@@ -296,7 +296,8 @@ class Build(unittest.TestCase):
     def test_banner_of_this_repository_is_the_built_one(self):
         """the picture in README.md is the file that the command writes; a change of the kit renews it"""
         banner = places.HERE.parents[1] / "docs" / "assets" / "design-system-readme-banner.svg"
-        self.assertEqual(banner.read_text("utf-8"), shapes.draw(kit.load_project("design-system"), "readme").svg)
+        drawn = shapes.draw(kit.load_project("design-system"), "readme").svg
+        self.assertEqual(banner.read_bytes(), drawn.encode("utf-8"))
 
     @slow
     def test_build_checks_the_colours_of_every_shape(self):

@@ -24,7 +24,7 @@ uv run tools/look/kit.py build pictures vmafx
 
 The last line you see is `vmafx: 45 pictures, sheet: pictures/vmafx/sheet.png`. Open that file: it shows the pictures of one project, vmafx, as they look on a README page, in a chat, on a profile and in a post. The pictures themselves lie next to it, as SVG and as PNG.
 
-The picture at the top of this page comes from the same command:
+The picture at the top of this page comes from the same command, with `design-system` in place of `vmafx`. It is `pictures/design-system/readme.svg`, kept in the repository as `docs/assets/design-system-readme-banner.svg`:
 
 ```mermaid
 flowchart LR
