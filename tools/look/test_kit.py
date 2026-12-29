@@ -293,6 +293,14 @@ class Signs(unittest.TestCase):
 class Build(unittest.TestCase):
     """the command as a whole"""
 
+    def test_banner_of_this_repository_is_the_built_one(self):
+        """the picture in README.md is the file that the command writes; a change of the kit renews it"""
+        banner = places.HERE.parents[1] / "docs" / "assets" / "design-system-readme-banner.svg"
+        drawn = shapes.draw(kit.load_project("design-system"), "readme").svg
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(kit, "render", return_value=b""):
+            kit.write(Path(folder) / "readme", drawn)
+            self.assertEqual(banner.read_bytes(), (Path(folder) / "readme.svg").read_bytes())
+
     @slow
     def test_build_checks_the_colours_of_every_shape(self):
         """no shape is written without the check"""
