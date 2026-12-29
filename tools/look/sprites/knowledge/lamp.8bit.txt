@@ -1,0 +1,11 @@
+pal A=1A M=28 T=38 b=2A k=0F
+........kk.
+.......kTTk
+.......kTMk
+.k.kkkkkTMk
+kAkbbbbAkk.
+kAAAAAAAAAk
+kAAAAAAAAk.
+.kkAAAAAk..
+...kAAAk...
+....kkk....

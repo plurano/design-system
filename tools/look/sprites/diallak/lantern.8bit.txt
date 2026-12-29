@@ -1,0 +1,16 @@
+pal M=28 N=00 T=38 k=0F m=18 o=10
+..........
+....kk....
+..kkkkkk..
+.kooooook.
+.kkkkkkkk.
+.kMMMMMMk.
+.kMTTTmMk.
+.kMTTTmMk.
+.kMTTTmMk.
+.kMTTTmMk.
+.kkkkkkkk.
+kooooooook
+koNNNNNNNk
+koNNNNNNNk
+.kkkkkkkk.

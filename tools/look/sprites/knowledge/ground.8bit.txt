@@ -1,0 +1,13 @@
+pal L=30 N=00 o=37
+LLLLLLLLLLLLLLLLLLLLLLLL
+oooooooNoooooooooooNoooo
+oooooooNoooooooooooNoooo
+NNNNNNNNNNNNNNNNNNNNNNNN
+LLLLLLLLLLLLLLLLLLLLLLLL
+ooNoooooooooooNooooooooo
+ooNoooooooooooNooooooooo
+NNNNNNNNNNNNNNNNNNNNNNNN
+LLLLLLLLLLLLLLLLLLLLLLLL
+oooooooooNoooooooooooNoo
+oooooooooNoooooooooooNoo
+NNNNNNNNNNNNNNNNNNNNNNNN

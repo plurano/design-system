@@ -1,0 +1,13 @@
+pal L=30 N=00 k=0F o=10
+LLLLLLLLLLLNLLLLLLLLLLLL
+oooooooooooNoooooooooooo
+oooooooooooNoooooooooooo
+kkkkkkkkkkkkkkkkkkkkkkkk
+LLLLkLLLLLLLLLLLkLLLLLLL
+ooookoooooooooookooooooo
+ooookoooooooooookooooooo
+NNNNkNNNNNNNNNNNkNNNNNNN
+LLLLLLLLLLkLLLLLLLLLLLkL
+ooooooooookoooooooooooko
+ooooooooookoooooooooooko
+NNNNNNNNNNkNNNNNNNNNNNkN

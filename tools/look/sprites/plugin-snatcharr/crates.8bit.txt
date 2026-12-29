@@ -1,0 +1,13 @@
+pal H=27 W=17 h=37 k=0F w=07
+kkkkkkkkkk......
+hhhhhhhhhhk.....
+hWWWWWWWWWk.....
+kkkkkkkkkkkkkkkk
+kHWWWWWkhhhhhhhh
+kHWWWWWkhWWWWWWW
+kHWWWWWWkkkkkkkk
+kHWWWWWWkHWWWWwk
+kHWWWWWWkHWWWWwk
+kHWWWWWWkHWWWWwk
+kHwwwwwwkHwwwwwk
+.kkkkkkkkkkkkkk.

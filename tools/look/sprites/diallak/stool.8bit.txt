@@ -1,0 +1,14 @@
+pal H=27 Q=30 W=17 k=0F q=20 u=16 w=07
+..kkkkkkkkk...
+.kQQQQQQQQQk..
+.kQQqquuqqqqk.
+.kQQqqqqqqqqk.
+kHkkkkkkkkkkHk
+kHwwwwwwwwwwwk
+.kkkkkkkkkkkk.
+.kWwk....kWwk.
+.kWwk....kWwk.
+.kWwk....kWwk.
+.kWwk....kWwk.
+.kWwk....kWwk.
+..kk......kk..
