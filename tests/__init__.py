@@ -1,1 +1,1 @@
-"""Unit tests for plurano/design-system site verification."""
+"""Unit tests for plurano/lineamentum site verification."""

@@ -1,5 +1,5 @@
 <!-- markdownlint-disable MD013 -->
-# plurano/design-system Agent Operating Harness
+# plurano/lineamentum Agent Operating Harness
 
 <!-- praetor:head -->
 

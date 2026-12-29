@@ -2,10 +2,10 @@
 version: 1
 repository:
   owner: plurano
-  name: design-system
+  name: lineamentum
   visibility: ""
-  description: "Design tokens, marks and the shared documentation theme of the Plurano family (working name)"
-  homepage: "https://plurano.github.io/design-system/"
+  description: "Design tokens, marks and the shared documentation theme of the Plurano family"
+  homepage: "https://plurano.github.io/lineamentum/"
   topics: []
 profiles:
   - template-seed
