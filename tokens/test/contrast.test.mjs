@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { wcagContrast } from 'culori';
+import { formatHex, wcagContrast } from 'culori';
 import { parseCssBlocks } from './lib/parse-css.mjs';
 
 const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -63,13 +63,17 @@ const CONCORDIA_PAIRS = [
 // today: the neutral theme meets WCAG 2.2 AA in light and dark modes.
 export const NEUTRAL_KNOWN_SHORTFALLS = [];
 
-/** Returns the unrounded WCAG contrast ratio; throws when a colour cannot be parsed. */
+/**
+ * Returns the lower of two unrounded WCAG contrast ratios: of the colours as written, and of the 8-bit sRGB
+ * colours a screen paints, which is what a checker in the browser reads. Throws when a colour cannot be parsed.
+ */
 function measureContrast(fgValue, bgValue) {
-  const raw = wcagContrast(fgValue, bgValue);
-  if (!Number.isFinite(raw)) {
+  const written = wcagContrast(fgValue, bgValue);
+  const painted = wcagContrast(formatHex(fgValue), formatHex(bgValue));
+  if (!Number.isFinite(written) || !Number.isFinite(painted)) {
     throw new Error(`Unparseable colour pair: ${fgValue} vs ${bgValue}`);
   }
-  return raw;
+  return Math.min(written, painted);
 }
 
 /**
@@ -220,6 +224,16 @@ test('planted defect: contrast check fails on a new shortfall AND when a listed 
     newShortfallErrors.some((msg) => msg.startsWith('new shortfall dark --color-foreground/--color-background')),
     true,
   );
+
+  // Planted defect: 4.505 as written, but painted as #717171 on #f5f5f5, which is 4.477.
+  const paintedErrors = evaluateContrastAgainstBaseline(
+    { light: { ...blocks[':root'], '--color-muted-foreground': 'oklch(0.547 0 0)' } },
+    semanticPairs,
+    NEUTRAL_KNOWN_SHORTFALLS,
+  );
+  assert.deepEqual(paintedErrors, [
+    'new shortfall light --color-muted-foreground/--color-muted: 4.48 < 4.5',
+  ]);
 
   // Planted defect 2: keep a pair on the shortfall list after it was corrected.
   const staleListErrors = evaluateContrastAgainstBaseline(

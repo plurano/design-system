@@ -12,7 +12,7 @@
           "selector": ":root",
           "property": "--color-muted-foreground",
           "source": "oklch(0.556 0 0)",
-          "value": "oklch(0.547 0 0)",
+          "value": "oklch(0.546 0 0)",
           "reason": "text on the muted surface, WCAG 1.4.3"
         },
         {
