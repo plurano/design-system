@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -152,6 +153,25 @@ function findUndeclaredImports(pkg, sources) {
 }
 
 /** Returns every difference between the archive and the expected files as text. */
+// The README is the only guide inside the archive: a link must be a full address
+// or an anchor, and every import must resolve through the package's own exports.
+function findBrokenReadmeReferences(readme) {
+  const { resolve } = createRequire(path.join(TOKENS_ROOT, 'package.json'));
+  const problems = [];
+  for (const [, target] of readme.matchAll(/\]\(([^)\s]+)[^)]*\)/g)) {
+    if (!/^(https:\/\/|#)/.test(target)) problems.push(`link ${target}`);
+  }
+  for (const [, specifier] of readme.matchAll(/(?:@import|\bfrom|\bimport)\s+["']([^"']+)["']/g)) {
+    try {
+      if (specifier.startsWith('.')) throw new Error('relative import');
+      resolve(specifier);
+    } catch {
+      problems.push(`import ${specifier}`);
+    }
+  }
+  return problems;
+}
+
 function validatePackedTarball({
   pkg,
   tarEntries,
@@ -294,6 +314,26 @@ test('every package the built JavaScript and types import is installed with the 
   // Planted defect: the types package was once listed for development only.
   assert.deepEqual(findUndeclaredImports({ ...pkg, dependencies: {} }, sources), [
     'index.d.ts imports @terrazzo/token-types, which is not in dependencies',
+  ]);
+});
+
+test('links and imports in the README work for someone who installed the package', () => {
+  const readme = fs.readFileSync(path.join(TOKENS_ROOT, 'README.md'), 'utf8');
+  assert.match(readme, /@import "@lineamentum\/tokens\/neutral\.css"/);
+  assert.match(readme, /from "@lineamentum\/tokens"/);
+  assert.deepEqual(findBrokenReadmeReferences(readme), []);
+
+  const planted = [
+    '[ADR](../docs/adr/0001-design-token-source.md)',
+    '@import "./dist/neutral.css";',
+    '@import "@lineamentum/tokens/dist/neutral.css";',
+    'import { resolver } from "tokens/dist/index.js";',
+  ].join('\n');
+  assert.deepEqual(findBrokenReadmeReferences(planted), [
+    'link ../docs/adr/0001-design-token-source.md',
+    'import ./dist/neutral.css',
+    'import @lineamentum/tokens/dist/neutral.css',
+    'import tokens/dist/index.js',
   ]);
 });
 
