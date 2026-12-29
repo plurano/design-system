@@ -5,16 +5,19 @@
 # archive installs and imports in an empty external project, writes CycloneDX
 # and SPDX dependency inventories of tokens/, and hashes every release file into
 # checksums.txt. On a version tag push (`v*`), it signs checksums.txt with
-# Cosign and attests SLSA v1.0 provenance; on pull requests and manual runs it
-# skips signing and attestation. It is called by release.yml and by nothing
-# else, restores no cache, and downloads no earlier build.
+# Cosign and attests SLSA v1.0 provenance; on every other run it skips signing
+# and attestation. It is called by release.yml and by nothing else, restores no
+# cache, and downloads no earlier build.
+#
+# It declares no permissions on purpose: GitHub then gives it the rights of the
+# job that calls it. release.yml calls it with read rights for every run except
+# a version tag push, so code of a pull request never holds signing rights. A
+# block here with signing rights would hand them to every run, and one without
+# them would take them from the release.
 name: Release build
 
 'on':
   workflow_call:
-
-permissions:
-  contents: read
 
 defaults:
   run:
@@ -28,10 +31,6 @@ jobs:
     # against the committed files.
     runs-on: ubuntu-26.04
     timeout-minutes: 20
-    permissions:
-      contents: read
-      id-token: write
-      attestations: write
     steps:
       - name: Stop on a draft pull request
         if: github.event.pull_request.draft == true
@@ -176,7 +175,7 @@ jobs:
           cat checksums.txt
 
       # Install the pinned Cosign release for keyless OIDC blob signing on a
-      # version tag push only; pull requests and manual runs sign nothing.
+      # version tag push only; every other run signs nothing.
       - name: Install Cosign
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         # yamllint disable-line rule:line-length

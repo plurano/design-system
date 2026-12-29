@@ -21,4 +21,4 @@ Before the files are stored, the build installs the package in an empty project 
 
 ## Try it without a release
 
-Every pull request that changes `tokens/` or the release workflows runs the same build. It signs nothing and creates no draft. You can also start the Release workflow by hand on GitHub.
+Every push to `main` and every pull request that changes `tokens/`, `Makefile` or the release workflows runs the same build. You can also start the Release workflow by hand on GitHub. These runs have no signing rights and create no draft.

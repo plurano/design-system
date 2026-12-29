@@ -9,8 +9,33 @@ import path from 'node:path';
 import test from 'node:test';
 import { REPO_ROOT, TOKENS_ROOT } from './lib/paths.mjs';
 
-const PNPM_BIN = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
 const MAX_EXPORT_ENTRIES = 64;
+const WIN32_SAFE_ARG_RE = /^[-\p{L}\p{N}_./\\:~+()[\]'@#$=, ]+$/u;
+
+export function quoteWin32CmdArg(arg) {
+  if (typeof arg !== 'string' || arg.length === 0 || !WIN32_SAFE_ARG_RE.test(arg)) {
+    throw new Error(`Unsafe Windows cmd.exe argument: ${String(arg)}`);
+  }
+  const escaped = arg.replace(/(\\+)$/, '$1$1');
+  return `"${escaped}"`;
+}
+
+export function buildPnpmPackInvocation(packDest, platform = process.platform) {
+  if (platform === 'win32') {
+    const command = [
+      'pnpm.cmd',
+      'pack',
+      '--pack-destination',
+      quoteWin32CmdArg(packDest),
+    ].join(' ');
+    return { file: command, args: undefined, options: { shell: true } };
+  }
+  return {
+    file: 'pnpm',
+    args: ['pack', '--pack-destination', packDest],
+    options: {},
+  };
+}
 
 // Lists the files in the archive with the system tar (GNU tar, bsdtar on macOS
 // and Windows). Folders end with a slash and are left out.
@@ -157,11 +182,13 @@ function validatePackedTarball({
 }
 
 function packToDir(sourceDir, packDest) {
-  execFileSync(PNPM_BIN, ['pack', '--pack-destination', packDest], {
-    cwd: sourceDir,
-    stdio: 'pipe',
-    timeout: 30000,
-  });
+  const inv = buildPnpmPackInvocation(packDest);
+  const execOpts = { cwd: sourceDir, stdio: 'pipe', timeout: 30000, ...inv.options };
+  if (inv.args) {
+    execFileSync(inv.file, inv.args, execOpts);
+  } else {
+    execFileSync(inv.file, execOpts);
+  }
   const archives = fs.readdirSync(packDest).filter((name) => name.endsWith('.tgz'));
   assert.equal(archives.length, 1, `Expected 1 .tgz in ${packDest}, found ${archives.length}`);
   return path.join(packDest, archives[0]);
@@ -205,7 +232,7 @@ test('staged release pack with root LICENSE includes package/LICENSE inside the 
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tokens-release-pack-'));
   try {
     const stageDir = path.join(tempRoot, 'tokens');
-    const outDir = path.join(tempRoot, 'dist');
+    const outDir = path.join(tempRoot, 'dist with spaces');
     fs.mkdirSync(stageDir, { recursive: true });
     fs.mkdirSync(outDir, { recursive: true });
     fs.copyFileSync(path.join(TOKENS_ROOT, 'package.json'), path.join(stageDir, 'package.json'));
@@ -265,4 +292,89 @@ test('planted defect: validation fails on missing CSS or export target and on le
   assert.equal(errors.some((e) => e.includes('missing required file in tarball: LICENSE')), true);
   assert.equal(errors.some((e) => e.includes('missing export target in tarball: ./dist/missing.js')), true);
   assert.equal(errors.some((e) => e.includes('wildcard export matches no packed file: ./dist/*.missing')), true);
+});
+
+test('buildPnpmPackInvocation quotes Windows paths with spaces via shell and keeps POSIX direct exec', () => {
+  const winSpaceDir = 'C:\\Users\\Jane Doe\\AppData\\Local\\Temp\\tokens pack 123';
+  const winInv = buildPnpmPackInvocation(winSpaceDir, 'win32');
+  assert.deepEqual(winInv, {
+    file: `pnpm.cmd pack --pack-destination "${winSpaceDir}"`,
+    args: undefined,
+    options: { shell: true },
+  });
+
+  const winTrailingSlash = buildPnpmPackInvocation('C:\\Temp\\pack out\\', 'win32');
+  assert.equal(
+    winTrailingSlash.file,
+    'pnpm.cmd pack --pack-destination "C:\\Temp\\pack out\\\\"',
+  );
+
+  const linuxInv = buildPnpmPackInvocation('/tmp/tokens pack 123', 'linux');
+  assert.deepEqual(linuxInv, {
+    file: 'pnpm',
+    args: ['pack', '--pack-destination', '/tmp/tokens pack 123'],
+    options: {},
+  });
+  const macInv = buildPnpmPackInvocation('/var/folders/tokens pack', 'darwin');
+  assert.equal(macInv.options.shell, undefined);
+});
+
+test('planted defect: buildPnpmPackInvocation rejects cmd.exe metacharacters and empty arguments on win32', () => {
+  const unsafePaths = [
+    '',
+    'C:\\Temp\\bad"quote',
+    'C:\\Temp\\%APPDATA%\\out',
+    'C:\\Temp\\!DELAYED!\\out',
+    'C:\\Temp\\dir & calc.exe',
+    'C:\\Temp\\dir | more',
+    'C:\\Temp\\dir > out.txt',
+    'C:\\Temp\\dir^caret',
+    'C:\\Temp\\line\nbreak',
+  ];
+  for (let i = 0; i < unsafePaths.length; i++) {
+    assert.throws(
+      () => buildPnpmPackInvocation(unsafePaths[i], 'win32'),
+      /Unsafe Windows cmd\.exe argument/,
+      `Expected win32 invocation to reject: ${JSON.stringify(unsafePaths[i])}`,
+    );
+  }
+});
+
+const WORKFLOWS = path.join(REPO_ROOT, '.github', 'workflows');
+const TAG_ONLY = "    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')";
+const WRITE_RIGHT = /^\s*(?:permissions:\s*write-all|(?!#)[\w-]+:\s*write)\b/m;
+
+// Names every job of the release workflow, or its head, that holds a write
+// right without being limited to a version tag push.
+export function findUnguardedRights(workflow) {
+  const [head, jobs = ''] = workflow.split(/^jobs:\n/m);
+  const blocks = jobs.split(/^(?= {2}[\w-]+:\n)/m).filter((b) => /^ {2}[\w-]+:\n/.test(b));
+  const found = WRITE_RIGHT.test(head) ? ['head'] : [];
+  for (const block of blocks) {
+    if (WRITE_RIGHT.test(block) && !block.split('\n').includes(TAG_ONLY)) {
+      found.push(block.trimStart().split(':')[0]);
+    }
+  }
+  return found;
+}
+
+test('only version tags get signing or write rights in the release workflow', () => {
+  const release = fs.readFileSync(path.join(WORKFLOWS, 'release.yml'), 'utf8');
+  const builder = fs.readFileSync(path.join(WORKFLOWS, 'release-build.yml'), 'utf8');
+  assert.match(release, /^ {6}id-token: write$/m);
+  assert.deepEqual(findUnguardedRights(release), []);
+  assert.doesNotMatch(builder, /^\s*permissions:/m, 'the builder takes its rights from the caller');
+});
+
+test('planted defect: a write right outside a version tag job is named', () => {
+  const release = fs.readFileSync(path.join(WORKFLOWS, 'release.yml'), 'utf8');
+  assert.deepEqual(findUnguardedRights(release.replaceAll(`${TAG_ONLY}\n`, '')), ['build', 'draft']);
+  assert.deepEqual(
+    findUnguardedRights(release.replace('      contents: read\n', '      contents: read\n      id-token: write\n')),
+    ['dry-run'],
+  );
+  assert.deepEqual(
+    findUnguardedRights(release.replace('permissions:\n  contents: read', 'permissions: write-all')),
+    ['head'],
+  );
 });

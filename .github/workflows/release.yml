@@ -5,15 +5,23 @@
 # release builder, signs and attests it, and stores the files in a draft release
 # on the forge. A person publishes the draft; nothing here publishes to a
 # package registry. A tag with a hyphen after the version (`v0.1.0-rc.1`) runs
-# the same path and marks its draft as a pre-release. Pull requests and manual
-# runs execute the build job as a dry run that signs nothing and creates no
-# draft release.
+# the same path and marks its draft as a pre-release. Pushes to `main`, pull
+# requests and manual runs call the same builder as a dry run with read rights
+# only: it signs nothing and creates no draft release.
 name: Release
 
 'on':
   push:
+    branches:
+      - main
     tags:
       - "v*"
+    # GitHub does not evaluate path filters for tag pushes, so every `v*` tag
+    # push runs while pushes to `main` run only when these paths change.
+    paths:
+      - "tokens/**"
+      - ".github/workflows/release*.yml"
+      - "Makefile"
   workflow_dispatch:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -30,13 +38,25 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Build, generate SBOMs, and (on version tags) sign checksums and attest SLSA
-  # provenance in the isolated reusable workflow so the builder identity is
-  # release-build.yml (SLSA Build Level 3). `./` is kept because actionlint
-  # v1.7.12 and praetorctl require `./.github/workflows/...` for local reusable
-  # workflows.
+  # Every run except a version tag push: the same build with read rights only,
+  # so neither a pull request nor `main` holds signing rights. `./` is kept
+  # because actionlint v1.7.12 and praetorctl require `./.github/workflows/...`
+  # for local reusable workflows.
+  dry-run:
+    name: Try the release build
+    # yamllint disable-line rule:line-length
+    if: ${{ !(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) }}
+    permissions:
+      contents: read
+    # yamllint disable-line rule:line-length
+    uses: ./.github/workflows/release-build.yml  # zizmor: ignore[self-repository]
+
+  # Version tag push only: build, sign checksums and attest SLSA provenance in
+  # the isolated reusable workflow, so the builder identity is
+  # release-build.yml (SLSA Build Level 3).
   build:
     name: Build the release files
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: read
       id-token: write
