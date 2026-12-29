@@ -55,6 +55,47 @@ const CONCORDIA_PAIRS = [
   { fg: '--concordia-color-accent', bg: '--concordia-color-surface-raised', min: 3 },
 ];
 
+// Editorial roles: text on the paper surfaces, text on the dark shell, and the
+// blue focus outline.
+const EDITORIAL_PAPERS = ['--paper', '--paper-deep', '--paper-raised', '--shell-soft'];
+const EDITORIAL_TEXT = ['--ink', '--muted', '--green', '--green-strong', '--blue', '--coral', '--violet'];
+const EDITORIAL_PAIRS = [
+  ...EDITORIAL_PAPERS.flatMap((bg) => EDITORIAL_TEXT.map((fg) => ({ fg, bg, min: 4.5 }))),
+  ...EDITORIAL_PAPERS.map((bg) => ({ fg: '--blue', bg, min: 3 })),
+  { fg: '--green-bright', bg: '--shell', min: 4.5 },
+  { fg: '--paper', bg: '--shell', min: 4.5 },
+];
+// Named in the README as not for text; too faint for it on paper.
+const EDITORIAL_NOT_FOR_TEXT = ['--amber', '--line', '--line-dark'];
+
+/** Returns the colours of a stylesheet block that are in no contrast pair and not listed as exempt. */
+function findUnclassifiedColours(vars, pairs, exempt) {
+  const known = new Set([...exempt, ...pairs.flatMap(({ fg, bg }) => [fg, bg])]);
+  return Object.keys(vars).filter((name) => /^#|^oklch\(/.test(vars[name]) && !known.has(name));
+}
+
+// Smallest sizes per stylesheet: targets of 24 CSS px (WCAG 2.2, 2.5.8) and a
+// focus outline of 2 CSS px (the reference thickness in 2.4.13).
+const INTERFACE_SIZES = ['desktop', '10foot', 'handheld', 'dashboard'].map((name) => ({
+  selector: `[data-interface="${name}"]`,
+  name: '--ui-min-target-size',
+  min: 24,
+}));
+const CONCORDIA_SIZES = [
+  { selector: ':root', name: '--concordia-target-min', min: 24 },
+  { selector: ':root', name: '--concordia-focus-ring-width', min: 2 },
+];
+
+/** Returns every size that is below its limit, missing, or not in px or rem. */
+function findSmallSizes(blocks, sizes) {
+  return sizes.flatMap(({ selector, name, min }) => {
+    const value = blocks[selector]?.[name];
+    const [, number, unit] = /^([\d.]+)(px|rem)$/.exec(value ?? '') ?? [];
+    const px = Number(number) * (unit === 'rem' ? 16 : 1);
+    return px >= min ? [] : [`${selector} ${name}: ${value} is not at least ${min}px`];
+  });
+}
+
 // Neutral-theme pairs that are allowed to fall short, with their ratio. None
 // today: the neutral theme meets WCAG 2.2 AA in light and dark modes.
 export const NEUTRAL_KNOWN_SHORTFALLS = [];
@@ -152,6 +193,39 @@ test('neutral meets every text (4.5) and non-text (3) contrast pair in light and
     NEUTRAL_KNOWN_SHORTFALLS,
   );
   assert.deepEqual(failures, []);
+});
+
+test('editorial meets its text (4.5) and focus outline (3) pairs, and every colour has a role', () => {
+  const vars = parseCssBlocks(fs.readFileSync(path.join(DIST_DIR, 'editorial.css'), 'utf8'))[':root'];
+  const evaluate = (light) => evaluateContrastAgainstBaseline({ light }, EDITORIAL_PAIRS, []);
+  assert.deepEqual(evaluate(vars), []);
+  assert.deepEqual(findUnclassifiedColours(vars, EDITORIAL_PAIRS, EDITORIAL_NOT_FOR_TEXT), []);
+
+  // Planted defects: faint text, a faint focus outline and a colour without a role.
+  assert.ok(evaluate({ ...vars, '--muted': vars['--line-dark'] }).includes('new shortfall light --muted/--paper-deep: 2.8 < 4.5'));
+  assert.ok(evaluate({ ...vars, '--blue': vars['--line-dark'] }).includes('new shortfall light --blue/--paper-deep: 2.8 < 3'));
+  const unlisted = { ...vars, '--rose': '#ff99aa' };
+  assert.deepEqual(findUnclassifiedColours(unlisted, EDITORIAL_PAIRS, EDITORIAL_NOT_FOR_TEXT), ['--rose']);
+});
+
+test('interface and concordia keep the minimum target size, and concordia its focus outline width', () => {
+  const read = (name) => parseCssBlocks(fs.readFileSync(path.join(DIST_DIR, name), 'utf8'));
+  const ui = read('interface.css');
+  const concordia = read('concordia.css');
+  assert.deepEqual(findSmallSizes(ui, INTERFACE_SIZES), []);
+  assert.deepEqual(findSmallSizes(concordia, CONCORDIA_SIZES), []);
+
+  // Planted defects: a small target in px, a small target in rem, a thin outline and missing sizes.
+  const smallTarget = { ...ui, '[data-interface="desktop"]': { '--ui-min-target-size': '23px' } };
+  assert.deepEqual(findSmallSizes(smallTarget, INTERFACE_SIZES), [
+    '[data-interface="desktop"] --ui-min-target-size: 23px is not at least 24px',
+  ]);
+  const small = { ':root': { '--concordia-target-min': '1.4rem', '--concordia-focus-ring-width': '1px' } };
+  assert.deepEqual(findSmallSizes(small, CONCORDIA_SIZES), [
+    ':root --concordia-target-min: 1.4rem is not at least 24px',
+    ':root --concordia-focus-ring-width: 1px is not at least 2px',
+  ]);
+  assert.equal(findSmallSizes({ ':root': {} }, CONCORDIA_SIZES).length, 2);
 });
 
 /** Runs `tz check` with a temporary config that holds one contrast pair. */

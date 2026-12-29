@@ -14,7 +14,9 @@ The values are the ones three projects use today, with five corrections listed b
 
 ## Contrast
 
-`neutral`, `violet-amber`, and `concordia` meet WCAG 2.2 AA for their colour pairs in `test/contrast.test.mjs`: 4.5:1 for text, 3:1 for control outlines and focus rings. Each pair is measured as written and as the 8-bit colours a screen shows; the lower ratio counts. `neutral` and `violet-amber` are measured in light and dark. `concordia` has one mode and is measured in it. `editorial` has no contrast pairs and is not measured. A measured pair that falls short fails the test.
+`neutral`, `violet-amber`, `concordia` and `editorial` meet WCAG 2.2 AA for their colour pairs in `test/contrast.test.mjs`: 4.5:1 for text, 3:1 for control outlines and focus rings. Each pair is measured as written and as the 8-bit colours a screen shows; the lower ratio counts. `neutral` and `violet-amber` are measured in light and dark. `concordia` has one mode and is measured in it. A measured pair that falls short fails the test.
+
+`editorial` has one mode too. Its dark text colours and its blue focus outline are measured on the four light surfaces only. On the dark `shell`, use `green-bright` or `paper` for text; these two are measured there and are too faint on the light surfaces. `amber`, `line` and `line-dark` are not for text on the light surfaces. The same test checks sizes: at least 24 px for the smallest target of each interface and of `concordia`, and at least 2 px for the focus outline of `concordia`. The other themes set no outline width. These checks cover the token values, not a finished page.
 
 Five values of the neutral theme were corrected for this:
 
