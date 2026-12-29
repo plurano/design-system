@@ -5,7 +5,7 @@
       "source": {
         "repository": "https://github.com/plurano/sveltesentio",
         "commit": "c48b42302a48973d88fc34a45d76fa7ae22c62ec",
-        "snapshot": "sveltesentio-tokens-index.ts"
+        "path": "packages/ui/src/tokens/index.ts"
       },
       "blocks": {
         ":root": {
@@ -57,7 +57,7 @@
       "source": {
         "repository": "https://github.com/plurano/sveltesentio",
         "commit": "c48b42302a48973d88fc34a45d76fa7ae22c62ec",
-        "snapshot": "sveltesentio-presets-palette.ts"
+        "path": "packages/ui/src/presets/palette.ts"
       },
       "blocks": {
         ":root": {
@@ -115,9 +115,9 @@
     "concordia": {
       "file": "concordia.css",
       "source": {
-        "repository": "https://github.com/tekmora/Aegis-OS.git",
+        "repository": "https://github.com/tekmora/Aegis-OS",
         "commit": "fd5894d6bb9c5987842c05a0b94ea16b77264070",
-        "snapshot": "concordia-tokens.css"
+        "path": "ui/concordia-tokens/concordia-tokens.css"
       },
       "blocks": {
         ":root": {
@@ -160,7 +160,7 @@
       "source": {
         "repository": "https://github.com/tekmora/20-watts-was-enough",
         "commit": "a9c3505c4860e5b11e8731aeb997be9fbe4d7d7b",
-        "snapshot": "20-watts-globals.css"
+        "path": "app/globals.css"
       },
       "blocks": {
         ":root": {
@@ -191,7 +191,7 @@
       "source": {
         "repository": "https://github.com/plurano/sveltesentio",
         "commit": "c48b42302a48973d88fc34a45d76fa7ae22c62ec",
-        "snapshot": "sveltesentio-presets-index.ts"
+        "path": "packages/ui/src/presets/index.ts"
       },
       "blocks": {
         "[data-interface=\"desktop\"]": {

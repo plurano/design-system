@@ -21,8 +21,23 @@ export const CORE_LINT_RULES = {
   'core/consistent-naming': ['error', { format: 'kebab-case' }],
 };
 
+function expandRgbHex(lowerHex) {
+  if (/^#[0-9a-f]{6}$/.test(lowerHex)) {
+    return lowerHex;
+  }
+  if (/^#[0-9a-f]{3}$/.test(lowerHex)) {
+    return `#${lowerHex[1]}${lowerHex[1]}${lowerHex[2]}${lowerHex[2]}${lowerHex[3]}${lowerHex[3]}`;
+  }
+  return undefined;
+}
+
 export function transformTokenForCss(token) {
-  if (token.aliasChain?.[0] || token.$type !== 'color') {
+  if (
+    token.aliasChain?.[0] ||
+    token.$type !== 'color' ||
+    !token.$value ||
+    typeof token.$value !== 'object'
+  ) {
     return undefined;
   }
   const { colorSpace, components, alpha = 1, hex } = token.$value;
@@ -32,7 +47,16 @@ export function transformTokenForCss(token) {
     return alpha < 1 ? `oklch(${coords} / ${alpha})` : `oklch(${coords})`;
   }
   if (colorSpace === 'srgb' && typeof hex === 'string') {
-    return hex.toLowerCase();
+    const lower = hex.toLowerCase();
+    if (alpha < 1) {
+      const rgb = expandRgbHex(lower);
+      if (!rgb) {
+        return undefined;
+      }
+      const alphaByte = Math.min(255, Math.max(0, Math.round(alpha * 255)));
+      return `${rgb}${alphaByte.toString(16).padStart(2, '0')}`;
+    }
+    return lower;
   }
   return undefined;
 }

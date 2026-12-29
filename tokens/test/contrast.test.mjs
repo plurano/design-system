@@ -16,7 +16,7 @@ const TOKENS_ROOT = path.resolve(TEST_DIR, '..');
 const DIST_DIR = path.join(TOKENS_ROOT, 'dist');
 const TZ_CLI = path.join(TOKENS_ROOT, 'node_modules/@terrazzo/cli/bin/cli.js');
 
-// 20 WCAG 2.2 contrast pairs from sveltesentio-presets-contrast.ts:
+// 20 WCAG 2.2 contrast pairs from packages/ui/src/presets/contrast.ts:
 // 14 text pairs (4.5:1, WCAG 1.4.3) and 6 non-text pairs (3:1, WCAG 1.4.11).
 const SVELTESENTIO_PAIRS = [
   { fg: '--color-foreground', bg: '--color-background', min: 4.5 },

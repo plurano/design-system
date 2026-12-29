@@ -6,12 +6,14 @@ on:
     paths:
       - "tokens/**"
       - ".github/workflows/tokens.yml"
+      - "Makefile"
   push:
     branches:
       - main
     paths:
       - "tokens/**"
       - ".github/workflows/tokens.yml"
+      - "Makefile"
 
 permissions:
   contents: read
