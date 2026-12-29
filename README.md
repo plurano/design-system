@@ -59,10 +59,11 @@ The [documentation site](https://plurano.github.io/lineamentum/) has a short gui
 | Colours, typeface and tagline of Tekmora, the tools | [Tekmora](docs/brand/tekmora.md) |
 | Colours, typeface and tagline of Vidiko, the video projects | [Vidiko](docs/brand/vidiko.md) |
 | The right size for every picture, with sources, and how to build a picture kit | [Picture sizes](docs/brand/places.md) |
+| The colours, typefaces and control sizes as CSS and JavaScript files | [Design tokens](tokens/README.md) |
 
 ## Status
 
-Nothing is released yet: the colours, the typefaces and the look of the pictures are decided, and the first projects have their pictures. The other projects, ready-made style files and a documentation theme are still to come.
+Nothing is released yet. The colours, the typefaces and the look of the pictures are decided, and the first projects have their pictures. The style files are in [`tokens/`](tokens/README.md), but not yet as a package you can install. Pictures for the other projects and a documentation theme are still to come.
 
 ## Contribute
 
