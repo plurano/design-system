@@ -18,7 +18,23 @@ const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(TEST_DIR, '../dist');
 const EXPECTED = JSON.parse(fs.readFileSync(path.join(TEST_DIR, 'expected.json'), 'utf8'));
 
-/** Fails when a built CSS file misses, adds, reorders or changes a value of its origin. */
+// The blocks hold the values of the source project. A correction names the one
+// value it replaces, so any other difference still fails.
+export function applyCorrections(blocks, corrections) {
+  const result = structuredClone(blocks);
+  for (const { selector, property, source, value } of corrections) {
+    assert.equal(result[selector]?.[property], source, `Stale correction ${selector} ${property}`);
+    assert.notEqual(source, value, `Empty correction ${selector} ${property}`);
+    result[selector][property] = value;
+  }
+  return result;
+}
+
+for (const spec of Object.values(EXPECTED.themes)) {
+  spec.blocks = applyCorrections(spec.blocks, spec.corrections ?? []);
+}
+
+/** Fails when a built CSS file misses, adds, reorders or changes a value of its origin with the corrections applied. */
 function assertThemeMatchesExpected(themeName, themeSpec) {
   const cssPath = path.join(DIST_DIR, themeSpec.file);
   assert.equal(fs.existsSync(cssPath), true, `Missing built CSS file ${themeSpec.file}`);
@@ -167,6 +183,19 @@ test('built JS + .d.ts resolver exposes light/dark values for sveltesentio', () 
   assertResolvedModeMatchesExpected(':root', light, EXPECTED.themes);
   assertResolvedModeMatchesExpected('.dark', dark, EXPECTED.themes);
   assert.deepEqual(resolver.listPermutations(), [{ mode: 'light' }, { mode: 'dark' }]);
+});
+
+test('planted defect: a correction that does not match the source value is refused', () => {
+  const blocks = { ':root': { '--color-ring': 'oklch(0.708 0 0)' } };
+  const fix = { selector: ':root', property: '--color-ring', value: 'oklch(0.64 0 0)' };
+  assert.deepEqual(applyCorrections(blocks, [{ ...fix, source: 'oklch(0.708 0 0)' }]), {
+    ':root': { '--color-ring': 'oklch(0.64 0 0)' },
+  });
+  assert.throws(() => applyCorrections(blocks, [{ ...fix, source: 'oklch(0.7 0 0)' }]), /Stale correction/);
+  assert.throws(
+    () => applyCorrections(blocks, [{ ...fix, source: 'oklch(0.708 0 0)', value: 'oklch(0.708 0 0)' }]),
+    /Empty correction/,
+  );
 });
 
 test('planted defect: equivalence check fails and reports missing, extra, and different declarations', () => {

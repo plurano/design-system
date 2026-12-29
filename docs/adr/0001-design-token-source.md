@@ -15,12 +15,12 @@ The tokens are JSON files in the format of the Design Tokens Community Group (DT
 - The DTCG format is an open specification, so the source is not tied to the tool.
 - Terrazzo reads the 2025.10 colour objects and resolver files, which describe light and dark as variants of one set.
 - The built files in `tokens/dist/` are committed. A test builds them again and fails when a byte differs.
-- The move changes no value. A test compares each built value with the value in the project it came from.
+- The move itself changes no value. A test compares each built value with the value in the project it came from. A correction is listed by name in `tokens/test/expected.json`.
 
 ## Consequences
 
 - **Positive**: one correction reaches every project that uses the shared files, and contrast is measured in one place.
-- **Negative**: the neutral theme brings eight contrast shortfalls with it. They are listed in `tokens/test/contrast.test.mjs`, and a new one fails the test. Issue 4 corrects them.
+- **Negative**: the neutral theme came with eight contrast shortfalls. Correcting them changes five values, so projects that use this theme look slightly different after they switch.
 - **Negative**: changing a token needs Node.js and pnpm. Using the built files needs neither.
 
 ## When to look again

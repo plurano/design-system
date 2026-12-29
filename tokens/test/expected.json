@@ -7,6 +7,43 @@
         "commit": "c48b42302a48973d88fc34a45d76fa7ae22c62ec",
         "path": "packages/ui/src/tokens/index.ts"
       },
+      "corrections": [
+        {
+          "selector": ":root",
+          "property": "--color-muted-foreground",
+          "source": "oklch(0.556 0 0)",
+          "value": "oklch(0.547 0 0)",
+          "reason": "text on the muted surface, WCAG 1.4.3"
+        },
+        {
+          "selector": ":root",
+          "property": "--color-input",
+          "source": "oklch(0.922 0 0)",
+          "value": "oklch(0.64 0 0)",
+          "reason": "control outline on page, card and muted surface, WCAG 1.4.11"
+        },
+        {
+          "selector": ":root",
+          "property": "--color-ring",
+          "source": "oklch(0.708 0 0)",
+          "value": "oklch(0.64 0 0)",
+          "reason": "focus ring on page, card and muted surface, WCAG 1.4.11"
+        },
+        {
+          "selector": ".dark",
+          "property": "--color-input",
+          "source": "oklch(0.269 0 0)",
+          "value": "oklch(0.55 0 0)",
+          "reason": "control outline on page, card and muted surface, WCAG 1.4.11"
+        },
+        {
+          "selector": ".dark",
+          "property": "--color-destructive-foreground",
+          "source": "oklch(0.985 0 0)",
+          "value": "oklch(0.145 0 0)",
+          "reason": "text on the destructive colour, WCAG 1.4.3; the red stays, it is also used as text"
+        }
+      ],
       "blocks": {
         ":root": {
           "--color-background": "oklch(1 0 0)",

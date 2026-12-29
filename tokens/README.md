@@ -10,7 +10,23 @@ Design tokens are the named values behind a look: colours, typeface stacks, focu
 - `src/` holds the tokens as JSON in the format of the Design Tokens Community Group (DTCG, 2025.10).
 - `dist/` holds the stylesheets and the typed JavaScript module built from them with Terrazzo 2.11.0.
 
-The values are the ones three projects use today, unchanged. [ADR 0001](../docs/adr/0001-design-token-source.md) explains the format and the tool.
+The values are the ones three projects use today, with five corrections listed below. [ADR 0001](../docs/adr/0001-design-token-source.md) explains the format and the tool.
+
+## Contrast
+
+Every colour theme meets WCAG 2.2 AA for the colour pairs in `test/contrast.test.mjs`: 4.5:1 for text, 3:1 for control outlines and focus rings. Light and dark are both measured, and a pair that falls short fails the test.
+
+Five values of the neutral theme were corrected for this:
+
+| Mode | Token | Before | Now | Why |
+| --- | --- | --- | --- | --- |
+| Light | `muted-foreground` | `oklch(0.556 0 0)` | `oklch(0.547 0 0)` | Text on the muted surface had 4.34:1. |
+| Light | `input` | `oklch(0.922 0 0)` | `oklch(0.64 0 0)` | The outline of a field had 1.26:1. |
+| Light | `ring` | `oklch(0.708 0 0)` | `oklch(0.64 0 0)` | The focus ring had 2.59:1. |
+| Dark | `input` | `oklch(0.269 0 0)` | `oklch(0.55 0 0)` | The outline of a field had 1.19:1 on a card. |
+| Dark | `destructive-foreground` | `oklch(0.985 0 0)` | `oklch(0.145 0 0)` | Light text on the red had 2.75:1. The red stays, because it is also used as text. |
+
+Use `border` for decoration only. It is too faint to be the only sign of where a control is.
 
 ## Status
 
@@ -62,8 +78,8 @@ node --test test/contrast.test.mjs
 
 ## Sources
 
-Every token value is taken without change from three fleet repositories (pinned in `tokens/test/expected.json`):
+Every token value comes from three fleet repositories, pinned in `tokens/test/expected.json`. The same file lists the corrections, and the test accepts no other difference:
 
-- `plurano/sveltesentio` at commit `c48b42302a48973d88fc34a45d76fa7ae22c62ec` — the 19-token `neutral` light/dark theme, the 23-token `violet-amber` (`presetSnatchArr`) light/dark palette, the four `interface` sizing presets (`desktop`, `10foot`, `handheld`, `dashboard`), and the 20 WCAG 2.2 AA text (4.5:1) and non-text (3:1) contrast pairs. Known contrast shortfalls in `neutral` are recorded in `tokens/test/contrast.test.mjs` under issue 4.
+- `plurano/sveltesentio` at commit `c48b42302a48973d88fc34a45d76fa7ae22c62ec` — the 19-token `neutral` light/dark theme, the 23-token `violet-amber` (`presetSnatchArr`) light/dark palette, the four `interface` sizing presets (`desktop`, `10foot`, `handheld`, `dashboard`), and 20 of the 22 contrast pairs.
 - `tekmora/Aegis-OS` at commit `fd5894d6bb9c5987842c05a0b94ea16b77264070` — the 24 `concordia` base tokens (`--concordia-*`) together with the `prefers-reduced-motion` and `forced-colors` media blocks; consumer layout and utility rules (`body`, `:focus-visible`, `.concordia-sr-only`) stay in the consumer.
 - `tekmora/20-watts-was-enough` at commit `a9c3505c4860e5b11e8731aeb997be9fbe4d7d7b` — the 19 `editorial` custom properties (16 sRGB colours and the `--font-sans`, `--font-serif`, and `--font-mono` stacks).
