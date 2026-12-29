@@ -14,13 +14,13 @@ The values are the ones three projects use today, with five corrections listed b
 
 ## Contrast
 
-`neutral`, `violet-amber`, and `concordia` meet WCAG 2.2 AA for their colour pairs in `test/contrast.test.mjs`: 4.5:1 for text, 3:1 for control outlines and focus rings. `neutral` and `violet-amber` are measured in light and dark. `concordia` has one mode and is measured in it. `editorial` has no contrast pairs and is not measured. A measured pair that falls short fails the test.
+`neutral`, `violet-amber`, and `concordia` meet WCAG 2.2 AA for their colour pairs in `test/contrast.test.mjs`: 4.5:1 for text, 3:1 for control outlines and focus rings. Each pair is measured as written and as the 8-bit colours a screen shows; the lower ratio counts. `neutral` and `violet-amber` are measured in light and dark. `concordia` has one mode and is measured in it. `editorial` has no contrast pairs and is not measured. A measured pair that falls short fails the test.
 
 Five values of the neutral theme were corrected for this:
 
 | Mode | Token | Before | Now | Why |
 | --- | --- | --- | --- | --- |
-| Light | `muted-foreground` | `oklch(0.556 0 0)` | `oklch(0.547 0 0)` | Text on the muted surface had 4.34:1. |
+| Light | `muted-foreground` | `oklch(0.556 0 0)` | `oklch(0.546 0 0)` | Text on the muted surface had 4.34:1. |
 | Light | `input` | `oklch(0.922 0 0)` | `oklch(0.64 0 0)` | The outline of a field had 1.26:1. |
 | Light | `ring` | `oklch(0.708 0 0)` | `oklch(0.64 0 0)` | The focus ring had 2.59:1. |
 | Dark | `input` | `oklch(0.269 0 0)` | `oklch(0.55 0 0)` | The outline of a field had 1.19:1 on a card. |

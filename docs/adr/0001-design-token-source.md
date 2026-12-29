@@ -20,7 +20,7 @@ The tokens are JSON files in the format of the Design Tokens Community Group (DT
 ## Consequences
 
 - **Positive**: one correction reaches every project that uses the shared files, and contrast is measured in one place.
-- **Negative**: the neutral theme came with eight contrast shortfalls. Correcting them changes five values, so projects that use this theme look slightly different after they switch.
+- **Negative**: the neutral theme came with eleven contrast shortfalls. Correcting them changes five values, so projects that use this theme look slightly different after they switch.
 - **Negative**: changing a token needs Node.js and pnpm. Using the built files needs neither.
 
 ## When to look again

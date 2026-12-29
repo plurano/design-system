@@ -14,7 +14,7 @@ export const PERMUTATIONS = {
     "neutral.foreground":{"$type":"color","$value":{"colorSpace":"oklch","components":[0.145,0,0],"alpha":1}},
     "neutral.input":{"$type":"color","$value":{"colorSpace":"oklch","components":[0.64,0,0],"alpha":1}},
     "neutral.muted":{"$type":"color","$value":{"colorSpace":"oklch","components":[0.97,0,0],"alpha":1}},
-    "neutral.muted-foreground":{"$type":"color","$value":{"colorSpace":"oklch","components":[0.547,0,0],"alpha":1}},
+    "neutral.muted-foreground":{"$type":"color","$value":{"colorSpace":"oklch","components":[0.546,0,0],"alpha":1}},
     "neutral.popover":{"$type":"color","$value":{"colorSpace":"oklch","components":[1,0,0],"alpha":1}},
     "neutral.popover-foreground":{"$type":"color","$value":{"colorSpace":"oklch","components":[0.145,0,0],"alpha":1}},
     "neutral.primary":{"$type":"color","$value":{"colorSpace":"oklch","components":[0.205,0,0],"alpha":1}},
