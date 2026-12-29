@@ -8,12 +8,12 @@
 - **Marks and trademark policy**: wordmarks are used now. The mark concepts (*Compages*, *Horos*, *Raster*) are decided in text only and are not drawn yet. Names and marks are excluded from the repository's EUPL-1.2 code licence, and the trademark policy is still open.
 - **What is live today**:
   - Decided brand platform records as of `2026-11-03` for [Plurano](brand/plurano.md), [Tekmora](brand/tekmora.md) and [Vidiko](brand/vidiko.md).
-  - Single-source machine-readable brand data in [`docs/reference/brands.json`](reference/brands.json), verified against `docs/brand/*.md` by `scripts/check_site.py`.
+  - Single-source machine-readable brand data in [`docs/reference/brands.json`](reference/brands.json), with the brand fields listed on the [reference page](reference/index.md) checked against `docs/brand/*.md` by `scripts/check_site.py`.
   - Self-hosted documentation site at `https://plurano.github.io/design-system/` previewing the decided colours and typography with zero external asset hosts.
 
 ## Roadmap: Milestone 0.1.0
 
-All work required for the first release is tracked in [**Milestone `0.1.0 — First release: tokens and components`**](https://github.com/plurano/design-system/milestone/3).
+All work required for the first release is tracked in [**Milestone `0.1.0 — First release: tokens and components`**](https://github.com/plurano/design-system/milestone/3). The table shows the token work and the two naming tasks; the milestone holds the full list.
 
 | Order | Issue | Scope | Dependency in `0.1.0` |
 | --- | --- | --- | --- |

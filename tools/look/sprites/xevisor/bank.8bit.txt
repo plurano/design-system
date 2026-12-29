@@ -1,0 +1,9 @@
+pal a=2C g=27 i=0C k=0F m=31 s=10 t=3C u=1C y=38
+.kkkkkkkk.
+.ktytatak.
+.kuiuiuik.
+.katatatk.
+.kuiuiuik.
+kkkkkkkkkk
+kmmsssgggk
+kkkkkkkkkk

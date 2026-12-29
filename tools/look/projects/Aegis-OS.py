@@ -148,7 +148,8 @@ def lighthouse_tower():
 
 def lantern_and_beams():
     """glazed Fresnel lantern room, copper cupola dome and warm sweeping beacon beams"""
-    s = '<path fill="url(#bm)" d="M87-51.5L63-46.5v5.5l24-8.5zM101-51.5L124-56.2v10.5l-23-4.2z"/>'
+    s = '<path fill="url(#bl)" d="M87-51.5L63-46.5v5.5l24-8.5z"/>'
+    s += '<path fill="url(#bm)" d="M101-51.5L124-56.2v10.5l-23-4.2z"/>'
     s += box(87, -53.8, 14, 6.4, "url(#gl)", 0.4)
     s += '<circle cx="94" cy="-50.6" r="2.9" fill="#fffbeb"/><circle cx="94" cy="-50.6" r="1.7" fill="#fbbf24"/>'
     mullions = "M90.5-53.8v6.4M94-53.8v6.4M97.5-53.8v6.4"
@@ -211,6 +212,7 @@ DEFS = (
     + grad("wa", (0, "#46a0be"), (0.6, "#287898"), (1, "#1c5a78"))
     + grad("wb", (0, "#267292"), (1, "#174662"))
     + grad("fh", (0, "#94b8d4"), (1, "#c2dce8"))
+    + grad("bl", (0, "#fef08a70"), (1, "#fef08a08"), x1=1, x2=0, y2=0)
     + grad("bm", (0, "#fef08a70"), (1, "#fef08a08"), x2=1, y2=0)
     + headlands_far()
     + bay_skerry()

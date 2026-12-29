@@ -1,0 +1,9 @@
+pal a=1C c=17 d=06 g=27 i=0C k=0F w=30 y=38
+..kkkkkk..
+..kyggck..
+.kkkkkkkk.
+kawaaaaaik
+kawiiiiidk
+kiiggggiik
+kiiyyyyiik
+kkkkkkkkkk

@@ -24,7 +24,7 @@ secrets:
 	@if command -v gitleaks >/dev/null 2>&1; then $(PRAETORCTL) security secrets; else echo gitleaks is not installed, install it with mise use --global gitleaks@8.30.1 or the gitleaks v8.30.1 release archive binary - a Go-built gitleaks lacks the version stamp and shadows the pinned binary when earlier on PATH e.g. ~/go/bin >&2; exit 1; fi
 test: build
 	@echo "test: site check (tests/)"
-	@python3 -m unittest discover -s tests -p "test_*.py"
+	@uv run --no-project --with-requirements docs/requirements-lock.txt python -m unittest discover -s tests -p "test_*.py"
 	@echo "test: picture kit, quick part (tools/look/test_kit.py)"
 	@LOOK_QUICK=1 uv run tools/look/test_kit.py
 	@echo "test: the skipped kit tests take longer or ask GitHub (all: 1 to 4 minutes, needs rsvg-convert); before a change of tools/look lands run: make test-pictures"
@@ -32,6 +32,7 @@ test: build
 test-pictures:
 	@uv run tools/look/test_kit.py
 	@uv run tools/look/test_tekmora_scenes.py
+	@uv run tools/look/test_tekmora_inference_scenes.py
 
 build:
 	@printf '%s\n' 'build: not applicable: no build system; verify-all checks agent context, caveman sources and audit.'

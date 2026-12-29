@@ -1,11 +1,11 @@
-pal C=#28b8f0 Q=#e0f8f8 k=#101828
+pal B=#e0a838 C=#28b8f0 I=#485870 L=#f0f8f8 Q=#e0f8f8 Y=#f8f0a0 b=#986818 c=#0870a8 i=#708098 k=#101828
 .kkkkkk.
+.kYBBbk.
 .kkkkkk.
-.kkkkkk.
+.kLQQCk.
+.kLQQCk.
 .kQQQCk.
-.kQQQCk.
-.kQQQCk.
-.kCQQCk.
+.kCQQck.
 .kkkkkk.
-.kkkkkk.
+.kLiiIk.
 .kkkkkk.

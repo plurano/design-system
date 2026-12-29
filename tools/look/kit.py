@@ -63,7 +63,8 @@ def write(path, svg):
     """SVG and PNG next to each other."""
     check_ids(svg)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.with_name(path.name + ".svg").write_text(svg, "utf-8")
+    # bytes, not text: write_text would end the lines with CRLF on Windows
+    path.with_name(path.name + ".svg").write_bytes(svg.encode("utf-8"))
     path.with_name(path.name + ".png").write_bytes(render(svg))
 
 
