@@ -20,6 +20,7 @@ name: Release
     paths:
       - "tokens/**"
       - ".github/workflows/release*.yml"
+      - "Makefile"
 
 permissions:
   contents: read
