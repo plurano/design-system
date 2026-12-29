@@ -14,7 +14,7 @@ The values are the ones three projects use today, with five corrections listed b
 
 ## Contrast
 
-Every colour theme meets WCAG 2.2 AA for the colour pairs in `test/contrast.test.mjs`: 4.5:1 for text, 3:1 for control outlines and focus rings. Light and dark are both measured, and a pair that falls short fails the test.
+`neutral`, `violet-amber`, and `concordia` meet WCAG 2.2 AA for their colour pairs in `test/contrast.test.mjs`: 4.5:1 for text, 3:1 for control outlines and focus rings. `neutral` and `violet-amber` are measured in light and dark. `concordia` has one mode and is measured in it. `editorial` has no contrast pairs and is not measured. A measured pair that falls short fails the test.
 
 Five values of the neutral theme were corrected for this:
 

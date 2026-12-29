@@ -59,8 +59,8 @@ const CONCORDIA_PAIRS = [
   { fg: '--concordia-color-accent', bg: '--concordia-color-surface-raised', min: 3 },
 ];
 
-// Pairs that are allowed to fall short, with their ratio. None today: every
-// theme meets WCAG 2.2 AA in both modes.
+// Neutral-theme pairs that are allowed to fall short, with their ratio. None
+// today: the neutral theme meets WCAG 2.2 AA in light and dark modes.
 export const NEUTRAL_KNOWN_SHORTFALLS = [];
 
 /** Returns the unrounded WCAG contrast ratio; throws when a colour cannot be parsed. */

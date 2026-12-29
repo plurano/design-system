@@ -21,9 +21,42 @@ const EXPECTED = JSON.parse(fs.readFileSync(path.join(TEST_DIR, 'expected.json')
 // The blocks hold the values of the source project. A correction names the one
 // value it replaces, so any other difference still fails.
 export function applyCorrections(blocks, corrections) {
+  assert.equal(blocks !== null && typeof blocks === 'object', true, 'Invalid blocks object');
+  assert.equal(Array.isArray(corrections), true, 'Invalid corrections list');
   const result = structuredClone(blocks);
-  for (const { selector, property, source, value } of corrections) {
-    assert.equal(result[selector]?.[property], source, `Stale correction ${selector} ${property}`);
+  const seen = new Set();
+  for (let i = 0; i < corrections.length; i++) {
+    const entry = corrections[i];
+    assert.equal(
+      entry !== null && typeof entry === 'object',
+      true,
+      `Invalid correction entry at index ${i}`,
+    );
+    const { selector, property, source, value } = entry;
+    assert.equal(typeof selector, 'string', `Invalid correction selector ${String(selector)}`);
+    assert.equal(
+      typeof property,
+      'string',
+      `Invalid correction property ${selector} ${String(property)}`,
+    );
+    assert.equal(typeof source, 'string', `Invalid correction source ${selector} ${property}`);
+    assert.equal(typeof value, 'string', `Invalid correction value ${selector} ${property}`);
+    assert.equal(
+      Object.hasOwn(blocks, selector) &&
+        blocks[selector] !== null &&
+        typeof blocks[selector] === 'object',
+      true,
+      `Unknown correction selector ${selector}`,
+    );
+    assert.equal(
+      Object.hasOwn(blocks[selector], property),
+      true,
+      `Unknown correction property ${selector} ${property}`,
+    );
+    const key = JSON.stringify([selector, property]);
+    assert.equal(seen.has(key), false, `Duplicate correction ${selector} ${property}`);
+    seen.add(key);
+    assert.equal(blocks[selector][property], source, `Stale correction ${selector} ${property}`);
     assert.notEqual(source, value, `Empty correction ${selector} ${property}`);
     result[selector][property] = value;
   }
@@ -188,14 +221,44 @@ test('built JS + .d.ts resolver exposes light/dark values for sveltesentio', () 
 test('planted defect: a correction that does not match the source value is refused', () => {
   const blocks = { ':root': { '--color-ring': 'oklch(0.708 0 0)' } };
   const fix = { selector: ':root', property: '--color-ring', value: 'oklch(0.64 0 0)' };
-  assert.deepEqual(applyCorrections(blocks, [{ ...fix, source: 'oklch(0.708 0 0)' }]), {
+  const valid = { ...fix, source: 'oklch(0.708 0 0)' };
+  assert.deepEqual(applyCorrections(blocks, [valid]), {
     ':root': { '--color-ring': 'oklch(0.64 0 0)' },
   });
+  assert.equal(blocks[':root']['--color-ring'], 'oklch(0.708 0 0)');
   assert.throws(() => applyCorrections(blocks, [{ ...fix, source: 'oklch(0.7 0 0)' }]), /Stale correction/);
   assert.throws(
-    () => applyCorrections(blocks, [{ ...fix, source: 'oklch(0.708 0 0)', value: 'oklch(0.708 0 0)' }]),
+    () => applyCorrections(blocks, [{ ...valid, value: 'oklch(0.708 0 0)' }]),
     /Empty correction/,
   );
+  assert.throws(() => applyCorrections(blocks, [fix]), /Invalid correction source/);
+  assert.throws(
+    () => applyCorrections(blocks, [{ selector: ':root', property: '--color-invented' }]),
+    /Invalid correction source/,
+  );
+  assert.throws(() => applyCorrections(blocks, [{ ...fix, source: 123 }]), /Invalid correction source/);
+  assert.throws(
+    () => applyCorrections(blocks, [{ selector: ':root', property: '--color-ring', source: 'oklch(0.708 0 0)' }]),
+    /Invalid correction value/,
+  );
+  assert.throws(() => applyCorrections(blocks, [{ ...valid, value: null }]), /Invalid correction value/);
+  assert.throws(
+    () => applyCorrections(blocks, [{ ...valid, property: '--color-unknown' }]),
+    /Unknown correction property/,
+  );
+  assert.throws(() => applyCorrections(blocks, [{ ...valid, property: 'toString' }]), /Unknown correction property/);
+  assert.throws(() => applyCorrections(blocks, [{ ...valid, selector: '.unknown' }]), /Unknown correction selector/);
+  assert.throws(() => applyCorrections(blocks, [{ ...valid, selector: 'toString' }]), /Unknown correction selector/);
+  const step1 = { ...valid, value: 'oklch(0.68 0 0)' };
+  assert.throws(
+    () => applyCorrections(blocks, [step1, { ...fix, source: 'oklch(0.68 0 0)' }]),
+    /Duplicate correction/,
+  );
+  assert.throws(
+    () => applyCorrections(blocks, [valid, { ...valid, source: 'oklch(0.64 0 0)', value: 'oklch(0.708 0 0)' }]),
+    /Duplicate correction/,
+  );
+  assert.throws(() => applyCorrections(blocks, [step1, valid]), /Duplicate correction/);
 });
 
 test('planted defect: equivalence check fails and reports missing, extra, and different declarations', () => {
