@@ -57,7 +57,11 @@ export function applyCorrections(blocks, corrections) {
     assert.equal(seen.has(key), false, `Duplicate correction ${selector} ${property}`);
     seen.add(key);
     assert.equal(blocks[selector][property], source, `Stale correction ${selector} ${property}`);
-    assert.notEqual(source, value, `Empty correction ${selector} ${property}`);
+    assert.notEqual(
+      normalizeCssValue(property, source),
+      normalizeCssValue(property, value),
+      `Empty correction ${selector} ${property}`,
+    );
     result[selector][property] = value;
   }
   return result;
@@ -230,6 +234,11 @@ test('planted defect: a correction that does not match the source value is refus
   assert.throws(
     () => applyCorrections(blocks, [{ ...valid, value: 'oklch(0.708 0 0)' }]),
     /Empty correction/,
+  );
+  assert.throws(
+    () => applyCorrections(blocks, [{ ...valid, value: 'oklch(0.7080 0 0)' }]),
+    /Empty correction/,
+    'another spelling of the source value corrects nothing',
   );
   assert.throws(() => applyCorrections(blocks, [fix]), /Invalid correction source/);
   assert.throws(
