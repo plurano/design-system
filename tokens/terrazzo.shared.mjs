@@ -21,6 +21,7 @@ export const CORE_LINT_RULES = {
   'core/consistent-naming': ['error', { format: 'kebab-case' }],
 };
 
+/** Expands `#rgb` to `#rrggbb`; returns undefined for any other length. */
 function expandRgbHex(lowerHex) {
   if (/^#[0-9a-f]{6}$/.test(lowerHex)) {
     return lowerHex;
@@ -31,6 +32,10 @@ function expandRgbHex(lowerHex) {
   return undefined;
 }
 
+/**
+ * Writes a colour token the way the source projects write it: OKLCH as `oklch()`, sRGB as hex.
+ * Returns undefined for aliases and other tokens, so Terrazzo uses its own output.
+ */
 export function transformTokenForCss(token) {
   if (
     token.aliasChain?.[0] ||

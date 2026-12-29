@@ -17,6 +17,7 @@ const GENERIC_FONT_KEYWORDS = new Set([
   'ui-serif',
 ]);
 
+/** Removes CSS comments; throws on a comment that is never closed. */
 export function stripCssComments(cssText) {
   let out = '';
   let cursor = 0;
@@ -37,6 +38,7 @@ export function stripCssComments(cssText) {
   return out;
 }
 
+/** Adds the declarations of one block to targetMap; throws on a malformed or repeated one. */
 function parseDeclarationsInto(blockText, targetMap, blockKey) {
   const statements = blockText.split(';');
   for (let i = 0; i < statements.length; i++) {
@@ -57,6 +59,10 @@ function parseDeclarationsInto(blockText, targetMap, blockKey) {
   }
 }
 
+/**
+ * Reads a stylesheet into `{ selector: { property: value } }`.
+ * Joins nested selectors with ` > ` and throws on unbalanced braces or more than four levels.
+ */
 export function parseCssBlocks(cssText) {
   const clean = stripCssComments(cssText);
   const blocks = {};
@@ -94,6 +100,7 @@ export function parseCssBlocks(cssText) {
   return blocks;
 }
 
+/** Marks each font as a family or a generic keyword, so quotes around a family do not matter. */
 function normalizeFontList(rawValue) {
   const items = rawValue.split(',');
   const normalized = [];
@@ -113,6 +120,7 @@ function normalizeFontList(rawValue) {
   return normalized.join(', ');
 }
 
+/** Brings equal colours, font lists and spacing to one spelling for comparison. */
 export function normalizeCssValue(propName, rawValue) {
   const trimmed = rawValue.trim();
   const oklchMatch = trimmed.match(
@@ -136,6 +144,7 @@ export function normalizeCssValue(propName, rawValue) {
   return trimmed.replace(/\s+/g, ' ');
 }
 
+/** Returns the missing, extra and different declarations between two parsed stylesheets. */
 export function compareCssBlocks(expectedBlocks, actualBlocks) {
   const missing = [];
   const extra = [];
@@ -185,6 +194,7 @@ export function compareCssBlocks(expectedBlocks, actualBlocks) {
   return { missing, extra, different };
 }
 
+/** Turns the result of compareCssBlocks into a readable test message. */
 export function formatDiffReport(themeName, diff) {
   const lines = [`Theme "${themeName}" CSS equivalence mismatch:`];
   if (diff.missing.length > 0) {

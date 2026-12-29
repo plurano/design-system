@@ -6,6 +6,7 @@ import test from 'node:test';
 import { transformTokenForCss } from '../terrazzo.shared.mjs';
 import { compareCssBlocks, parseCssBlocks } from './lib/parse-css.mjs';
 
+/** Makes an sRGB colour token; leaves out alpha when none is given. */
 function makeSrgbHexToken(hex, alpha) {
   const $value = {
     colorSpace: 'srgb',
@@ -18,6 +19,7 @@ function makeSrgbHexToken(hex, alpha) {
   return { $type: 'color', $value };
 }
 
+/** Makes an OKLCH colour token; leaves out alpha when none is given. */
 function makeOklchToken(components, alpha) {
   const $value = { colorSpace: 'oklch', components };
   if (alpha !== undefined) {

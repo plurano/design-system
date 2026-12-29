@@ -68,6 +68,7 @@ export const NEUTRAL_KNOWN_SHORTFALLS = [
   { pair: '--color-input/--color-card', mode: 'dark', ratio: 1.19 },
 ];
 
+/** Returns the unrounded WCAG contrast ratio; throws when a colour cannot be parsed. */
 function measureContrast(fgValue, bgValue) {
   const raw = wcagContrast(fgValue, bgValue);
   if (!Number.isFinite(raw)) {
@@ -76,6 +77,10 @@ function measureContrast(fgValue, bgValue) {
   return raw;
 }
 
+/**
+ * Measures every pair in every mode and returns the failures as text.
+ * A listed shortfall fails too when its ratio changed, when it now passes or when it was never measured.
+ */
 export function evaluateContrastAgainstBaseline(blocksByMode, pairs, knownShortfalls) {
   const expectedMap = new Map();
   for (let i = 0; i < knownShortfalls.length; i++) {
@@ -154,6 +159,7 @@ test('neutral passes all non-shortfall pairs and matches the exact issue 4 short
   assert.deepEqual(failures, []);
 });
 
+/** Runs `tz check` with a temporary config that holds one contrast pair. */
 function runTzMinContrastPair(tempDir, label, foreground, background) {
   const cfgPath = path.join(tempDir, `${label}.config.mjs`);
   const cfgSource = [

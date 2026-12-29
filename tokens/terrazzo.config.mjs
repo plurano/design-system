@@ -49,6 +49,10 @@ const NEUTRAL_EXTRA_PALETTE_KEYS = new Set([
   'nav-active-foreground',
 ]);
 
+/**
+ * Lists the contrast pairs of one theme for the min-contrast rule.
+ * Skips every pair that names a skipped key or is listed in skipPairs.
+ */
 function buildThemeContrastPairs(prefix, skipKeys, skipPairs) {
   const pairs = [];
   for (const [fg, bg] of PALETTE_TEXT_PAIRS) {
@@ -70,6 +74,7 @@ function buildThemeContrastPairs(prefix, skipKeys, skipPairs) {
   return pairs;
 }
 
+/** Writes light values under `:root` and dark values under `.dark`. */
 function lightDarkPermutations() {
   return [
     {

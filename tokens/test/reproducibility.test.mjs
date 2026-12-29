@@ -14,6 +14,7 @@ const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
 const TOKENS_ROOT = path.resolve(TEST_DIR, '..');
 const TZ_CLI = path.join(TOKENS_ROOT, 'node_modules/@terrazzo/cli/bin/cli.js');
 
+/** Reads the files directly in a folder as `{ name: { sha256, content } }`. */
 function readDirSnapshot(dirPath) {
   const names = fs.readdirSync(dirPath).sort();
   const snapshot = {};
@@ -30,6 +31,7 @@ function readDirSnapshot(dirPath) {
   return snapshot;
 }
 
+/** Lists the files that differ between two snapshots or exist in only one. */
 export function compareSnapshots(labelA, snapA, labelB, snapB) {
   const diffs = [];
   const keys = Array.from(new Set([...Object.keys(snapA), ...Object.keys(snapB)])).sort();
@@ -53,6 +55,7 @@ const CONFIG_FILES = [
   'terrazzo.editorial.config.mjs',
 ];
 
+/** Builds all token files in a fresh folder and returns a snapshot of the result. */
 function runIsolatedBuild(tempRoot, runName) {
   const workDir = path.join(tempRoot, runName);
   fs.mkdirSync(workDir, { recursive: true });

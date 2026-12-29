@@ -18,6 +18,7 @@ const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(TEST_DIR, '../dist');
 const EXPECTED = JSON.parse(fs.readFileSync(path.join(TEST_DIR, 'expected.json'), 'utf8'));
 
+/** Fails when a built CSS file misses, adds or changes a value of its origin. */
 function assertThemeMatchesExpected(themeName, themeSpec) {
   const cssPath = path.join(DIST_DIR, themeSpec.file);
   assert.equal(fs.existsSync(cssPath), true, `Missing built CSS file ${themeSpec.file}`);
@@ -28,6 +29,7 @@ function assertThemeMatchesExpected(themeName, themeSpec) {
   assert.equal(clean, true, formatDiffReport(themeName, diff));
 }
 
+/** Accepts a forward-slash path with a folder in it and no empty, `.` or `..` part. */
 function isRelativeRepoPath(candidate) {
   if (typeof candidate !== 'string' || candidate.length === 0) {
     return false;
@@ -53,6 +55,7 @@ function isRelativeRepoPath(candidate) {
   return true;
 }
 
+/** Checks that a theme names its source repository, full commit and file path. */
 function assertValidThemeSource(name, source) {
   assert.match(source.repository, /^https:\/\/github\.com\/[^/]+\/[^/]+$/);
   assert.equal(
@@ -69,6 +72,7 @@ function assertValidThemeSource(name, source) {
   );
 }
 
+/** Formats an OKLCH token as CSS and leaves out an alpha of 1. */
 function formatOklchFromToken(token) {
   assert.equal(token.$type, 'color');
   assert.equal(token.$value.colorSpace, 'oklch');
@@ -78,6 +82,7 @@ function formatOklchFromToken(token) {
   return alpha === 1 ? `oklch(${l} ${c} ${h})` : `oklch(${l} ${c} ${h} / ${alpha})`;
 }
 
+/** Lists the expected token id and CSS value of both palettes for one selector. */
 function collectExpectedPaletteEntries(selector, themes) {
   const prefixes = ['neutral', 'violet-amber'];
   const entries = [];
@@ -97,6 +102,7 @@ function collectExpectedPaletteEntries(selector, themes) {
   return entries;
 }
 
+/** Fails when the JavaScript module has other tokens or values than the origin in one mode. */
 function assertResolvedModeMatchesExpected(selector, resolvedSet, themes) {
   const expectedEntries = collectExpectedPaletteEntries(selector, themes);
   const expectedIds = [];
