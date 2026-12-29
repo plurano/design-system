@@ -4,7 +4,7 @@
 
 - **Repository visibility**: public (`https://github.com/plurano/lineamentum`).
 - **Repository name**: `lineamentum`, final since 2026-12-29 ([what it means](name.md)).
-- **Releases and packages**: **nothing is released yet**. There is no release tag, no published package and no UI component library yet. The shared design tokens are in the repository under [`tokens/`](https://github.com/plurano/lineamentum/tree/main/tokens), but not in a package.
+- **Releases and packages**: **nothing is released yet**. There is no release tag, no published package and no UI component library yet. The shared design tokens are in the repository under [`tokens/`](https://github.com/plurano/lineamentum/tree/main/tokens), as a private package that is not published.
 - **Marks and trademark policy**: wordmarks are used now. The mark concepts (*Compages*, *Horos*, *Raster*) are decided in text only and are not drawn yet. Names and marks are excluded from the repository's EUPL-1.2 code licence, and the trademark policy is still open.
 - **What is live today**:
   - Decided brand platform records, each with its own date, for [Plurano](brand/plurano.md), [Tekmora](brand/tekmora.md) and [Vidiko](brand/vidiko.md).

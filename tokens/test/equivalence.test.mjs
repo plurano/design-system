@@ -18,14 +18,17 @@ const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(TEST_DIR, '../dist');
 const EXPECTED = JSON.parse(fs.readFileSync(path.join(TEST_DIR, 'expected.json'), 'utf8'));
 
-/** Fails when a built CSS file misses, adds or changes a value of its origin. */
+/** Fails when a built CSS file misses, adds, reorders or changes a value of its origin. */
 function assertThemeMatchesExpected(themeName, themeSpec) {
   const cssPath = path.join(DIST_DIR, themeSpec.file);
   assert.equal(fs.existsSync(cssPath), true, `Missing built CSS file ${themeSpec.file}`);
   const actualBlocks = parseCssBlocks(fs.readFileSync(cssPath, 'utf8'));
   const diff = compareCssBlocks(themeSpec.blocks, actualBlocks);
   const clean =
-    diff.missing.length === 0 && diff.extra.length === 0 && diff.different.length === 0;
+    diff.missing.length === 0 &&
+    diff.extra.length === 0 &&
+    diff.different.length === 0 &&
+    diff.order === null;
   assert.equal(clean, true, formatDiffReport(themeName, diff));
 }
 
@@ -264,4 +267,257 @@ test('planted defect: JS resolver check fails on extra token ID, missing token I
     },
   };
   assertResolvedModeMatchesExpected(':root', withImplicitOpaqueAlpha, EXPECTED.themes);
+});
+
+/** Replaces one substring and asserts that the text actually changed. */
+function replaceRequired(source, target, replacement) {
+  const mutated = source.replace(target, replacement);
+  assert.notEqual(mutated, source, `Expected mutation of ${JSON.stringify(target)} to change input`);
+  return mutated;
+}
+
+test('planted defect: comment marks inside the quoted font name of editorial.css report different', () => {
+  const editorialCss = fs.readFileSync(path.join(DIST_DIR, 'editorial.css'), 'utf8');
+  const expectedBlocks = EXPECTED.themes.editorial.blocks;
+  const mutatedCss = replaceRequired(editorialCss, '"Aptos"', '"Ap/* changed font */tos"');
+
+  const diff = compareCssBlocks(expectedBlocks, parseCssBlocks(mutatedCss));
+  assert.deepEqual(diff, {
+    missing: [],
+    extra: [],
+    different: [
+      {
+        key: ':root --font-sans',
+        expected: expectedBlocks[':root']['--font-sans'],
+        actual: '"Ap/* changed font */tos", "Segoe UI Variable", "Segoe UI", sans-serif',
+      },
+    ],
+    order: null,
+  });
+});
+
+test('planted defect: semicolons, braces, and commas inside a quoted font name report different without throwing', () => {
+  const editorialCss = fs.readFileSync(path.join(DIST_DIR, 'editorial.css'), 'utf8');
+  const expectedBlocks = EXPECTED.themes.editorial.blocks;
+
+  const delimiterCss = replaceRequired(editorialCss, '"Aptos"', '"Aptos; { }, Pro"');
+  assert.deepEqual(compareCssBlocks(expectedBlocks, parseCssBlocks(delimiterCss)), {
+    missing: [],
+    extra: [],
+    different: [
+      {
+        key: ':root --font-sans',
+        expected: expectedBlocks[':root']['--font-sans'],
+        actual: '"Aptos; { }, Pro", "Segoe UI Variable", "Segoe UI", sans-serif',
+      },
+    ],
+    order: null,
+  });
+
+  const mergedCommaCss = replaceRequired(
+    editorialCss,
+    '"Palatino", "Georgia"',
+    '"Palatino, Georgia"',
+  );
+  assert.deepEqual(compareCssBlocks(expectedBlocks, parseCssBlocks(mergedCommaCss)), {
+    missing: [],
+    extra: [],
+    different: [
+      {
+        key: ':root --font-serif',
+        expected: expectedBlocks[':root']['--font-serif'],
+        actual: '"Iowan Old Style", "Palatino Linotype", "Palatino, Georgia", serif',
+      },
+    ],
+    order: null,
+  });
+});
+
+test('planted defect: whitespace inside a quoted string stays significant in comparison', () => {
+  const editorialCss = fs.readFileSync(path.join(DIST_DIR, 'editorial.css'), 'utf8');
+  const expectedBlocks = EXPECTED.themes.editorial.blocks;
+
+  const spacedQuoteCss = replaceRequired(editorialCss, '"Iowan Old Style"', '"Iowan  Old  Style"');
+  assert.deepEqual(compareCssBlocks(expectedBlocks, parseCssBlocks(spacedQuoteCss)), {
+    missing: [],
+    extra: [],
+    different: [
+      {
+        key: ':root --font-serif',
+        expected: expectedBlocks[':root']['--font-serif'],
+        actual: '"Iowan  Old  Style", "Palatino Linotype", "Palatino", "Georgia", serif',
+      },
+    ],
+    order: null,
+  });
+
+  const baseLabelCss = ':root { --label: "two words"; }';
+  const spacedLabelCss = replaceRequired(baseLabelCss, '"two words"', '"two  words"');
+  assert.deepEqual(compareCssBlocks(parseCssBlocks(baseLabelCss), parseCssBlocks(spacedLabelCss)), {
+    missing: [],
+    extra: [],
+    different: [{ key: ':root --label', expected: '"two words"', actual: '"two  words"' }],
+    order: null,
+  });
+});
+
+test('planted defect: real CSS comments between and inside declarations produce no diff', () => {
+  const editorialCss = fs.readFileSync(path.join(DIST_DIR, 'editorial.css'), 'utf8');
+  const expectedBlocks = EXPECTED.themes.editorial.blocks;
+  const withBetween = replaceRequired(
+    editorialCss,
+    '  --blue: #176b91;',
+    '  /* comment between declarations */\n  --blue: /* comment inside value */ #176b91 /* trailing comment */;',
+  );
+  const commentedCss = replaceRequired(
+    withBetween,
+    '"Aptos", "Segoe UI Variable"',
+    '"Aptos"/* tight comment */, /* spaced comment */ "Segoe UI Variable"',
+  );
+
+  const diff = compareCssBlocks(expectedBlocks, parseCssBlocks(commentedCss));
+  assert.deepEqual(diff, {
+    missing: [],
+    extra: [],
+    different: [],
+    order: null,
+  });
+});
+
+test('planted defect: swapping whole :root and .dark blocks of neutral.css fails on order', () => {
+  const neutralCss = fs.readFileSync(path.join(DIST_DIR, 'neutral.css'), 'utf8');
+  const expectedBlocks = EXPECTED.themes.neutral.blocks;
+  const rootStart = neutralCss.indexOf(':root {');
+  const darkStart = neutralCss.indexOf('.dark {');
+  assert.equal(rootStart >= 0 && darkStart > rootStart, true);
+
+  const header = neutralCss.slice(0, rootStart);
+  const rootBlock = neutralCss.slice(rootStart, darkStart).trim();
+  const darkBlock = neutralCss.slice(darkStart).trim();
+  const swappedCss = `${header}${darkBlock}\n\n${rootBlock}\n`;
+  assert.notEqual(swappedCss, neutralCss);
+
+  const diff = compareCssBlocks(expectedBlocks, parseCssBlocks(swappedCss));
+  assert.deepEqual(diff, {
+    missing: [],
+    extra: [],
+    different: [],
+    order: {
+      expected: [':root', '.dark'],
+      actual: ['.dark', ':root'],
+    },
+  });
+  assert.match(
+    formatDiffReport('neutral', diff),
+    /order: expected \[:root, \.dark\], got \[\.dark, :root\]/,
+  );
+
+  const swappedSpec = {
+    ...EXPECTED.themes.neutral,
+    blocks: { '.dark': expectedBlocks['.dark'], ':root': expectedBlocks[':root'] },
+  };
+  assert.throws(
+    () => assertThemeMatchesExpected('neutral', swappedSpec),
+    /order: expected \[\.dark, :root\], got \[:root, \.dark\]/,
+  );
+});
+
+test('planted defect: moving a media override of concordia.css before :root fails on order', () => {
+  const concordiaCss = fs.readFileSync(path.join(DIST_DIR, 'concordia.css'), 'utf8');
+  const expectedBlocks = EXPECTED.themes.concordia.blocks;
+  const rootStart = concordiaCss.indexOf(':root {');
+  const reducedStart = concordiaCss.indexOf('@media (prefers-reduced-motion: reduce)');
+  const forcedStart = concordiaCss.indexOf('/* System colours');
+  assert.equal(rootStart >= 0 && reducedStart > rootStart && forcedStart > reducedStart, true);
+
+  const header = concordiaCss.slice(0, rootStart);
+  const rootBlock = concordiaCss.slice(rootStart, reducedStart).trim();
+  const reducedBlock = concordiaCss.slice(reducedStart, forcedStart).trim();
+  const forcedBlock = concordiaCss.slice(forcedStart).trim();
+  const reorderedCss = `${header}${reducedBlock}\n\n${rootBlock}\n\n${forcedBlock}\n`;
+  assert.notEqual(reorderedCss, concordiaCss);
+
+  const diff = compareCssBlocks(expectedBlocks, parseCssBlocks(reorderedCss));
+  assert.deepEqual(diff, {
+    missing: [],
+    extra: [],
+    different: [],
+    order: {
+      expected: [
+        ':root',
+        '@media (prefers-reduced-motion: reduce) > :root',
+        '@media (forced-colors: active) > :root',
+      ],
+      actual: [
+        '@media (prefers-reduced-motion: reduce) > :root',
+        ':root',
+        '@media (forced-colors: active) > :root',
+      ],
+    },
+  });
+  assert.match(
+    formatDiffReport('concordia', diff),
+    /order: expected \[:root, @media \(prefers-reduced-motion: reduce\) > :root, @media \(forced-colors: active\) > :root\]/,
+  );
+});
+
+test('planted defect: duplicate block, duplicate declaration, unclosed block or comment, deep nesting, and malformed CSS throw', () => {
+  const neutralCss = fs.readFileSync(path.join(DIST_DIR, 'neutral.css'), 'utf8');
+  const editorialCss = fs.readFileSync(path.join(DIST_DIR, 'editorial.css'), 'utf8');
+
+  const duplicateBlockCss = `${neutralCss}\n:root {\n  --color-extra: oklch(0.5 0 0);\n}\n`;
+  assert.notEqual(duplicateBlockCss, neutralCss);
+  assert.throws(() => parseCssBlocks(duplicateBlockCss), /Duplicate CSS block ":root"/);
+
+  const duplicateDeclCss = replaceRequired(
+    editorialCss,
+    '  --ink: #17231b;',
+    '  --ink: #17231b;\n  --ink: #000000;',
+  );
+  assert.throws(() => parseCssBlocks(duplicateDeclCss), /Duplicate declaration "--ink"/);
+
+  const lastBrace = editorialCss.lastIndexOf('}');
+  assert.equal(lastBrace > 0, true);
+  const unclosedBlockCss = editorialCss.slice(0, lastBrace);
+  assert.notEqual(unclosedBlockCss, editorialCss);
+  assert.throws(() => parseCssBlocks(unclosedBlockCss), /Unclosed/i);
+
+  const unclosedCommentCss = `${editorialCss}\n/* unclosed comment`;
+  assert.notEqual(unclosedCommentCss, editorialCss);
+  assert.throws(() => parseCssBlocks(unclosedCommentCss), /Unclosed/i);
+
+  const malformedDeclCss = replaceRequired(editorialCss, '--ink: #17231b;', '--ink #17231b;');
+  assert.throws(() => parseCssBlocks(malformedDeclCss));
+
+  const missingPropCss = replaceRequired(editorialCss, '--ink: #17231b;', ': #17231b;');
+  assert.throws(() => parseCssBlocks(missingPropCss), /Malformed CSS declaration/);
+
+  const baseNested = ':root { --ink: #17231b; }';
+  const tooDeepCss = `@layer a { @media screen { @supports (color: red) { .scope { ${baseNested} } } } }`;
+  assert.notEqual(tooDeepCss, baseNested);
+  assert.throws(() => parseCssBlocks(tooDeepCss), /nesting depth exceeds bound 4/);
+});
+
+test('planted defect: adding !important to a declaration reports different', () => {
+  const neutralCss = fs.readFileSync(path.join(DIST_DIR, 'neutral.css'), 'utf8');
+  const expectedBlocks = EXPECTED.themes.neutral.blocks;
+  const importantCss = replaceRequired(
+    neutralCss,
+    '--color-background: oklch(1 0 0);',
+    '--color-background: oklch(1 0 0) !important;',
+  );
+
+  const diff = compareCssBlocks(expectedBlocks, parseCssBlocks(importantCss));
+  assert.deepEqual(diff, {
+    missing: [],
+    extra: [],
+    different: [
+      {
+        key: ':root --color-background',
+        expected: 'oklch(1 0 0)',
+        actual: 'oklch(1 0 0) !important',
+      },
+    ],
+    order: null,
+  });
 });

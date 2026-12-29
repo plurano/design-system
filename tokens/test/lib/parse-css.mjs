@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 lusoris <lusoris@pm.me>
 // SPDX-License-Identifier: EUPL-1.2
 
+import postcss from 'postcss';
+
 const GENERIC_FONT_KEYWORDS = new Set([
   'cursive',
   'emoji',
@@ -17,134 +19,269 @@ const GENERIC_FONT_KEYWORDS = new Set([
   'ui-serif',
 ]);
 
-/** Removes CSS comments; throws on a comment that is never closed. */
-export function stripCssComments(cssText) {
+/** Returns true when a character belongs to a CSS identifier or number token. */
+function isCssWordChar(ch) {
+  return /^[0-9A-Za-z_\-\u0080-\uffff]$/.test(ch ?? '');
+}
+
+/** Reads a single- or double-quoted CSS string literal starting at `start`. */
+function readQuotedCssString(rawText, start) {
+  const quote = rawText[start];
+  for (let i = start + 1; i < rawText.length; i++) {
+    if (rawText[i] === '\\' && i + 1 < rawText.length) {
+      i += 1;
+    } else if (rawText[i] === quote) {
+      return { literal: rawText.slice(start, i + 1), endIndex: i };
+    }
+  }
+  throw new Error('Unclosed CSS string');
+}
+
+/** Appends a token to `out`, inserting a single space when outer whitespace preceded it. */
+function appendCssChunk(out, pendingSpace, chunk) {
+  if (pendingSpace && out.length > 0) {
+    return `${out} ${chunk}`;
+  }
+  return out + chunk;
+}
+
+/** Strips real CSS comments and collapses whitespace outside quoted strings. */
+function cleanCssFragment(rawText) {
   let out = '';
-  let cursor = 0;
-  const maxIterations = cssText.length + 1;
-  for (let step = 0; step < maxIterations && cursor < cssText.length; step++) {
-    const start = cssText.indexOf('/*', cursor);
-    if (start === -1) {
-      out += cssText.slice(cursor);
-      break;
+  let pendingSpace = false;
+  for (let i = 0; i < rawText.length; i++) {
+    const ch = rawText[i];
+    if (ch === '"' || ch === "'") {
+      const quoted = readQuotedCssString(rawText, i);
+      out = appendCssChunk(out, pendingSpace, quoted.literal);
+      pendingSpace = false;
+      i = quoted.endIndex;
+    } else if (ch === '/' && rawText[i + 1] === '*') {
+      const close = rawText.indexOf('*/', i + 2);
+      if (close === -1) {
+        throw new Error('Unclosed CSS comment');
+      }
+      if (isCssWordChar(out[out.length - 1]) && isCssWordChar(rawText[close + 2])) {
+        pendingSpace = true;
+      }
+      i = close + 1;
+    } else if (/\s/.test(ch)) {
+      pendingSpace = out.length > 0;
+    } else if (ch === '\\' && i + 1 < rawText.length) {
+      out = appendCssChunk(out, pendingSpace, ch + rawText[i + 1]);
+      pendingSpace = false;
+      i += 1;
+    } else {
+      out = appendCssChunk(out, pendingSpace, ch);
+      pendingSpace = false;
     }
-    out += cssText.slice(cursor, start);
-    const end = cssText.indexOf('*/', start + 2);
-    if (end === -1) {
-      throw new Error('Unclosed CSS comment in stylesheet');
-    }
-    cursor = end + 2;
   }
   return out;
 }
 
-/** Adds the declarations of one block to targetMap; throws on a malformed or repeated one. */
-function parseDeclarationsInto(blockText, targetMap, blockKey) {
-  const statements = blockText.split(';');
-  for (let i = 0; i < statements.length; i++) {
-    const stmt = statements[i].trim();
-    if (stmt.length === 0) {
-      continue;
+/** Formats a PostCSS rule or at-rule node as a normalized block-key segment. */
+function formatBlockSegment(node) {
+  if (node.type === 'rule') {
+    const selector = cleanCssFragment(node.selector);
+    if (selector.length === 0) {
+      throw new Error('Empty CSS selector');
     }
-    const colonIndex = stmt.indexOf(':');
-    if (colonIndex <= 0) {
-      throw new Error(`Malformed CSS declaration "${stmt}" in "${blockKey}"`);
-    }
-    const prop = stmt.slice(0, colonIndex).trim();
-    const val = stmt.slice(colonIndex + 1).trim();
-    if (prop in targetMap) {
-      throw new Error(`Duplicate declaration "${prop}" in "${blockKey}"`);
-    }
-    targetMap[prop] = val;
+    return selector;
   }
+  if (!Array.isArray(node.nodes)) {
+    throw new Error(`At-rule "@${node.name}" has no block`);
+  }
+  const name = cleanCssFragment(node.name);
+  const params = cleanCssFragment(node.params ?? '');
+  return params.length > 0 ? `@${name} ${params}` : `@${name}`;
+}
+
+/** Records an empty leaf block key so duplicate empty blocks also throw. */
+function finalizeContainerFrame(frame, seenBlockKeys) {
+  if (frame.path.length === 0 || frame.hasDecls || frame.hasChildContainers) {
+    return;
+  }
+  const emptyKey = frame.path.join(' > ');
+  if (seenBlockKeys.has(emptyKey)) {
+    throw new Error(`Duplicate CSS block "${emptyKey}"`);
+  }
+  seenBlockKeys.add(emptyKey);
+}
+
+/** Validates one PostCSS declaration and records it under its block key. */
+function recordDeclaration(frame, decl, blocks, seenBlockKeys) {
+  if (frame.path.length === 0) {
+    throw new Error(`Declaration "${decl.prop}" outside CSS block`);
+  }
+  const blockKey = frame.path.join(' > ');
+  const before = decl.raws?.before ?? '';
+  const between = decl.raws?.between ?? '';
+  if (!/^[\s;]*$/.test(before) || !between.includes(':')) {
+    throw new Error(`Malformed CSS declaration "${decl.toString().trim()}" in "${blockKey}"`);
+  }
+  if (!frame.hasDecls) {
+    if (seenBlockKeys.has(blockKey)) {
+      throw new Error(`Duplicate CSS block "${blockKey}"`);
+    }
+    seenBlockKeys.add(blockKey);
+    blocks[blockKey] = {};
+    frame.hasDecls = true;
+  }
+  const prop = cleanCssFragment(decl.prop);
+  if (Object.hasOwn(blocks[blockKey], prop)) {
+    throw new Error(`Duplicate declaration "${prop}" in "${blockKey}"`);
+  }
+  let value = cleanCssFragment(decl.value);
+  if (decl.important) {
+    value = value.length > 0 ? `${value} !important` : '!important';
+  }
+  blocks[blockKey][prop] = value;
 }
 
 /**
- * Reads a stylesheet into `{ selector: { property: value } }`.
- * Joins nested selectors with ` > ` and throws on unbalanced braces or more than four levels.
+ * Reads a stylesheet into `{ selector: { property: value } }` using PostCSS.
+ * Joins nested selectors with ` > ` and throws on duplicate blocks/declarations, malformed CSS or depth > 4.
  */
 export function parseCssBlocks(cssText) {
-  const clean = stripCssComments(cssText);
+  const root = postcss.parse(cssText);
   const blocks = {};
-  const selectorStack = [];
-  let tokenStart = 0;
-  for (let i = 0; i < clean.length; i++) {
-    const ch = clean[i];
-    if (ch === '{') {
-      const selector = clean.slice(tokenStart, i).trim().replace(/\s+/g, ' ');
-      if (!selector) {
-        throw new Error(`Empty CSS selector at offset ${i}`);
-      }
-      if (selectorStack.length >= 4) {
-        throw new Error(`CSS nesting depth exceeds bound 4 at "${selector}"`);
-      }
-      selectorStack.push(selector);
-      tokenStart = i + 1;
-    } else if (ch === '}') {
-      if (selectorStack.length === 0) {
-        throw new Error(`Unmatched closing brace at offset ${i}`);
-      }
-      const body = clean.slice(tokenStart, i).trim();
-      const blockKey = selectorStack.join(' > ');
-      if (body.length > 0) {
-        blocks[blockKey] ??= {};
-        parseDeclarationsInto(body, blocks[blockKey], blockKey);
-      }
-      selectorStack.pop();
-      tokenStart = i + 1;
+  const seenBlockKeys = new Set();
+  const stack = [
+    { container: root, path: [], index: 0, hasDecls: false, hasChildContainers: false },
+  ];
+  const maxSteps = cssText.length * 2 + 2;
+
+  for (let step = 0; step < maxSteps && stack.length > 0; step++) {
+    const frame = stack[stack.length - 1];
+    const nodes = frame.container.nodes ?? [];
+    if (frame.index >= nodes.length) {
+      stack.pop();
+      finalizeContainerFrame(frame, seenBlockKeys);
+      continue;
     }
-  }
-  if (selectorStack.length !== 0) {
-    throw new Error(`Unclosed CSS block "${selectorStack.join(' > ')}"`);
+    const node = nodes[frame.index];
+    frame.index += 1;
+    if (node.type === 'comment') {
+      continue;
+    }
+    if (node.type === 'rule' || node.type === 'atrule') {
+      frame.hasChildContainers = true;
+      const segment = formatBlockSegment(node);
+      if (frame.path.length >= 4) {
+        throw new Error(`CSS nesting depth exceeds bound 4 at "${segment}"`);
+      }
+      stack.push({
+        container: node,
+        path: [...frame.path, segment],
+        index: 0,
+        hasDecls: false,
+        hasChildContainers: false,
+      });
+    } else if (node.type === 'decl') {
+      recordDeclaration(frame, node, blocks, seenBlockKeys);
+    } else {
+      throw new Error(`Unsupported CSS node "${node.type}"`);
+    }
   }
   return blocks;
 }
 
-/** Marks each font as a family or a generic keyword, so quotes around a family do not matter. */
+/** Marks each font as a family or a generic keyword, preserving inner whitespace of quoted names. */
 function normalizeFontList(rawValue) {
-  const items = rawValue.split(',');
+  const items = postcss.list.comma(rawValue);
   const normalized = [];
   for (let i = 0; i < items.length; i++) {
-    const part = items[i].trim();
-    const quoted =
-      (part.startsWith('"') && part.endsWith('"')) ||
-      (part.startsWith("'") && part.endsWith("'"));
-    if (quoted) {
-      normalized.push(`family:${part.slice(1, -1)}`);
+    const part = items[i];
+    let singleQuoted = null;
+    if (part.startsWith('"') || part.startsWith("'")) {
+      const parsed = readQuotedCssString(part, 0);
+      if (parsed.endIndex === part.length - 1) {
+        singleQuoted = part.slice(1, -1);
+      }
+    }
+    if (singleQuoted !== null) {
+      normalized.push(`family:${JSON.stringify(singleQuoted)}`);
     } else if (GENERIC_FONT_KEYWORDS.has(part)) {
       normalized.push(`generic:${part}`);
     } else {
-      normalized.push(`family:${part}`);
+      normalized.push(`family:${JSON.stringify(part)}`);
     }
   }
   return normalized.join(', ');
 }
 
-/** Brings equal colours, font lists and spacing to one spelling for comparison. */
+/** Separates a trailing unquoted `!important` annotation from a cleaned CSS value. */
+function splitImportantSuffix(cleaned) {
+  let lastUnquotedBang = -1;
+  for (let i = 0; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    if (ch === '"' || ch === "'") {
+      i = readQuotedCssString(cleaned, i).endIndex;
+    } else if (ch === '\\' && i + 1 < cleaned.length) {
+      i += 1;
+    } else if (ch === '!') {
+      lastUnquotedBang = i;
+    }
+  }
+  if (lastUnquotedBang !== -1 && /^!\s*important$/i.test(cleaned.slice(lastUnquotedBang))) {
+    return {
+      baseValue: cleaned.slice(0, lastUnquotedBang).trimEnd(),
+      important: true,
+    };
+  }
+  return { baseValue: cleaned, important: false };
+}
+
+/** Brings equal colours, font lists and outer spacing to one spelling while keeping quoted spaces and `!important`. */
 export function normalizeCssValue(propName, rawValue) {
-  const trimmed = rawValue.trim();
-  const oklchMatch = trimmed.match(
+  const cleaned = cleanCssFragment(rawValue);
+  const { baseValue, important } = splitImportantSuffix(cleaned);
+  let normalized = baseValue;
+  const oklchMatch = baseValue.match(
     /^oklch\(\s*([+-]?[\d.]+)\s+([+-]?[\d.]+)\s+([+-]?[\d.]+)(?:\s*\/\s*([+-]?[\d.]+))?\s*\)$/,
   );
   if (oklchMatch) {
     const l = Number(oklchMatch[1]);
     const c = Number(oklchMatch[2]);
     const h = Number(oklchMatch[3]);
-    if (oklchMatch[4] !== undefined) {
-      return `oklch(${l} ${c} ${h} / ${Number(oklchMatch[4])})`;
-    }
-    return `oklch(${l} ${c} ${h})`;
+    normalized =
+      oklchMatch[4] !== undefined
+        ? `oklch(${l} ${c} ${h} / ${Number(oklchMatch[4])})`
+        : `oklch(${l} ${c} ${h})`;
+  } else if (/^#[0-9a-fA-F]+$/.test(baseValue)) {
+    normalized = baseValue.toLowerCase();
+  } else if (propName.includes('font-family') || propName.startsWith('--font-')) {
+    normalized = normalizeFontList(baseValue);
   }
-  if (/^#[0-9a-fA-F]+$/.test(trimmed)) {
-    return trimmed.toLowerCase();
+  if (!important) {
+    return normalized;
   }
-  if (propName.includes('font-family') || propName.startsWith('--font-')) {
-    return normalizeFontList(trimmed);
-  }
-  return trimmed.replace(/\s+/g, ' ');
+  return normalized.length > 0 ? `${normalized} !important` : '!important';
 }
 
-/** Returns the missing, extra and different declarations between two parsed stylesheets. */
+/** Compares the relative sequence of block keys shared by expected and actual stylesheets. */
+function compareBlockOrder(expectedSelectors, actualSelectors, expectedBlocks, actualBlocks) {
+  const commonExpected = [];
+  for (let i = 0; i < expectedSelectors.length; i++) {
+    if (Object.hasOwn(actualBlocks, expectedSelectors[i])) {
+      commonExpected.push(expectedSelectors[i]);
+    }
+  }
+  const commonActual = [];
+  for (let i = 0; i < actualSelectors.length; i++) {
+    if (Object.hasOwn(expectedBlocks, actualSelectors[i])) {
+      commonActual.push(actualSelectors[i]);
+    }
+  }
+  for (let i = 0; i < commonExpected.length; i++) {
+    if (commonExpected[i] !== commonActual[i]) {
+      return { expected: commonExpected, actual: commonActual };
+    }
+  }
+  return null;
+}
+
+/** Returns the missing, extra, different declarations and common-block order mismatch between two stylesheets. */
 export function compareCssBlocks(expectedBlocks, actualBlocks) {
   const missing = [];
   const extra = [];
@@ -154,7 +291,7 @@ export function compareCssBlocks(expectedBlocks, actualBlocks) {
   for (let i = 0; i < expectedSelectors.length; i++) {
     const selector = expectedSelectors[i];
     const expDecls = expectedBlocks[selector];
-    const actDecls = actualBlocks[selector];
+    const actDecls = Object.hasOwn(actualBlocks, selector) ? actualBlocks[selector] : undefined;
     if (!actDecls) {
       const props = Object.keys(expDecls);
       for (let j = 0; j < props.length; j++) {
@@ -165,7 +302,7 @@ export function compareCssBlocks(expectedBlocks, actualBlocks) {
     const expProps = Object.keys(expDecls);
     for (let j = 0; j < expProps.length; j++) {
       const prop = expProps[j];
-      if (!(prop in actDecls)) {
+      if (!Object.hasOwn(actDecls, prop)) {
         missing.push(`${selector} ${prop}`);
       } else if (normalizeCssValue(prop, expDecls[prop]) !== normalizeCssValue(prop, actDecls[prop])) {
         different.push({
@@ -181,17 +318,18 @@ export function compareCssBlocks(expectedBlocks, actualBlocks) {
   for (let i = 0; i < actualSelectors.length; i++) {
     const selector = actualSelectors[i];
     const actDecls = actualBlocks[selector];
-    const expDecls = expectedBlocks[selector];
+    const expDecls = Object.hasOwn(expectedBlocks, selector) ? expectedBlocks[selector] : undefined;
     const actProps = Object.keys(actDecls);
     for (let j = 0; j < actProps.length; j++) {
       const prop = actProps[j];
-      if (!expDecls || !(prop in expDecls)) {
+      if (!expDecls || !Object.hasOwn(expDecls, prop)) {
         extra.push(`${selector} ${prop}`);
       }
     }
   }
 
-  return { missing, extra, different };
+  const order = compareBlockOrder(expectedSelectors, actualSelectors, expectedBlocks, actualBlocks);
+  return { missing, extra, different, order };
 }
 
 /** Turns the result of compareCssBlocks into a readable test message. */
@@ -208,6 +346,11 @@ export function formatDiffReport(themeName, diff) {
       (d) => `${d.key} (expected ${JSON.stringify(d.expected)}, got ${JSON.stringify(d.actual)})`,
     );
     lines.push(`  different (${diff.different.length}): ${items.join('; ')}`);
+  }
+  if (diff.order !== null && diff.order !== undefined) {
+    lines.push(
+      `  order: expected [${diff.order.expected.join(', ')}], got [${diff.order.actual.join(', ')}]`,
+    );
   }
   return lines.join('\n');
 }
