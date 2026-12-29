@@ -1,0 +1,214 @@
+# SPDX-FileCopyrightText: 2026 lusoris <lusoris@pm.me>
+# SPDX-License-Identifier: EUPL-1.2
+---
+# Release builder: tests and packs @lineamentum/tokens, verifies that the packed
+# archive installs and imports in an empty external project, writes CycloneDX
+# and SPDX dependency inventories of tokens/, and hashes every release file into
+# checksums.txt. On a version tag push (`v*`), it signs checksums.txt with
+# Cosign and attests SLSA v1.0 provenance; on pull requests and manual runs it
+# skips signing and attestation. It is called by release.yml and by nothing
+# else, restores no cache, and downloads no earlier build.
+name: Release build
+
+'on':
+  workflow_call:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build, sign and attest the release files
+    # Linux only (HISS-21): the packed archive holds platform-independent CSS,
+    # JSON, TypeScript declarations and JavaScript text verified byte for byte
+    # against the committed files.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Stop on a draft pull request
+        if: github.event.pull_request.draft == true
+        shell: bash
+        env:
+          TITLE: Gate not run on a draft
+          MESSAGE: >-
+            The gate did not run because the pull request is a draft.
+            It runs when the pull request is marked ready for review.
+        run: |
+          echo "::error title=$TITLE::$MESSAGE"
+          echo "$MESSAGE" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      # Check out the commit without persisting credentials in git config, so no
+      # build step can push back to the repository.
+      - name: Check out repository
+        # yamllint disable-line rule:line-length
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Install the exact pnpm version declared in tokens/package.json without
+      # restoring any dependency cache.
+      - name: Set up pnpm
+        # yamllint disable-line rule:line-length
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
+        with:
+          package_json_file: tokens/package.json
+
+      # Install Node.js 26 with caching omitted so the attested build never
+      # restores a prior cache entry.
+      - name: Set up Node.js
+        # yamllint disable-line rule:line-length
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "26"
+
+      # Lint the DTCG sources, verify byte-for-byte reproducibility against
+      # tokens/dist/, check WCAG 2.2 AA contrast, and test the packed tarball.
+      - name: Lint, build and test the tokens
+        run: make test-tokens
+
+      # Refuse to pack a tagged release when the git tag without its leading `v`
+      # differs from `version` in tokens/package.json.
+      - name: Check that the tag matches tokens/package.json
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          tag_version="${TAG#v}"
+          pkg_version="$(node -e '
+            const fs = require("node:fs");
+            const raw = fs.readFileSync("tokens/package.json", "utf8");
+            process.stdout.write(String(JSON.parse(raw).version));
+          ')"
+          if [ "$tag_version" = "$TAG" ] || \
+            [ "$tag_version" != "$pkg_version" ]; then
+            echo "::error::Tag ${TAG} != tokens/package.json v${pkg_version}."
+            exit 1
+          fi
+
+      # tokens/ is its own pnpm workspace root and pnpm pack does not inherit
+      # ../LICENSE by itself; copy LICENSE in for packing only so no duplicate
+      # file is committed.
+      - name: Pack @lineamentum/tokens into dist/
+        run: |
+          rm -rf dist
+          mkdir -p dist
+          trap 'rm -f tokens/LICENSE' EXIT
+          cp LICENSE tokens/LICENSE
+          (cd tokens && pnpm pack --pack-destination ../dist)
+          ls -la dist
+
+      # Install the packed archive into an empty temporary project outside the
+      # checkout, import the JS module, and read one CSS file through exports.
+      - name: Test the packed archive from an external project
+        run: |
+          pkg_version="$(node -e '
+            const fs = require("node:fs");
+            const raw = fs.readFileSync("tokens/package.json", "utf8");
+            process.stdout.write(String(JSON.parse(raw).version));
+          ')"
+          tarball="$PWD/dist/lineamentum-tokens-${pkg_version}.tgz"
+          test -f "$tarball"
+          smoke_dir="$(mktemp -d)"
+          trap 'rm -rf "$smoke_dir"' EXIT
+          printf '%s\n' '{"private":true,"type":"module"}' \
+            > "$smoke_dir/package.json"
+          (
+            cd "$smoke_dir"
+            pnpm add --store-dir "$smoke_dir/.pnpm-store" "$tarball"
+            node --input-type=module -e '
+              import assert from "node:assert/strict";
+              import fs from "node:fs";
+              import { resolver } from "@lineamentum/tokens";
+              const light = resolver.apply({ mode: "light" });
+              assert.ok(light["neutral.background"]);
+              const cssUrl = import.meta.resolve(
+                "@lineamentum/tokens/neutral.css"
+              );
+              const css = fs.readFileSync(new URL(cssUrl), "utf8");
+              assert.match(css, /--color-background:/);
+              const licenseUrl = new URL(
+                "../LICENSE",
+                import.meta.resolve("@lineamentum/tokens")
+              );
+              assert.ok(fs.existsSync(licenseUrl));
+            '
+          )
+
+      # Install the pinned Syft release to generate the SBOM artifacts.
+      - name: Install Syft
+        # yamllint disable-line rule:line-length
+        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56  # v0.24.4
+        with:
+          syft-version: v1.58.0
+
+      # Inventory the packed package's source folder tokens/ (package.json and
+      # pnpm-lock.yaml) without traversing the local node_modules tree.
+      - name: Write the dependency inventory
+        run: |
+          pkg_version="$(node -e '
+            const fs = require("node:fs");
+            const raw = fs.readFileSync("tokens/package.json", "utf8");
+            process.stdout.write(String(JSON.parse(raw).version));
+          ')"
+          artifact="dist/lineamentum-tokens-${pkg_version}.tgz"
+          syft scan "dir:tokens" \
+            --exclude './node_modules/**' \
+            --exclude './.pnpm-store/**' \
+            -o "cyclonedx-json=${artifact}.cyclonedx.json" \
+            -o "spdx-json=${artifact}.spdx.json"
+
+      # Hash the packed archive and both SBOMs into checksums.txt so a single
+      # signature and provenance attestation cover every release file.
+      - name: Write the checksums
+        working-directory: dist
+        run: |
+          sha256sum -- * > ../checksums.txt
+          mv ../checksums.txt checksums.txt
+          cat checksums.txt
+
+      # Install the pinned Cosign release for keyless OIDC blob signing on a
+      # version tag push only; pull requests and manual runs sign nothing.
+      - name: Install Cosign
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        # yamllint disable-line rule:line-length
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
+        with:
+          cosign-release: v3.1.7
+
+      # Sign checksums.txt keyless into a Sigstore bundle using the reusable
+      # builder workflow's OIDC identity.
+      - name: Sign the checksums
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          cosign sign-blob --yes \
+            --bundle dist/checksums.txt.sigstore.json \
+            dist/checksums.txt
+
+      # Attest SLSA v1.0 build provenance over every file in checksums.txt from
+      # this isolated reusable workflow (SLSA Build Level 3).
+      - name: Attest the provenance of every checksummed file
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        # yamllint disable-line rule:line-length
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-checksums: dist/checksums.txt
+
+      # Pass the packed archive, SBOMs, checksums, and (on tag pushes) signature
+      # bundle to the caller's draft release job.
+      - name: Hand the release files to the calling workflow
+        # yamllint disable-line rule:line-length
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: release-files
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7

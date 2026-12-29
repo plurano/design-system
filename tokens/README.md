@@ -30,7 +30,7 @@ Use `border` for decoration only. It is too faint to be the only sign of where a
 
 ## Status
 
-Nothing is published yet. No npm package is released, and `tokens/package.json` stays `"private": true` without a `name` field until the permanent package name is chosen.
+Nothing is released yet. The package is called `@lineamentum/tokens`; `"private": true` in `tokens/package.json` keeps it from being sent to npm by accident. [Releasing](../docs/guide/releasing.md) explains how a release will be made.
 
 ## Import a theme
 

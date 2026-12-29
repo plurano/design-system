@@ -7,14 +7,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { wcagContrast } from 'culori';
 import { parseCssBlocks } from './lib/parse-css.mjs';
+import { DIST_DIR, TOKENS_ROOT, TZ_CLI } from './lib/paths.mjs';
 
-const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
-const TOKENS_ROOT = path.resolve(TEST_DIR, '..');
-const DIST_DIR = path.join(TOKENS_ROOT, 'dist');
-const TZ_CLI = path.join(TOKENS_ROOT, 'node_modules/@terrazzo/cli/bin/cli.js');
 
 // 22 WCAG 2.2 contrast pairs: 14 text pairs (4.5:1, WCAG 1.4.3) and 8 non-text
 // pairs (3:1, WCAG 1.4.11). 20 come from packages/ui/src/presets/contrast.ts; the

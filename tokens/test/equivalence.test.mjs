@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { resolver } from '../dist/index.js';
 import {
   compareCssBlocks,
@@ -13,9 +12,8 @@ import {
   normalizeCssValue,
   parseCssBlocks,
 } from './lib/parse-css.mjs';
+import { DIST_DIR, TEST_DIR } from './lib/paths.mjs';
 
-const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
-const DIST_DIR = path.resolve(TEST_DIR, '../dist');
 const EXPECTED = JSON.parse(fs.readFileSync(path.join(TEST_DIR, 'expected.json'), 'utf8'));
 
 // The blocks hold the values of the source project. A correction names the one

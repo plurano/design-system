@@ -8,11 +8,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { TOKENS_ROOT, TZ_CLI } from './lib/paths.mjs';
 
-const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
-const TOKENS_ROOT = path.resolve(TEST_DIR, '..');
-const TZ_CLI = path.join(TOKENS_ROOT, 'node_modules/@terrazzo/cli/bin/cli.js');
 
 /** Reads the files directly in a folder as `{ name: { sha256, content } }`. */
 function readDirSnapshot(dirPath) {

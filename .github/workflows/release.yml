@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: 2026 lusoris <lusoris@pm.me>
+# SPDX-License-Identifier: EUPL-1.2
+---
+# Release: a version tag (`v*`) builds the @lineamentum/tokens archive in the
+# release builder, signs and attests it, and stores the files in a draft release
+# on the forge. A person publishes the draft; nothing here publishes to a
+# package registry. A tag with a hyphen after the version (`v0.1.0-rc.1`) runs
+# the same path and marks its draft as a pre-release. Pull requests and manual
+# runs execute the build job as a dry run that signs nothing and creates no
+# draft release.
+name: Release
+
+'on':
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "tokens/**"
+      - ".github/workflows/release*.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Build, generate SBOMs, and (on version tags) sign checksums and attest SLSA
+  # provenance in the isolated reusable workflow so the builder identity is
+  # release-build.yml (SLSA Build Level 3). `./` is kept because actionlint
+  # v1.7.12 and praetorctl require `./.github/workflows/...` for local reusable
+  # workflows.
+  build:
+    name: Build the release files
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    # yamllint disable-line rule:line-length
+    uses: ./.github/workflows/release-build.yml  # zizmor: ignore[self-repository]
+
+  # Stage the built and signed artifacts in a draft GitHub Release using the
+  # shared workflow (plurano/horistes ADR-0052); a human reviews and publishes
+  # the draft.
+  draft:
+    name: Store the files in a draft release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [build]
+    permissions:
+      contents: write
+    # yamllint disable-line rule:line-length
+    uses: plurano/horistes/.github/workflows/draft-release.yml@c3ff977859f38a48bc564a4f86200407a339ce67  # main
