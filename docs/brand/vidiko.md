@@ -2,7 +2,11 @@
 
 Vidiko is the video organisation of the fleet. This page holds only decided facts, and each line names its entry in the fleet decision ledger as `(ledger: <id>)`.
 
-Status: decided record as of 2026-11-03.
+Status: decided record as of 2026-12-26.
+
+## Name
+
+- Vidiko comes from Latin videre, to see, with the ending -iko for a craft or practice: the craft of seeing. It is said vih-DEE-koh. (ledger: diallak-vidiko-name-origin-found-20261226)
 
 ## Tagline
 

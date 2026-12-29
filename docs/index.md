@@ -12,9 +12,9 @@ hide:
 
 <p class="ds-hero__eyebrow">Nothing released yet</p>
 
-# Plurano design system
+# Lineamentum
 
-The colours and typefaces that Plurano, Tekmora and Vidiko projects share, in one place.
+The design system of Plurano, Tekmora and Vidiko: the colours and typefaces their projects share, in one place.
 
 If you build a page or an app for one of these projects, take the values from here, so that it looks like the others and stays readable in light and dark. Today you can copy the values. Ready-made packages and components [come later](status.md).
 

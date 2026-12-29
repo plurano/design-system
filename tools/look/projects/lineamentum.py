@@ -65,10 +65,10 @@ def flowers():
     return s + "</g>"
 
 
-class DesignSystem(Project):
+class Lineamentum(Project):
     """The colour mill and the printer's tools stand in rows of flowers."""
 
-    name, tag, org = "design-system", "one set of colours and type", "plurano"
+    name, tag, org = "lineamentum", "one set of colours and type", "plurano"
     says = "Shared colours, typefaces and picture sizes for every project."
     accent, ink = "#c2417c", "#272037"
     sky8 = "31"
@@ -140,4 +140,4 @@ class DesignSystem(Project):
         )
 
 
-LOOK = DesignSystem()
+LOOK = Lineamentum()

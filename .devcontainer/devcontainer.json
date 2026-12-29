@@ -1,5 +1,5 @@
 {
-  "name": "plurano/design-system",
+  "name": "plurano/lineamentum",
   "build": {
     "dockerfile": "Dockerfile.praetor",
     "context": "."

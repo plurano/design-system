@@ -1,5 +1,5 @@
 <!-- markdownlint-disable MD013 -->
-# plurano/design-system Agent Operating Harness
+# plurano/lineamentum Agent Operating Harness
 
 Run read-only: file edits, state mutations, commits prohibited. Mutating steps dropped; prohibitions kept.
 

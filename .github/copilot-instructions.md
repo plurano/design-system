@@ -2,7 +2,7 @@
 <!-- Compiled automatically by praetorctl compile-context from AGENTS.md. DO NOT EDIT DIRECTLY. -->
 
 <!-- markdownlint-disable MD013 -->
-# plurano/design-system Agent Operating Harness
+# plurano/lineamentum Agent Operating Harness
 
 Before concluding any turn:
 

@@ -1,4 +1,4 @@
-# Contributing to design-system
+# Contributing to lineamentum
 
 Thank you for contributing! This repository adheres strictly to the
 **High-Integrity Systems Standard (HISS)** and modernized **NASA JPL

@@ -4,9 +4,9 @@
   "release_state": {
     "repository_visibility": "public",
     "released_packages": 0,
-    "working_name": "design-system",
+    "repository_name": "lineamentum",
     "milestone": "0.1.0",
-    "milestone_url": "https://github.com/plurano/design-system/milestone/3"
+    "milestone_url": "https://github.com/plurano/lineamentum/milestone/3"
   },
   "preview_surfaces": {
     "status": "documentation-site preview surface; shared token set open in issues #4 and #5",
@@ -34,10 +34,10 @@
       "id": "plurano",
       "name": "Plurano",
       "source": "docs/brand/plurano.md",
-      "decided_date": "2026-11-03",
+      "decided_date": "2026-12-29",
       "role": "library organisation",
-      "name_origin": null,
-      "name_origin_status": "open (issue #11)",
+      "name_origin": "Plurano comes from Latin plures, many: many projects sharing one base. It is said ploo-RAH-no.",
+      "name_origin_status": "decided",
       "naming_rule": "Library names under Plurano take Latin roots; Greek roots belong to Tekmora.",
       "tagline": "Many components, one craft.",
       "focus": "Equal peers from the start: Go, web and Rust side by side.",
@@ -61,7 +61,7 @@
         "columen",
         "Amussis",
         "pertica",
-        "design-system"
+        "lineamentum"
       ]
     },
     {
@@ -103,10 +103,10 @@
       "id": "vidiko",
       "name": "Vidiko",
       "source": "docs/brand/vidiko.md",
-      "decided_date": "2026-11-03",
+      "decided_date": "2026-12-26",
       "role": "video organisation",
-      "name_origin": null,
-      "name_origin_status": "open (issue #11)",
+      "name_origin": "Vidiko comes from Latin videre, to see, with the ending -iko for a craft or practice: the craft of seeing. It is said vih-DEE-koh.",
+      "name_origin_status": "decided",
       "naming_rule": "New video products get plain descriptive names.",
       "tagline": "See quality before encoding.",
       "focus": "Measurement and pre-encoding told as one pipeline story.",
