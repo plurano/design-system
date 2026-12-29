@@ -7,7 +7,7 @@
 - **Releases and packages**: **nothing is released yet**. There is no release tag, no published package, no tokens package and no UI component library yet.
 - **Marks and trademark policy**: wordmarks are used now. The mark concepts (*Compages*, *Horos*, *Raster*) are decided in text only and are not drawn yet. Names and marks are excluded from the repository's EUPL-1.2 code licence, and the trademark policy is still open.
 - **What is live today**:
-  - Decided brand platform records as of `2026-11-03` for [Plurano](brand/plurano.md), [Tekmora](brand/tekmora.md) and [Vidiko](brand/vidiko.md).
+  - Decided brand platform records, each with its own date, for [Plurano](brand/plurano.md), [Tekmora](brand/tekmora.md) and [Vidiko](brand/vidiko.md).
   - Single-source machine-readable brand data in [`docs/reference/brands.json`](reference/brands.json), with the brand fields listed on the [reference page](reference/index.md) checked against `docs/brand/*.md` by `scripts/check_site.py`.
   - Self-hosted documentation site at `https://plurano.github.io/lineamentum/` previewing the decided colours and typography with zero external asset hosts.
 

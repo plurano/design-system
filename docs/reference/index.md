@@ -2,7 +2,7 @@
 
 All live previews on this site and the verification checks in `scripts/check_site.py` read from one machine-readable file: [`brands.json`](brands.json) (`docs/reference/brands.json`). The check compares its brand fields (role, decision date, name origin, tagline, focus, accents, type families, mark and listed repositories) with the brand pages for [Plurano](../brand/plurano.md), [Tekmora](../brand/tekmora.md) and [Vidiko](../brand/vidiko.md), and then compares the role, tagline, focus, accents, type families and mark name in each row of the summary table below. The other tables on this page are kept by hand.
 
-## Decided brand summary (`2026-11-03`)
+## Decided brand summary
 
 | Brand | Role | Tagline | Focus | Light accent | Dark accent | Primary type | Companion type | Mark concept |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

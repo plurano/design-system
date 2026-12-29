@@ -2,7 +2,7 @@
 
 Plurano is the library organisation of the fleet. This page holds only decided facts, and each line names its entry in the fleet decision ledger as `(ledger: <id>)`.
 
-Status: decided record as of 2026-11-03.
+Status: decided record as of 2026-12-29.
 
 ## Name
 
