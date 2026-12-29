@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 lusoris <lusoris@pm.me>
+# SPDX-License-Identifier: EUPL-1.2
+allowBuilds:
+  esbuild: false
+# `make test-tokens` installs the packages when their list changed; a second install
+# before every script would rewrite node_modules, which the push gate refuses.
+verifyDepsBeforeRun: false

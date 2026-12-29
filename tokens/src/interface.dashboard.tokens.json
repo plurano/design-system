@@ -1,0 +1,40 @@
+{
+  "ui": {
+    "min-target-size": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "control-height": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "rem"
+      }
+    },
+    "font-size-base": {
+      "$type": "dimension",
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      }
+    },
+    "spacing-scale": {
+      "$type": "number",
+      "$value": 0.875
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.375,
+        "unit": "rem"
+      }
+    },
+    "focus-emphasis": {
+      "$type": "boolean",
+      "$value": false
+    }
+  }
+}

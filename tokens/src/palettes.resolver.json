@@ -1,0 +1,32 @@
+{
+  "version": "2025.10",
+  "name": "Plurano light and dark colour palettes",
+  "modifiers": {
+    "mode": {
+      "default": "light",
+      "contexts": {
+        "light": [
+          {
+            "$ref": "./neutral.light.tokens.json"
+          },
+          {
+            "$ref": "./violet-amber.light.tokens.json"
+          }
+        ],
+        "dark": [
+          {
+            "$ref": "./neutral.dark.tokens.json"
+          },
+          {
+            "$ref": "./violet-amber.dark.tokens.json"
+          }
+        ]
+      }
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/modifiers/mode"
+    }
+  ]
+}

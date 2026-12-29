@@ -93,3 +93,4 @@ nav:
   - Decisions:
       - Overview: adr/README.md
       - ADR template: adr/0000-template.md
+      - Design token source: adr/0001-design-token-source.md

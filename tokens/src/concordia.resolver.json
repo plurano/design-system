@@ -1,0 +1,18 @@
+{
+  "version": "2025.10",
+  "name": "Concordia base tokens",
+  "sets": {
+    "concordia": {
+      "sources": [
+        {
+          "$ref": "./concordia.tokens.json"
+        }
+      ]
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/concordia"
+    }
+  ]
+}
