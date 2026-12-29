@@ -297,7 +297,9 @@ class Build(unittest.TestCase):
         """the picture in README.md is the file that the command writes; a change of the kit renews it"""
         banner = places.HERE.parents[1] / "docs" / "assets" / "design-system-readme-banner.svg"
         drawn = shapes.draw(kit.load_project("design-system"), "readme").svg
-        self.assertEqual(banner.read_bytes(), drawn.encode("utf-8"))
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(kit, "render", return_value=b""):
+            kit.write(Path(folder) / "readme", drawn)
+            self.assertEqual(banner.read_bytes(), (Path(folder) / "readme.svg").read_bytes())
 
     @slow
     def test_build_checks_the_colours_of_every_shape(self):
