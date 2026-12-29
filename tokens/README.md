@@ -30,7 +30,7 @@ Use `border` for decoration only. It is too faint to be the only sign of where a
 
 ## Status
 
-Nothing is released yet. The package is called `@lineamentum/tokens`; `"private": true` in `tokens/package.json` keeps it from being sent to npm by accident. [Releasing](../docs/guide/releasing.md) explains how a release will be made.
+Nothing is released yet. The package is called `@lineamentum/tokens`; `"private": true` in `tokens/package.json` keeps it from being sent to npm by accident. [Releasing](https://github.com/plurano/lineamentum/blob/main/docs/guide/releasing.md) explains how a release will be made.
 
 ## Import a theme
 

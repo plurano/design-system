@@ -135,6 +135,22 @@ function checkExportResolution(pkg, packedFiles, packedSet, expectedCssFiles) {
   return errors;
 }
 
+/** Names each package a built file imports that an installing project would not get. */
+function findUndeclaredImports(pkg, sources) {
+  const declared = new Set(Object.keys(pkg.dependencies ?? {}));
+  const missing = [];
+  for (const [file, text] of Object.entries(sources)) {
+    for (const match of text.matchAll(/\b(?:from|import)\s*\(?\s*["']([^"'./][^"']*)["']/g)) {
+      const parts = match[1].split('/');
+      const name = match[1].startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
+      if (!name.startsWith('node:') && !declared.has(name)) {
+        missing.push(`${file} imports ${name}, which is not in dependencies`);
+      }
+    }
+  }
+  return missing;
+}
+
 /** Returns every difference between the archive and the expected files as text. */
 function validatePackedTarball({
   pkg,
@@ -265,6 +281,20 @@ test('staged release pack with root LICENSE includes package/LICENSE inside the 
   } finally {
     fs.rmSync(tempRoot, { recursive: true, force: true });
   }
+});
+
+test('every package the built JavaScript and types import is installed with the archive', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(TOKENS_ROOT, 'package.json'), 'utf8'));
+  const sources = {};
+  for (const name of ['index.js', 'index.d.ts']) {
+    sources[name] = fs.readFileSync(path.join(TOKENS_ROOT, 'dist', name), 'utf8');
+  }
+  assert.deepEqual(findUndeclaredImports(pkg, sources), []);
+
+  // Planted defect: the types package was once listed for development only.
+  assert.deepEqual(findUndeclaredImports({ ...pkg, dependencies: {} }, sources), [
+    'index.d.ts imports @terrazzo/token-types, which is not in dependencies',
+  ]);
 });
 
 test('planted defect: validation fails on missing CSS or export target and on leaked test/ or node_modules/', () => {

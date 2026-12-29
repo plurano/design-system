@@ -33,8 +33,11 @@ name: Release
 permissions:
   contents: read
 
+# Pushes to `main` get one group per commit: GitHub keeps a single waiting run
+# per group, so a shared group would drop the test of a commit in between.
 concurrency:
-  group: release-${{ github.ref }}
+  # yamllint disable-line rule:line-length
+  group: release-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
