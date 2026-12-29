@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import json
 from pathlib import Path
 import shutil
 import tempfile
 import time
+from typing import Any
 import unittest
 
 from scripts import check_site
@@ -33,6 +35,22 @@ class BrandValuesTest(unittest.TestCase):
         )
         return tmp
 
+    def _check_edited_brands(
+        self,
+        edit: Callable[[dict[str, Any]], None],
+        prepare: Callable[[Path], None] | None = None,
+    ) -> list[str]:
+        """Copy minimal brand files, edit brands.json in place and return check_brand_values errors."""
+        with tempfile.TemporaryDirectory() as raw:
+            root = self._copy_minimal_repo(Path(raw))
+            if prepare is not None:
+                prepare(root)
+            data_path = root / "docs" / "reference" / "brands.json"
+            data = json.loads(data_path.read_text(encoding="utf-8"))
+            edit(data)
+            data_path.write_text(json.dumps(data), encoding="utf-8")
+            return check_site.check_brand_values(root)
+
     def test_repository_brand_values_pass(self) -> None:
         """Real repository brand data, reference table and font manifests pass."""
         self.assertEqual(check_site.check_brand_values(REPO_ROOT), [])
@@ -50,42 +68,34 @@ class BrandValuesTest(unittest.TestCase):
 
     def test_accent_mismatch_against_brand_markdown_fails(self) -> None:
         """Negative test: drifting a hex value in brands.json fails validation."""
-        with tempfile.TemporaryDirectory() as raw:
-            root = self._copy_minimal_repo(Path(raw))
-            data_path = root / "docs" / "reference" / "brands.json"
-            data = json.loads(data_path.read_text(encoding="utf-8"))
+        def drift_accent(data: dict[str, Any]) -> None:
+            """Set an unexpected light accent colour on Plurano."""
             data["brands"][0]["accent"]["light"] = "#123456"
-            data_path.write_text(json.dumps(data), encoding="utf-8")
 
-            errors = check_site.check_brand_values(root)
-            self.assertTrue(any("plurano: accent.light" in err for err in errors), errors)
+        errors = self._check_edited_brands(drift_accent)
+        self.assertTrue(any("plurano: accent.light" in err for err in errors), errors)
 
     def test_tagline_or_type_mismatch_fails(self) -> None:
         """Negative test: drifting tagline or typeface in brands.json fails."""
-        with tempfile.TemporaryDirectory() as raw:
-            root = self._copy_minimal_repo(Path(raw))
-            data_path = root / "docs" / "reference" / "brands.json"
-            data = json.loads(data_path.read_text(encoding="utf-8"))
+        def drift_tagline_and_type(data: dict[str, Any]) -> None:
+            """Set mismatched Tekmora tagline and Vidiko primary typeface."""
             data["brands"][1]["tagline"] = "Wrong tagline."
             data["brands"][2]["type"]["primary"] = "Wrong Font"
-            data_path.write_text(json.dumps(data), encoding="utf-8")
 
-            errors = check_site.check_brand_values(root)
-            self.assertTrue(any("tekmora: tagline" in err for err in errors), errors)
-            self.assertTrue(any("vidiko: type.primary" in err for err in errors), errors)
+        errors = self._check_edited_brands(drift_tagline_and_type)
+        self.assertTrue(any("tekmora: tagline" in err for err in errors), errors)
+        self.assertTrue(any("vidiko: type.primary" in err for err in errors), errors)
 
     def test_missing_summary_fields_report_diagnostics(self) -> None:
         """Incomplete brand data produces actionable errors instead of a traceback."""
-        with tempfile.TemporaryDirectory() as raw:
-            root = self._copy_minimal_repo(Path(raw))
-            path = root / "docs/reference/brands.json"
-            data = json.loads(path.read_text(encoding="utf-8"))
+        def drop_summary_fields(data: dict[str, Any]) -> None:
+            """Remove role, focus and companion typeface from Plurano."""
             brand = data["brands"][0]
             del brand["role"], brand["focus"], brand["type"]["companion"]
-            path.write_text(json.dumps(data), encoding="utf-8")
-            errors = check_site.check_brand_values(root)
-            for field in ("role", "focus", "companion"):
-                self.assertIn(field, " ".join(errors))
+
+        errors = self._check_edited_brands(drop_summary_fields)
+        for field in ("role", "focus", "companion"):
+            self.assertIn(field, " ".join(errors))
 
     def test_summary_table_drift_fails(self) -> None:
         """Negative and boundary tests: each summary column and the row itself are compared."""
@@ -139,20 +149,20 @@ class BrandValuesTest(unittest.TestCase):
 
     def test_low_contrast_accent_fails(self) -> None:
         """Negative test: accent failing the 4.5:1 WCAG 2.2 threshold is rejected."""
-        with tempfile.TemporaryDirectory() as raw:
-            root = self._copy_minimal_repo(Path(raw))
+        def lower_markdown_accent(root: Path) -> None:
+            """Replace the Plurano light accent in plurano.md with a low-contrast hex."""
             plurano_md = root / "docs" / "brand" / "plurano.md"
             plurano_md.write_text(
                 plurano_md.read_text(encoding="utf-8").replace("#9C4221", "#E0B0A0"),
                 encoding="utf-8",
             )
-            data_path = root / "docs" / "reference" / "brands.json"
-            data = json.loads(data_path.read_text(encoding="utf-8"))
-            data["brands"][0]["accent"]["light"] = "#E0B0A0"
-            data_path.write_text(json.dumps(data), encoding="utf-8")
 
-            errors = check_site.check_brand_values(root)
-            self.assertTrue(any("contrast" in err for err in errors), errors)
+        def lower_json_accent(data: dict[str, Any]) -> None:
+            """Set the matching low-contrast Plurano light accent in brands.json."""
+            data["brands"][0]["accent"]["light"] = "#E0B0A0"
+
+        errors = self._check_edited_brands(lower_json_accent, prepare=lower_markdown_accent)
+        self.assertTrue(any("contrast" in err for err in errors), errors)
 
     def test_missing_brands_json_fails(self) -> None:
         """Boundary test: absent brands.json fails cleanly."""
