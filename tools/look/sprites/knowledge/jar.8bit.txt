@@ -1,0 +1,14 @@
+pal Q=38 e=16 h=26 k=0F q=27 u=06
+...kkkk....
+..kQQqqkk..
+..kQQqqQQk.
+..kkkkkkQk.
+..khhhhhk..
+.keeeeeeek.
+kehheeeuuek
+kehheeeuuek
+kehheeeuuek
+.khheeeuuk.
+.keeeeeeek.
+..keeeeek..
+...kkkkk...

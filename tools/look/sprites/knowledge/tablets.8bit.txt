@@ -1,0 +1,11 @@
+pal M=28 T=38 k=0F q=27 w=07
+...kkkkkkk...
+.kkTMMMMMMk..
+kqqkkkkkkkqk.
+kqwwwwwwwwwk.
+.kkkkkkkkkkqk
+.kqwwwwwwwwwk
+kqkkkkkkkkkk.
+kqwwwwwwwwwk.
+.kkkkkkkkkk..
+.............
