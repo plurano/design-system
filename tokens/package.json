@@ -12,6 +12,7 @@
     "@terrazzo/plugin-css": "2.11.0",
     "@terrazzo/plugin-js": "2.11.0",
     "@terrazzo/token-types": "2.11.0",
-    "culori": "4.0.2"
+    "culori": "4.0.2",
+    "postcss": "8.5.35"
   }
 }

@@ -181,6 +181,9 @@ importers:
       culori:
         specifier: 4.0.2
         version: 4.0.2
+      postcss:
+        specifier: 8.5.35
+        version: 8.5.35
 
 packages:
 
