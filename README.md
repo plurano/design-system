@@ -2,7 +2,7 @@
   <img src="docs/assets/lineamentum-readme-banner.svg" alt="A windmill that grinds colours, next to a printing block with the letter a and four open paint tins" width="100%" />
 </p>
 
-# Plurano design system
+# Lineamentum
 
 Shared colours, typefaces and picture sizes for the Plurano, Tekmora and Vidiko open-source projects.
 
@@ -10,7 +10,7 @@ Shared colours, typefaces and picture sizes for the Plurano, Tekmora and Vidiko 
 [![Licence](https://img.shields.io/badge/Licence-EUPL--1.2-0d837d?style=for-the-badge&labelColor=272037)](LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-6444bc?style=for-the-badge&labelColor=272037&logo=discord&logoColor=white)](https://discord.gg/xrNmh56vb7)
 
-You need it when you make a web page, a README or a picture for one of these projects and want it to look like it belongs. The list of picture sizes helps with any other project too: it tells you how large a profile picture, banner or link preview has to be on GitHub, Discord, YouTube and other services, and which part of it stays visible.
+This is their design system. You need it when you make a web page, a README or a picture for one of these projects and want it to look like it belongs. The list of picture sizes helps with any other project too: it tells you how large a profile picture, banner or link preview has to be on GitHub, Discord, YouTube and other services, and which part of it stays visible.
 
 ## Try it
 
