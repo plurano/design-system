@@ -1,0 +1,21 @@
+pal a=37 b=30 g=3C v=38
+................................................................................................
+................................................................................................
+................................................................................................
+................................................................................................
+................................................................................................
+................................................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaavvvvvvvvaaaaaaaaaaaaaaaaaaaaaaaavvvvvvvvaaaaaaaaaaaaaaaaaaaaaaaavvvvvvvvaaaaaaaaaaa
+aaaaaaaaaaavvvggvvggvvvaaaaaaaaaaaaaaaaaaaavvvggvvggvvvaaaaaaaaaaaaaaaaaaaavvvggvvggvvvaaaaaaaaa
+aaaaaaaaaavvggggvvggggvvaaaaaaaaaaaaaaaaaavvggggvvggggvvaaaaaaaaaaaaaaaaaavvggggvvggggvvaaaaaaaa
+aaaaaaaaaavvggggvvggggvvaaaaaaaaaaaaaaaaaavvggggvvggggvvaaaaaaaaaaaaaaaaaavvggggvvggggvvaaaaaaaa
+aaaaaaaaaavvvvvvvvvvvvvvaaaaaaaaaaaaaaaaaavvvvvvvvvvvvvvaaaaaaaaaaaaaaaaaavvvvvvvvvvvvvvaaaaaaaa
+aaaaaaaaaavvggggvvggggvvaaaaaaaaaaaaaaaaaavvggggvvggggvvaaaaaaaaaaaaaaaaaavvggggvvggggvvaaaaaaaa
+aaaaaaaaaavvggggvvggggvvaaaaaaaaaaaaaaaaaavvggggvvggggvvaaaaaaaaaaaaaaaaaavvggggvvggggvvaaaaaaaa
+aaaaaaaaaavvggggvvggggvvaaaaaaaaaaaaaaaaaavvggggvvggggvvaaaaaaaaaaaaaaaaaavvggggvvggggvvaaaaaaaa
+aaaaaaaaabbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbaaaaaaa
+vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

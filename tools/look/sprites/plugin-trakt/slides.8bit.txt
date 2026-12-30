@@ -1,0 +1,14 @@
+pal C=3C H=27 M=28 P=30 W=17 k=0F w=07
+.kkk..........
+kWWWkkk.kkkk..
+kWwwkPCkPkPCk.
+kWwwkCCkCkCCk.
+kWwwkCCkCkCCk.
+kWkkkkkkkkkkk.
+kkHHHHHHHHHHHk
+kkHWWWWWWWWWwk
+.kHWWWMMMWWWwk
+.kHWWWMMMWWWwk
+.kHWWWWWWWWWwk
+.kHWWWWWWWWWwk
+.kHwwwwwwwwwwk

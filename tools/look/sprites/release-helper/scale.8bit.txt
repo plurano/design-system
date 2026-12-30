@@ -1,0 +1,16 @@
+pal I=00 P=20 R=16 d=00 i=10 k=0F
+.........kkk..
+........kPPPk.
+.......kPPRPPk
+.......kPPRPPk
+.......kPPPPPk
+........kPPPk.
+.........kkkk.
+.........kiIk.
+.........kiIk.
+.........kiIk.
+.kkkkkkkkkkkk.
+kiPPPPPPPPiiik
+kiIIIIIIIIIIdk
+kiIIIIIIIIIIdk
+kidddddddddddk

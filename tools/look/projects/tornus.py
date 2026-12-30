@@ -45,10 +45,6 @@ class Tornus(Project):
     def hero_old(self, era, c, v):
         """nothing behind the floor: everything stands on it, see items_old"""
 
-    def old(self, era, c, v):
-        """the back wall runs behind the whole floor"""
-        super().old(era, c, v)
-
     def items_old(self, era, c, v):
         """small things, bench with solids and calipers, then the lathe"""
         c.put(self.sp("bench", era), 86, 1)

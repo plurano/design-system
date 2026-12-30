@@ -348,6 +348,8 @@ class Build(unittest.TestCase):
                 refusal = contextlib.nullcontext() if fits else self.assertRaisesRegex(LookError, "band of 160 cells")
                 with refusal:
                     stage.Canvas(v, 0, 100).put(band, x, 1)
+        part = mock.Mock(w=stage.BAND - 1, h=1, rows=["a" * (stage.BAND - 1)], pal={"a": "#000000"})
+        stage.Canvas(v, 0, 100).put(part, -59, 1)
 
     def test_long_name_takes_two_lines(self):
         """larger letters than on one line, ink inside the box of the name; three lines are refused"""

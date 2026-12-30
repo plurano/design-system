@@ -1,0 +1,13 @@
+pal D=20 N=00 k=0F o=10
+kkkkkkkkkkkkkkkkkkkkkkkk
+DDDDDDDNDDDDDDDDDDNDDDDD
+oooooooNooooooooooNooooo
+oooooooNooooooooooNooooo
+NNNNNNNNNNNNNNNNNNNNNNNN
+DDDNDDDDDDDDNDNDDDDDDDDN
+oooNooooooooNoNooooooooN
+oooNooooooooNoNooooooooN
+NNNNNNNNNNNNNNNNNNNNNNNN
+DDDDDDDDNDDDDDDDDDDNDDDD
+ooooooooNooooooooooNoooo
+NNNNNNNNNNNNNNNNNNNNNNNN

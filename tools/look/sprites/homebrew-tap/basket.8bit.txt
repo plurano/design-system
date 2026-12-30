@@ -1,0 +1,12 @@
+pal S=27 W=17 k=0F s=37
+.kk........kk.
+ksskkkkkkkkssk
+kssssssssssssk
+kssssssssssssk
+kSsSWSsSWSsSSk
+kSWSWSWSWSWSSk
+.kWSsSWSsSWSk.
+.kWSWSWSWSWSk.
+.ksSWSsSWSsSk.
+..kSSSSSSSSk..
+...kkkkkkkk...

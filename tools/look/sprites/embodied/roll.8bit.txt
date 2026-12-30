@@ -1,0 +1,8 @@
+pal G=1A P=30 S=10 k=0F s=00
+.kkkkkkkkkkk.
+kPPPPPGGPPPPk
+kPPPPPGGPPPSk
+kPsPPPGGPPsSk
+kPSSSSGGSSSSk
+.kkkkkkkkkkk.
+.............
