@@ -1,0 +1,13 @@
+pal E=07 L=1A N=00 e=07 o=10 u=0A y=29
+yyyyyyyyyyyyyyyyyyyyyyyy
+yLLyLLLyLLyLLLyLLyLLLyLL
+LLLLLLLLLLLLLLLLLLLLLLLL
+uuuuuuuuuuuuuuuuuuuuuuuu
+ueeeeueeeeueeeeueeeeueee
+eeeeeeeeeeeeeeeeeeeeoNee
+eeeeoNeeeeeeeeeeeeeeNNee
+eeeeNNeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeoNeeeeeee
+eeeeeeeeeeeeeeeNNeeeeeee
+EEEEEEEEEEEEEEEEEEEEEEEE
+EEEEEEEEEEEEEEEEEEEEEEEE

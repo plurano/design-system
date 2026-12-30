@@ -1,0 +1,9 @@
+pal B=11 F=21 Q=30 k=0F
+............
+..kkkkkkkk..
+.kQQQQQQQQk.
+.kFFFFFFFFk.
+kBBBBBBBBBBk
+kBBBBBBBBBBk
+kBBBBBBBBBBk
+.kkkkkkkkkk.

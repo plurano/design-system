@@ -1,0 +1,16 @@
+pal G=2C H=27 I=00 W=17 g=3C i=10 k=0F w=07
+............
+..kkkkkkkk..
+.kGgggggGGk.
+kWGGGGGGGGwk
+kWHHWwWWWwwk
+kIiiIIIIIIIk
+kIIIIIIIIIIk
+kWHHWwWWWwwk
+kWHHWwWWWwwk
+kWHHWwWWWwwk
+kIiiIIIIIIIk
+kIIIIIIIIIIk
+kWWWWwWWWWWk
+.kWWWWWWWWk.
+..kkkkkkkk..

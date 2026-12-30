@@ -1,0 +1,13 @@
+pal D=20 G=1A S=10 g=0A v=27 y=2A
+yyyyyyyyyyyyyyyyyyyyyyyy
+GGGGGGGGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGGGGGGGGGG
+GDDGDDGGDDGDDGGDDGDDGGDD
+vvvvvvvvvvvvDSvvvvvvvvvv
+vvDSvvvvvvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvvvvvvvDSv
+vvvvvvvDSvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvvDSvvvvvv
+GvvvvGvGvvvvGvGvvvvGvGvv
+gggggggggggggggggggggggg
+gggggggggggggggggggggggg

@@ -1,0 +1,12 @@
+pal G=1A H=27 g=0A k=0F w=07 y=2A
+.kk....kk...
+kHHkkkkHHk..
+kHkyyyykwk..
+kHkyGGgkwk..
+kHkyGGgkwk..
+kHkyGGgkwk..
+kHkyGGgkwk..
+kHkyGGgkwk..
+kHkyGGgkkkk.
+kHkygggkGGGk
+kHwkkkkHkkk.

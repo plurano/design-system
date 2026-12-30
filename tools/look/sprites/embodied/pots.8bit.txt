@@ -1,0 +1,12 @@
+pal B=16 G=1A b=06 g=0A k=0F o=26 y=2A
+...k..........
+.kkgkk....k...
+kyygGGk.kkgkk.
+kyygGGkkyygGGk
+.kkkkk.kyygGGk
+koooook.kkkkk.
+koBBBbkkoooook
+koBBBbkkoBBBbk
+koBBBbkkoBBBbk
+koBBBbkkoBBBbk
+kobbbbkkobbbbk

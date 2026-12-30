@@ -1,0 +1,15 @@
+pal S=27 T=38 W=17 Y=28 k=0F s=37
+.............
+.............
+.............
+...kkkkkkk...
+..kYTTYYYYk..
+.kYYYYYTYYYk.
+ksssssssssssk
+ksssssssssssk
+.kSSSSSSSWWk.
+kSSWSSSSSWWSk
+kSSWSSSSSWWSk
+kSSWSSSSSWWSk
+.kSSSSSSSWWk.
+..kkkkkkkkk..

@@ -1,0 +1,13 @@
+pal B=38 G=1A b=27 g=0A w=07 y=29
+yyyyyyyyyyyyyyyyyyyyyyyy
+yyyyyyyyyyyyyyyyyyyyyyyy
+GGGGGGGGGGGGGGGGGGGGGGGG
+GbbGbbGGbbGbbGGbbGbbGGbb
+BBBBBBBBBBBBBBBBwwBBBBBB
+BBBwwBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBwwBBBBBBBBBwwB
+gbbgbgbgbbgbgbgbbgbgbgbb
+GGGGGGGGGGGGGGGGGGGGGGGG
+yGGGGGGGGyGGGGGGGGyGGGGG
+gggggggggggggggggggggggg
+gggggggggggggggggggggggg

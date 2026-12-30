@@ -1,0 +1,10 @@
+pal D=20 Q=30 R=16 k=0F
+..........
+.kkkkkkk..
+kDQQQQDDk.
+kDRRRRRDk.
+.kkkkkkkDk
+.kDRRRRRDk
+kDkkkkkkk.
+kDRRRRRDk.
+.kkkkkkk..

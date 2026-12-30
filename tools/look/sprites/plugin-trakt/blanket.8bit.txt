@@ -1,0 +1,10 @@
+pal B=38 R=16 T=38 k=0F o=26 r=06
+..kkkkkkkkkk..
+.kooooooooook.
+.koRRRRRRRRrk.
+.koTTTTTTTTrk.
+kkorrrrrrrrrkk
+kRkkkkkkkkkkrk
+kRBBBBBBBBBBrk
+kRrrrrrrrrrrrk
+kRrrrrrrrrrrrk
