@@ -118,7 +118,7 @@ The command stops when a picture has the wrong size, a file is too large, a name
 
 ## Licence of the pictures
 
-The pictures that `tools/look` renders are under the EUPL-1.2, like the code. A repository that ships them names Lineamentum and this licence beside them, keeps a copy of the licence text and links to the Lineamentum repository as the source. The licence does not cover names and logos: you may share and change a picture, signs included, but you get no right to use a project's name or sign as your own.
+The pictures that `tools/look` renders are under the EUPL-1.2, like the code, the drawings of the signs included. A repository that ships them names Lineamentum and this licence beside them. Article 5 of the [licence](https://github.com/plurano/lineamentum/blob/main/LICENSE) says what else you must do when you share or change a picture. The names and marks themselves are excluded: article 5 gives no right to use them, except to say where a work comes from.
 
 ## Share pictures for GitHub
 
