@@ -17,7 +17,8 @@ LIST = "share.md"
 HEAD = ("Repository", "File", "SHA-256")
 FORM = "PROJECT=SHA256:PATH"
 # Mean difference on 64 by 32 greyscale pixels (0 to 255) against the SnatchArr crane:
-# saved again as PNG 0.00, JPEG at quality 80 0.08, at quality 1 7.08, cut to four colours 12.57;
+# saved again as PNG 0.00, JPEG at quality 80 0.08, at quality 1 7.08, cut to four colours 12.57
+# by Pillow's default method; other methods can go past the limit;
 # the nearest picture of another project 23.60, the nearest plain grey 49.17.
 SAME_PICTURE = 15
 MODES = ("1", "L", "LA", "P", "RGB", "RGBA")  # 8 bits a channel at most: Pillow clips deeper ones to white

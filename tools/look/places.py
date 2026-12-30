@@ -126,7 +126,7 @@ GitHub takes the share picture of a repository on its settings page only. After 
 
 Give both commands the same projects after the folder. Use `PROJECT` for a built picture or `PROJECT=SHA256:PATH` for a picture the project supplies. Give the SHA-256 as 64 lower-case hex digits. The kit checks the PNG, JPEG or GIF in place and lists its full path. It takes one still picture, RGB or greyscale, with 8 bits a channel. A path may contain `:` and `=`, but no vertical bar or line break.
 
-With no names, both commands leave out projects that have replaced the kit's picture and say why. Today that is SnatchArr. With names, the list holds only the projects you name. So `uv run tools/look/kit.py share pictures SnatchArr=SHA256:PATH` writes a list with SnatchArr alone; for a longer list, name the other projects too. The kit refuses the old crane, also as a copy in another format or cut down to four colours.
+With no names, both commands leave out projects that have replaced the kit's picture and say why. Today that is SnatchArr. With names, the list holds only the projects you name. So `uv run tools/look/kit.py share pictures SnatchArr=SHA256:PATH` writes a list with SnatchArr alone; for a longer list, name the other projects too. The kit refuses the old crane, also as a copy in another format.
 
 ## Add a project
 
