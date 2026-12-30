@@ -222,3 +222,14 @@ def rect(x, y, w, h, fill, extra=""):
 def block(line, x, y, w, h, fill, rx=0.6):
     """a box with round corners and the outline given as attributes"""
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"{line}/>'
+
+
+def pebbles(x0, w, spots, rx, fill):
+    """small flat stones on a path: the same spots again every 24 cells, over the whole width"""
+    start = int(x0 // 24) * 24 - 24
+    count = int((x0 + w - start) // 24) + 2
+    return "".join(
+        f'<ellipse cx="{start + 24 * idx + dx}" cy="{y}" rx="{rx}" ry=".55" fill="{fill}"/>'
+        for idx in range(count)
+        for dx, y in spots
+    )

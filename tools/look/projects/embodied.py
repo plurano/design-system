@@ -2,7 +2,7 @@
 
 from functools import partial
 
-from stage import block, grad, rect
+from stage import block, grad, pebbles, rect
 from world import Project, fade, sign_cloud, sign_sky
 
 K = "#202020"
@@ -76,12 +76,7 @@ def gravel_path(x0, w):
     """low grass verges framing a warm pale gravel path"""
     s = rect(x0, 0, w, 3, "url(#gr)") + rect(x0, 0, w, 1, "#84c464")
     s += rect(x0, 3, w, 7, "url(#gv)") + rect(x0, 3, w, 0.8, "#eae2d0")
-    start = int(x0 // 24) * 24 - 24
-    count = int((x0 + w - start) // 24) + 2
-    for idx in range(count):
-        base = start + 24 * idx
-        for dx, y in ((2.5, 5.2), (7.5, 7.4), (12.5, 4.6), (16.5, 8.2), (21.5, 6.2)):
-            s += f'<ellipse cx="{base + dx}" cy="{y}" rx="1.1" ry=".55" fill="#9c9282"/>'
+    s += pebbles(x0, w, ((2.5, 5.2), (7.5, 7.4), (12.5, 4.6), (16.5, 8.2), (21.5, 6.2)), "1.1", "#9c9282")
     return s + rect(x0, 10, w, 2, "#2c6434")
 
 

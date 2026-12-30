@@ -2,7 +2,7 @@
 
 from functools import partial
 
-from stage import block, grad, rect
+from stage import block, grad, pebbles, rect
 from world import Project, fade, sign_cloud, sign_sky
 
 K = "#201028"
@@ -75,12 +75,7 @@ def dot(x, y, r, fill):
 def meadow_path(x0, w):
     """meadow turf with a short trodden sandy path and pebbles"""
     s = rect(x0, 0, w, 12, "url(#mg)") + rect(x0, 0, w, 1.4, "#7cc05c") + rect(x0, 3, w, 5, "url(#mp)")
-    start = int(x0 // 24) * 24 - 24
-    count = int((x0 + w - start) // 24) + 2
-    for idx in range(count):
-        base = start + 24 * idx
-        for dx, y in ((3, 5.2), (10, 6.4), (16, 4.4), (21, 6.1)):
-            s += f'<ellipse cx="{base + dx}" cy="{y}" rx="1.2" ry=".55" fill="#9c744c"/>'
+    s += pebbles(x0, w, ((3, 5.2), (10, 6.4), (16, 4.4), (21, 6.1)), "1.2", "#9c744c")
     return s + rect(x0, 10.6, w, 1.4, "#285034")
 
 
