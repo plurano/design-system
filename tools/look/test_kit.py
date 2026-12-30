@@ -540,7 +540,7 @@ class Share(unittest.TestCase):
                 kit.share_list(command, self.out, names, places.load_places())
 
     def test_supplied_picture_stays_in_place(self):
-        """keep the path as given, including a colon, an equals sign and a dot"""
+        """list the full path, also with a colon and an equals sign in it"""
         file = f"{self.art.parent}/./{self.art.name}"
         digest = self.digest(self.art)
         names = ("vidiko", f"SnatchArr={digest}:{file}")
@@ -548,7 +548,7 @@ class Share(unittest.TestCase):
         self.assertEqual(self.run_kit("share", *names), 0)
         self.assertEqual(self.run_kit("share-check", *names), 0)
         after = contents(self.out)
-        self.assertIn(f"| lusoris/SnatchArr | {file} | {digest} |", after.pop("share.md").decode())
+        self.assertIn(f"| lusoris/SnatchArr | {os.path.abspath(file)} | {digest} |", after.pop("share.md").decode())
         self.assertEqual(before, after)
         self.assertEqual(self.digest(self.art), digest)
         Image.new("RGB", (1280, 640), "red").save(self.art)
@@ -576,12 +576,45 @@ class Share(unittest.TestCase):
         crane = kit.render(shapes.draw(kit.load_project("SnatchArr"), share.FILE).svg)
         self.art.write_bytes(crane)
         with Image.open(io.BytesIO(crane)) as original:
-            for kind in ("original", "PNG", "JPEG"):
+            for kind in ("original", "PNG", "GIF", "JPEG"):
                 with self.subTest(kind=kind):
                     if kind != "original":
-                        original.convert("RGB").save(self.art, kind, quality=80)
+                        original.convert("RGB").save(self.art, kind, quality=1)
                         self.assertNotEqual(crane, self.art.read_bytes())
                     self.refused("SnatchArr.*replaced", f"SnatchArr={self.digest(self.art)}:{self.art}")
+
+    def test_crane_with_four_colours_is_refused(self):
+        """the worst copy that still shows the crane"""
+        crane = kit.render(shapes.draw(kit.load_project("SnatchArr"), share.FILE).svg)
+        with Image.open(io.BytesIO(crane)) as original:
+            original.convert("RGB").quantize(4).save(self.art)
+        self.refused("SnatchArr.*replaced", f"SnatchArr={self.digest(self.art)}:{self.art}")
+
+    def test_picture_the_comparison_cannot_see_is_refused(self):
+        """an old picture in a later frame or in deep colours would pass as a new one"""
+        frames = [Image.new("RGB", (1280, 640), colour) for colour in ("white", "red")]
+        for kind in ("GIF", "PNG"):
+            with self.subTest(kind=kind):
+                frames[0].save(self.art, kind, save_all=True, append_images=frames[1:])
+                self.refused("animation", f"SnatchArr={self.digest(self.art)}:{self.art}")
+        Image.new("I;16", (1280, 640), 9000).save(self.art, "PNG")
+        self.refused("8 bits", f"SnatchArr={self.digest(self.art)}:{self.art}")
+
+    def test_relative_path_is_listed_in_full(self):
+        """the built rows start at the folder of the list, a supplied one must not look like them"""
+        name = f"goenvoy={self.digest(self.art)}:{self.art.name}"
+        with contextlib.chdir(self.art.parent):
+            self.assertEqual(self.run_kit("share", name), 0)
+            wanted = os.path.abspath(self.art.name)
+        self.assertIn(f"| {wanted} |", (self.out / "share.md").read_text("utf-8"))
+
+    def test_list_that_cannot_be_written_leaves_the_old_one(self):
+        """a path outside UTF-8 stops before the file is opened"""
+        self.run_kit("share")
+        before = (self.out / "share.md").read_bytes()
+        with self.assertRaisesRegex(LookError, "cannot write"):
+            share.write([("a/b", "\udcff", "0")], self.out)
+        self.assertEqual((self.out / "share.md").read_bytes(), before)
 
     def test_different_picture_is_accepted(self):
         """a second scene drawn by the kit is far enough from the crane"""

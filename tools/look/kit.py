@@ -151,6 +151,7 @@ def check_file(place, path, formats=None):
             if back.size != tuple(place.size):
                 raise LookError(f"{path}: {back.size} instead of {place.size}")
             if formats:
+                share.check_still(path, back)
                 back.load()  # a broken picture can still have a header of the right size
     except LookError:
         raise

@@ -4,6 +4,7 @@ GitHub takes this picture on the settings page of a repository only, so a person
 import hashlib
 import http.client
 import io
+import os
 import re
 from pathlib import Path
 
@@ -16,8 +17,10 @@ LIST = "share.md"
 HEAD = ("Repository", "File", "SHA-256")
 FORM = "PROJECT=SHA256:PATH"
 # Mean difference on 64 by 32 greyscale pixels (0 to 255) against the SnatchArr crane:
-# saved again as PNG 0.00, JPEG at quality 80 0.08, plain white 88.34, goenvoy 24.66.
-SAME_PICTURE = 2
+# saved again as PNG 0.00, JPEG at quality 80 0.08, at quality 1 7.08, cut to four colours 12.57;
+# the nearest picture of another project 23.60, the nearest plain grey 49.17.
+SAME_PICTURE = 15
+MODES = ("1", "L", "LA", "P", "RGB", "RGBA")  # 8 bits a channel at most: Pillow clips deeper ones to white
 
 
 def repository(p):
@@ -54,12 +57,22 @@ def requests(names):
         digest, _, file = value.partition(":")
         if not name or (given and (not re.fullmatch("[0-9a-f]{64}", digest) or not file)):
             raise LookError(f"use {FORM} with 64 lower-case hex digits")
+        if given:
+            file = os.path.abspath(file)  # the built rows start at the folder of the list, this one does not
         if "|" in file or (given and file.splitlines() != [file]):
             raise LookError(f"use {FORM} without a vertical bar or line break in the path")
         if name in result:
             raise LookError(f"{name}: a project is named twice")
         result[name] = digest, file
     return result
+
+
+def check_still(path, picture):
+    """one still picture with ordinary colours: the comparison sees the first frame and 8 bits only"""
+    if getattr(picture, "n_frames", 1) != 1:
+        raise LookError(f"{path}: an animation, give one still picture")
+    if picture.mode not in MODES:
+        raise LookError(f"{path}: colours of the kind {picture.mode}, save it with 8 bits a channel")
 
 
 def small(data):
@@ -93,8 +106,9 @@ def write(rows, out):
     """write the list next to the pictures"""
     path = Path(out) / LIST
     try:
+        data = text(rows).encode("utf-8")  # before the old list is opened, so a bad path leaves it whole
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text(rows), "utf-8")
+        path.write_bytes(data)
     except (OSError, UnicodeError) as exc:
         raise LookError(f"{path}: cannot write the list: {exc}") from exc
     return path
