@@ -124,9 +124,9 @@ The pictures that `tools/look` renders are under the EUPL-1.2, like the code, th
 
 GitHub takes the share picture of a repository on its settings page only. After a build, `uv run tools/look/kit.py share pictures` writes `pictures/share.md` with the repository, file and SHA-256 of each picture. `uv run tools/look/kit.py share-check pictures` reads the list back against the files and stops at a missing, changed or extra row. The hashes belong to one build on one machine, so the list is not kept in the repository. The tests ask GitHub for every repository name, so they need a connection.
 
-Give both commands the same projects after the folder. Use `PROJECT` for a built picture or `PROJECT=SHA256:PATH` for a picture the project supplies. Give the SHA-256 as 64 lower-case hex digits. The kit checks the PNG, JPEG or GIF in place and lists its full path. It takes one still picture with 8 bits a channel. A path may contain `:` and `=`, but no vertical bar or line break.
+Give both commands the same projects after the folder. Use `PROJECT` for a built picture or `PROJECT=SHA256:PATH` for a picture the project supplies. Give the SHA-256 as 64 lower-case hex digits. The kit checks the PNG, JPEG or GIF in place and lists its full path. It takes one still picture, RGB or greyscale, with 8 bits a channel. A path may contain `:` and `=`, but no vertical bar or line break.
 
-With no names, both commands leave out projects that have replaced the kit's picture and say why. Today that is SnatchArr. With names, the list holds only the projects you name. So `uv run tools/look/kit.py share pictures SnatchArr=SHA256:PATH` writes a list with SnatchArr alone; for a longer list, name the other projects too. The kit refuses the old crane, also as a copy in another format or with fewer colours.
+With no names, both commands leave out projects that have replaced the kit's picture and say why. Today that is SnatchArr. With names, the list holds only the projects you name. So `uv run tools/look/kit.py share pictures SnatchArr=SHA256:PATH` writes a list with SnatchArr alone; for a longer list, name the other projects too. The kit refuses the old crane, also as a copy in another format or cut down to four colours.
 
 ## Add a project
 

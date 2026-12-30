@@ -70,9 +70,9 @@ def requests(names):
 def check_still(path, picture):
     """one still picture with ordinary colours: the comparison sees the first frame and 8 bits only"""
     if getattr(picture, "n_frames", 1) != 1:
-        raise LookError(f"{path}: an animation, give one still picture")
+        raise LookError(f"{path}: more than one picture in the file, give a single still one")
     if picture.mode not in MODES:
-        raise LookError(f"{path}: colours of the kind {picture.mode}, save it with 8 bits a channel")
+        raise LookError(f"{path}: colours of the kind {picture.mode}, save it as RGB or greyscale with 8 bits a channel")
 
 
 def small(data):

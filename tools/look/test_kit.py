@@ -596,9 +596,11 @@ class Share(unittest.TestCase):
         for kind in ("GIF", "PNG"):
             with self.subTest(kind=kind):
                 frames[0].save(self.art, kind, save_all=True, append_images=frames[1:])
-                self.refused("animation", f"SnatchArr={self.digest(self.art)}:{self.art}")
-        Image.new("I;16", (1280, 640), 9000).save(self.art, "PNG")
-        self.refused("8 bits", f"SnatchArr={self.digest(self.art)}:{self.art}")
+                self.refused("more than one picture", f"SnatchArr={self.digest(self.art)}:{self.art}")
+        for mode, kind in (("I;16", "PNG"), ("CMYK", "JPEG")):
+            with self.subTest(mode=mode):
+                Image.new(mode, (1280, 640)).save(self.art, kind)
+                self.refused("RGB or greyscale", f"SnatchArr={self.digest(self.art)}:{self.art}")
 
     def test_relative_path_is_listed_in_full(self):
         """the built rows start at the folder of the list, a supplied one must not look like them"""
