@@ -40,8 +40,9 @@ test-tokens:
 	@cd tokens && { cat $(TOKEN_PACKAGES) | cmp -s - node_modules/.installed-from || { pnpm install --frozen-lockfile --silent && cat $(TOKEN_PACKAGES) > node_modules/.installed-from; }; }
 	@cd tokens && pnpm run lint && pnpm test
 
+# LOOK_QUICK of the caller would skip the slow tests and still pass, so it is emptied here.
 test-pictures:
-	@uv run tools/look/test_kit.py
+	@LOOK_QUICK= uv run tools/look/test_kit.py
 	@uv run tools/look/test_tekmora_scenes.py
 	@uv run tools/look/test_tekmora_inference_scenes.py
 
