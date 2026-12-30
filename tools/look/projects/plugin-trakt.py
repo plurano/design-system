@@ -14,7 +14,7 @@ class PluginTrakt(Project):
     """early evening on a meadow path: magic lantern projecting a moon over hills, bead frame counting views"""
 
     name, tag, org = "plugin-trakt", "keeps track of watching", "jellysin"
-    says = "Trakt integration for Jellyfin 12: watched history, ratings and lists."
+    says = "Trakt plugin for Jellyfin 12, in development: watched history, ratings and lists."
     accent = "#c83838"
     ink = "#141430"
     sky8 = "32"

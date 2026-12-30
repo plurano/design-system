@@ -28,7 +28,7 @@ class Rhizomorph(Project):
     """dusk on own ground: a warm cottage, garden lamp and glasshouse fed by one branching cord network below"""
 
     name, tag, org = "rhizomorph", "a home that runs itself", "lusoris"
-    says = "Local-first smart-home and building-automation engine: Rust core, SvelteKit interface."
+    says = "Engine for smart homes and buildings. The Rust kernel exists, the rest is planned."
     accent = "#d07818"
     ink = "#181c2c"
     sky8 = "32"

@@ -14,7 +14,7 @@ class HomebrewTap(Project):
     """morning light in the brewhouse: a round copper kettle pours a golden stream into a stone jug beside a cask"""
 
     name, tag, org = "homebrew-tap", "fresh from the tap", "vidiko"
-    says = "Homebrew formulae for VMAFx and the tools Vidiko builds on it."
+    says = "Install VMAFx with Homebrew on macOS or Linux."
     accent = "#c46228"
     ink = "#281610"
     sky8 = "37"
