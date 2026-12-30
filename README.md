@@ -71,7 +71,7 @@ Questions and ideas are welcome as [issues](https://github.com/plurano/lineament
 
 ## Licence
 
-The code is under the EUPL-1.2, see [LICENSE](LICENSE). The licence does not cover names and logos. The font in `tools/look/fonts/` is under the SIL Open Font License 1.1, see [the note next to it](tools/look/fonts/README.md).
+The code is under the EUPL-1.2, see [LICENSE](LICENSE). The pictures that `tools/look` renders are under the EUPL-1.2 as well; a repository that ships them names Lineamentum and this licence beside them. The licence does not cover names and logos. The font in `tools/look/fonts/` is under the SIL Open Font License 1.1, see [the note next to it](tools/look/fonts/README.md).
 
 ## Name
 

@@ -116,6 +116,10 @@ Leave out the project name to build all projects. For each project you get:
 
 The command stops when a picture has the wrong size, a file is too large, a name or a sign leaves the safe area, something as dark as the text stands under it, or the old side of a picture uses a colour that its machine did not have. A test refuses a kit whose far background rises behind the name or the tagline on the old side. Kits that still wait for this repair stand in `FAR_TO_REPAIR` in `tools/look/test_kit.py`, each with a limit and all with a last day; `tornus` stands before a wall on purpose. `make test` runs the quick tests, and `make test-pictures` runs all of them in one to four minutes.
 
+## Licence of the pictures
+
+The pictures that `tools/look` renders are under the EUPL-1.2, like the code. A repository that ships them names Lineamentum and this licence beside them. The licence does not cover names and logos.
+
 ## Share pictures for GitHub
 
 GitHub takes the share picture of a repository on its settings page only. After a build, `uv run tools/look/kit.py share pictures` writes `pictures/share.md`: one row per project with the repository, the file and its SHA-256. `uv run tools/look/kit.py share-check pictures` reads that list back against the files and stops at a missing, changed or extra row. The hashes belong to one build on one machine, so the list is not kept in the repository. Name the projects after the folder if you built only some of them. The tests ask GitHub for every repository name, so they need a connection.
