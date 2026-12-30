@@ -10,6 +10,7 @@ class SnatchArr(Project):
     """cool morning on the quay: claw crane, one reel lifted, the shelf with two gaps"""
 
     name, tag, org = "SnatchArr", "missing media, at a fair pace", "lusoris"
+    replaced = "art that lusoris/SnatchArr supplies"
     says = "Fetches missing media at a pace every service allows."
     accent = "#c85010"
     ink = "#101838"

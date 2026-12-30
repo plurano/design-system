@@ -3,13 +3,21 @@ GitHub takes this picture on the settings page of a repository only, so a person
 
 import hashlib
 import http.client
+import io
+import re
 from pathlib import Path
+
+from PIL import Image, ImageChops, ImageStat
 
 from eras import LookError
 
 FILE = "github-social"
 LIST = "share.md"
 HEAD = ("Repository", "File", "SHA-256")
+FORM = "PROJECT=SHA256:PATH"
+# Mean difference on 64 by 32 greyscale pixels (0 to 255) against the SnatchArr crane:
+# saved again as PNG 0.00, JPEG at quality 80 0.08, plain white 88.34, goenvoy 24.66.
+SAME_PICTURE = 2
 
 
 def repository(p):
@@ -38,13 +46,41 @@ def check_live(repo):
         raise LookError(f"{repo}: GitHub answers {status}, the repository moved or is not public")
 
 
-def row(p, out):
-    """one project with the hash of its picture as it is on disk"""
-    file = f"{p.name}/{FILE}.png"
-    path = Path(out) / file
-    if not path.is_file():
-        raise LookError(f"{path}: missing, build {p.name} first")
-    return repository(p), file, hashlib.sha256(path.read_bytes()).hexdigest()
+def requests(names):
+    """one entry per project, with the hash and path if supplied"""
+    result = {}
+    for arg in names:
+        name, given, value = arg.partition("=")
+        digest, _, file = value.partition(":")
+        if not name or (given and (not re.fullmatch("[0-9a-f]{64}", digest) or not file)):
+            raise LookError(f"use {FORM} with 64 lower-case hex digits")
+        if "|" in file or (given and file.splitlines() != [file]):
+            raise LookError(f"use {FORM} without a vertical bar or line break in the path")
+        if name in result:
+            raise LookError(f"{name}: a project is named twice")
+        result[name] = digest, file
+    return result
+
+
+def small(data):
+    """a greyscale copy small enough to smooth out changes from saving as JPEG"""
+    with Image.open(io.BytesIO(data)) as picture:
+        return picture.convert("L").resize((64, 32))
+
+
+def check_replaced(p, supplied, drawn):
+    """refuse the old picture even when the file has changed"""
+    difference = ImageChops.difference(small(supplied), small(drawn))
+    if ImageStat.Stat(difference).mean[0] < SAME_PICTURE:
+        raise LookError(f"{p.name}: this is the picture replaced by {p.replaced}")
+
+
+def row(p, file, data, expected):
+    """hash the very bytes the kit checked"""
+    digest = hashlib.sha256(data).hexdigest()
+    if expected and digest != expected:
+        raise LookError(f"{file}: SHA-256 is {digest} instead of {expected}")
+    return repository(p), file, digest
 
 
 def text(rows):
@@ -53,20 +89,27 @@ def text(rows):
     return "".join(f"| {' | '.join(line)} |\n" for line in lines)
 
 
-def write(projects, out):
+def write(rows, out):
     """write the list next to the pictures"""
     path = Path(out) / LIST
-    path.write_text(text([row(p, out) for p in projects]), "utf-8")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text(rows), "utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise LookError(f"{path}: cannot write the list: {exc}") from exc
     return path
 
 
-def check(projects, out):
+def check(rows, out):
     """the list on disk names every project once and every hash fits its file"""
     path = Path(out) / LIST
     if not path.is_file():
         raise LookError(f"{path}: missing, run the share command first")
-    found = path.read_text("utf-8").splitlines()
-    wanted = text([row(p, out) for p in projects]).splitlines()
+    try:
+        found = path.read_text("utf-8").splitlines()
+    except (OSError, UnicodeError) as exc:
+        raise LookError(f"{path}: cannot read the list: {exc}") from exc
+    wanted = text(rows).splitlines()
     wrong = [line for line in found if line not in wanted] + [line for line in wanted if line not in found]
     if wrong or len(found) != len(wanted):
         raise LookError(f"{path}: does not fit the pictures: {wrong[:2] or 'a row is there twice'}")

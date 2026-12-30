@@ -7,6 +7,7 @@
 import contextlib
 import copy
 import datetime
+import hashlib
 import io
 import math
 import os
@@ -514,14 +515,119 @@ class Build(unittest.TestCase):
 class Share(unittest.TestCase):
     """the list for the upload of share pictures"""
 
+    replacement = "art that lusoris/SnatchArr supplies"
+
     def setUp(self):
-        """two projects with a plain picture of the right size"""
+        """two built pictures and a plain picture outside the build"""
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.out = Path(tmp.name)
+        self.out = Path(tmp.name) / "pictures"
+        self.out.mkdir()
+        self.art = Path(tmp.name) / ("own=art.png" if os.name == "nt" else "own:art=1.png")
+        Image.new("RGB", (1280, 640), "white").save(self.art)
         for name in ("vidiko", "goenvoy"):
             (self.out / name).mkdir()
             Image.new("RGB", (1280, 640)).save(self.out / name / "github-social.png")
+
+    def digest(self, path):
+        """the hash the project gives the kit"""
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    def refused(self, reason, *names):
+        """both commands name the fault before they write or compare rows"""
+        for command in ("share", "share-check"):
+            with self.subTest(command=command), self.assertRaisesRegex(LookError, reason):
+                kit.share_list(command, self.out, names, places.load_places())
+
+    def test_supplied_picture_stays_in_place(self):
+        """keep the path as given, including a colon, an equals sign and a dot"""
+        file = f"{self.art.parent}/./{self.art.name}"
+        digest = self.digest(self.art)
+        names = ("vidiko", f"SnatchArr={digest}:{file}")
+        before = contents(self.out)
+        self.assertEqual(self.run_kit("share", *names), 0)
+        self.assertEqual(self.run_kit("share-check", *names), 0)
+        after = contents(self.out)
+        self.assertIn(f"| lusoris/SnatchArr | {file} | {digest} |", after.pop("share.md").decode())
+        self.assertEqual(before, after)
+        self.assertEqual(self.digest(self.art), digest)
+        Image.new("RGB", (1280, 640), "red").save(self.art)
+        self.refused("SHA-256", *names)
+
+    def test_only_replaced_pictures_need_a_render(self):
+        """any project may supply a picture, even without the renderer"""
+        with mock.patch.object(kit, "RENDERER", "no-such-renderer"):
+            for kind in ("JPEG", "GIF", "PNG"):
+                with self.subTest(kind=kind):
+                    Image.new("RGB", (1280, 640)).save(self.art, kind)
+                    name = f"goenvoy={self.digest(self.art)}:{self.art}"
+                    self.assertEqual(self.run_kit("share", name), 0)
+                    self.assertIn(str(self.art), (self.out / "share.md").read_text("utf-8"))
+
+    def test_built_crane_is_refused(self):
+        """even when the kit drew the old picture, ask for the new one"""
+        path = self.out / "SnatchArr" / "github-social.png"
+        path.parent.mkdir()
+        path.write_bytes(kit.render(shapes.draw(kit.load_project("SnatchArr"), share.FILE).svg))
+        self.refused(f"SnatchArr.*{self.replacement}.*PROJECT=SHA256:PATH", "SnatchArr")
+
+    def test_supplied_crane_is_refused(self):
+        """the right hash cannot bring back the crane, even with a new encoding"""
+        crane = kit.render(shapes.draw(kit.load_project("SnatchArr"), share.FILE).svg)
+        self.art.write_bytes(crane)
+        with Image.open(io.BytesIO(crane)) as original:
+            for kind in ("original", "PNG", "JPEG"):
+                with self.subTest(kind=kind):
+                    if kind != "original":
+                        original.convert("RGB").save(self.art, kind, quality=80)
+                        self.assertNotEqual(crane, self.art.read_bytes())
+                    self.refused("SnatchArr.*replaced", f"SnatchArr={self.digest(self.art)}:{self.art}")
+
+    def test_different_picture_is_accepted(self):
+        """a second scene drawn by the kit is far enough from the crane"""
+        self.art.write_bytes(kit.render(shapes.draw(kit.load_project("goenvoy"), share.FILE).svg))
+        self.assertEqual(self.run_kit("share", f"SnatchArr={self.digest(self.art)}:{self.art}"), 0)
+
+    def test_bad_supplied_file_is_refused(self):
+        """check the hash, file type, size and weight of the file itself"""
+        self.refused("SHA-256", f"goenvoy={'0' * 64}:{self.art}")
+        self.refused("missing", f"goenvoy={'0' * 64}:{self.art}.missing")
+        self.art.write_bytes(self.art.read_bytes()[:100])
+        self.refused("PNG, JPEG or GIF", f"goenvoy={self.digest(self.art)}:{self.art}")
+        for kind, size, reason in (("PNG", (1279, 640), "instead of"), ("PPM", (1280, 640), "PNG, JPEG or GIF")):
+            with self.subTest(kind=kind):
+                Image.new("1", size).save(self.art, kind)
+                self.refused(reason, f"goenvoy={self.digest(self.art)}:{self.art}")
+        Image.new("RGB", (1280, 640)).save(self.art)
+        limit = next(p.limit for p in places.load_places() if p.file == share.FILE)
+        self.art.write_bytes(self.art.read_bytes().ljust(limit, b"\0"))
+        self.refused("limit", f"goenvoy={self.digest(self.art)}:{self.art}")
+
+    def test_malformed_supply_is_refused(self):
+        """only a full lower-case hash and one table cell for the path"""
+        digest = "a" * 64
+        for value in ("", "path", digest, digest + ":", digest[:-1] + ":a", digest.upper() + ":a", "g" * 64 + ":a"):
+            with self.subTest(value=value):
+                self.refused("PROJECT=SHA256:PATH", f"goenvoy={value}")
+        self.refused("PROJECT=SHA256:PATH", f"={digest}:a")
+        for mark in ("|", "\n", "\r", "\u2028"):
+            with self.subTest(mark=mark):
+                self.refused("PROJECT=SHA256:PATH", f"goenvoy={digest}:a{mark}b")
+
+    def test_default_list_names_what_it_left_out(self):
+        """leave out the crane and keep the companion plugin"""
+        plugin = self.out / "plugin-snatcharr"
+        plugin.mkdir()
+        Image.new("RGB", (1280, 640)).save(plugin / "github-social.png")
+        with mock.patch.object(kit, "PROJECTS", ("SnatchArr", "plugin-snatcharr")):
+            for command in ("share", "share-check"):
+                with self.subTest(command=command), contextlib.redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(kit.main([command, str(self.out)]), 0)
+                    self.assertIn("SnatchArr: left out", output.getvalue())
+                    self.assertIn(self.replacement, output.getvalue())
+                    table = (self.out / "share.md").read_text("utf-8")
+                    self.assertNotIn("SnatchArr", table)
+                    self.assertIn("plugin-snatcharr", table)
 
     def run_kit(self, command, *names):
         """exit code of one command on the two projects"""
@@ -558,6 +664,10 @@ class Share(unittest.TestCase):
         self.assertFalse((self.out / "share.md").exists())
         self.run_kit("share", "vidiko")
         self.assertEqual(self.run_kit("share-check", "vidiko", "vidiko"), 1)
+        supplied = f"vidiko={self.digest(self.art)}:{self.art}"
+        self.refused("twice", "vidiko", supplied)
+        self.refused("twice", supplied, "vidiko")
+        self.refused("twice", supplied, f"vidiko={'0' * 64}:{self.art}")
 
     def test_wrong_size_and_missing_picture_are_refused(self):
         """nothing gets on the list that GitHub would not take"""
