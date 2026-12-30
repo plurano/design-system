@@ -6,8 +6,11 @@
 
 kit.py build OUT [PROJECT ...]   write every shape and sign, the guides and a contact sheet; default: all projects
 kit.py table                     write docs/brand/places.md from places.toml
-kit.py share OUT [PROJECT ...]   list repository, file and SHA-256 of the built share pictures in OUT/share.md
-kit.py share-check OUT [PROJECT ...]   read that list back against the files
+kit.py share OUT [PROJECT | PROJECT=SHA256:PATH ...]   list repository, file and SHA-256 in OUT/share.md
+kit.py share-check OUT [PROJECT | PROJECT=SHA256:PATH ...]   read that list back against the files
+
+Give 64 lower-case hex digits for a supplied picture. Both commands read it in place.
+Without names, both skip projects that replaced the kit's picture and say why.
 """
 
 import importlib
@@ -135,14 +138,27 @@ def check_text_clear(p, name, ground=None):
         raise LookError(f"{p.name}/{name}: {share_hidden:.2%} of the ground under the text is as dark as the text")
 
 
-def check_file(place, path):
-    """Size and bytes of the finished file, read back from disk."""
-    with Image.open(path) as back:
-        if back.size != tuple(place.size):
-            raise LookError(f"{path}: {back.size} instead of {place.size}")
-    used = path.stat().st_size
-    if place.limit and used >= place.limit:
-        raise LookError(f"{path}: {used} bytes, limit {place.limit}")
+def check_file(place, path, formats=None):
+    """Read the picture once so the size, weight and hash refer to the same bytes."""
+    if not path.is_file():
+        raise LookError(f"{path}: missing picture")
+    try:
+        with path.open("rb") as source:
+            data = source.read(place.limit or -1)
+        if place.limit and len(data) >= place.limit:
+            raise LookError(f"{path}: picture reaches the limit of {place.limit} bytes")
+        with Image.open(io.BytesIO(data), formats=formats) as back:
+            if back.size != tuple(place.size):
+                raise LookError(f"{path}: {back.size} instead of {place.size}")
+            if formats:
+                share.check_still(path, back)
+                back.load()  # a broken picture can still have a header of the right size
+    except LookError:
+        raise
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as exc:
+        kind = "PNG, JPEG or GIF" if formats else "picture"
+        raise LookError(f"{path}: cannot read as a {kind}: {exc}") from exc
+    return data
 
 
 def check_filled(path):
@@ -201,18 +217,37 @@ def build(name, out, table):
     return len(text) + len(signs)
 
 
+def share_row(p, out, place, digest, file):
+    """use the supplied picture in place, or the built one if the project still uses it"""
+    if file:
+        path = Path(file)
+    else:
+        if p.replaced:
+            raise LookError(f"{p.name}: picture replaced by {p.replaced}, use {share.FORM}")
+        file = f"{p.name}/{share.FILE}.png"
+        path = Path(out) / file
+        if not path.is_file():
+            raise LookError(f"{path}: missing, build {p.name} first")
+    data = check_file(place, path, ("PNG", "JPEG", "GIF"))
+    row = share.row(p, file, data, digest)
+    if p.replaced:
+        share.check_replaced(p, data, render(shapes.draw(p, share.FILE).svg))
+    return row
+
+
 def share_list(command, out, names, table):
-    """write the list of share pictures or read it back; every picture has the size and weight GitHub takes"""
-    if len(set(names)) != len(names):
-        raise LookError("a project is named twice")
+    """write the list or read it back, naming each project left out of the default list"""
     place = next(p for p in table if p.file == share.FILE)
-    projects = [load_project(name) for name in names]
-    for p in projects:
-        share.row(p, out)
-        check_file(place, Path(out) / p.name / f"{share.FILE}.png")
+    rows = []
+    for name, (digest, file) in share.requests(names or PROJECTS).items():
+        p = load_project(name)
+        if not names and p.replaced:
+            print(f"{name}: left out, picture replaced by {p.replaced}")
+            continue
+        rows.append(share_row(p, out, place, digest, file))
     if command == "share":
-        return f"wrote {share.write(projects, out)}"
-    return f"{share.check(projects, out)} share pictures fit the list"
+        return f"wrote {share.write(rows, out)}"
+    return f"{share.check(rows, out)} share pictures fit the list"
 
 
 def main(argv):
@@ -223,7 +258,7 @@ def main(argv):
             for name in argv[2:] or PROJECTS:
                 print(f"{name}: {build(name, argv[1], table)} pictures, sheet: {Path(argv[1]) / name / 'sheet.png'}")
         elif argv[:1] in (["share"], ["share-check"]) and len(argv) > 1:
-            print(share_list(argv[0], argv[1], argv[2:] or PROJECTS, places.load_places()))
+            print(share_list(argv[0], argv[1], argv[2:], places.load_places()))
         elif argv == ["table"]:
             places.PAGE.write_text(places.page_text(places.load_places()), "utf-8")
             print(f"wrote {places.PAGE}")
