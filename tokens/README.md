@@ -70,7 +70,7 @@ const dark = resolver.apply({ mode: "dark" });
 
 ## Build and test
 
-From the repository root, `make test-tokens` installs, lints and tests. To run the steps one by one, work inside `tokens/` with Node.js and `pnpm@12.14.0`:
+From the repository root, `make test-tokens` installs, lints and tests. To run the steps one by one, work inside `tokens/` with Node.js and the pnpm version named in `package.json`:
 
 ```bash
 pnpm install --frozen-lockfile
@@ -86,6 +86,20 @@ node --test test/equivalence.test.mjs
 node --test test/reproducibility.test.mjs
 node --test test/contrast.test.mjs
 ```
+
+## Drift check
+
+Some projects still keep their own copy of a theme. In a checkout of this repository, `pnpm run drift` in `tokens/` fetches the newest version of each copy and names every token that differs from the package: another value, missing, extra or, in CSS, declared in another order. The known accessibility corrections are listed apart, either as still open or as taken over by the project. The files are read as text and never run.
+
+The check reads the token objects of the TypeScript files and the custom properties of the CSS files. It does not read the functions that turn the objects into CSS, the `presets` list, the product name of a palette, or files that a stylesheet imports. A use of a token object that the check does not know, such as an assignment to it, gives exit code 2, even when it is harmless.
+
+A change made through the `presets` list or through any other name for the object is not seen. Neither is a new preset whose constant is not exported directly, or has neither a name that starts with `preset` nor a plain annotation with one of the token types. In CSS the check finds a changed token everywhere, but a new property only in a block the theme already has, with the same selector and media query.
+
+- Exit code 0: no drift.
+- Exit code 1: drift.
+- Exit code 2: a file could not be fetched or understood, and the other files are still checked; or the check itself could not start.
+
+`pnpm run drift --from DIR` reads `DIR/<owner>/<repository>/<path>` in place of the network. The list `COPIES` in `drift/check.mjs` names the themes that are checked. When a project reads its tokens from the package, take its theme off that list. The workflow `Token drift` runs the check every Monday and on request.
 
 ## Sources
 
