@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/assets/lineamentum-readme-banner.svg" alt="A windmill that grinds colours, next to a printing block with the letter a and four open paint tins" width="100%" />
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/assets/readme-phone.png">
+    <img src="docs/assets/readme.png" alt="A windmill that grinds colours, next to a printing block with the letter a and four open paint tins" width="100%">
+  </picture>
 </p>
 
 # Lineamentum
@@ -24,7 +27,7 @@ uv run tools/look/kit.py build pictures vmafx
 
 The last line you see is `vmafx: 45 pictures, sheet: pictures/vmafx/sheet.png`. Open that file: it shows the pictures of one project, vmafx, as they look on a README page, in a chat, on a profile and in a post. The pictures themselves lie next to it, as SVG and as PNG.
 
-The picture at the top of this page comes from the same command, with `lineamentum` in place of `vmafx`. It is `pictures/lineamentum/readme.svg`, kept in the repository as `docs/assets/lineamentum-readme-banner.svg`:
+The picture at the top of this page comes from the same command, with `lineamentum` in place of `vmafx`. It is `pictures/lineamentum/readme.png`, and on a narrow screen `readme-phone.png` from the same folder; copies of both are kept in `docs/assets/`:
 
 ```mermaid
 flowchart LR

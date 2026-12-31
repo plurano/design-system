@@ -295,7 +295,7 @@ class Build(unittest.TestCase):
     """the command as a whole"""
 
     def test_banner_of_this_repository_is_the_built_one(self):
-        """the picture in README.md is the file that the command writes; a change of the kit renews it"""
+        """docs/assets/readme.png shows this drawing; when it changes, renew the PNG files too"""
         banner = places.HERE.parents[1] / "docs" / "assets" / "lineamentum-readme-banner.svg"
         drawn = shapes.draw(kit.load_project("lineamentum"), "readme").svg
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(kit, "render", return_value=b""):
