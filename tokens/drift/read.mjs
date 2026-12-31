@@ -56,8 +56,19 @@ function findConst(text, file, name) {
   return { lines, start };
 }
 
+/** Throws when a template string names a token object: it can hold code, and blankComments hides it. */
+function assertPlainTemplates(text, file, usedIn) {
+  for (const { 0: found, index } of text.matchAll(LEXEMES)) {
+    if (!found.startsWith('`') || usedIn(found) === undefined) continue;
+    const line = text.slice(0, index).split('\n').length;
+    throw new Error(`${file}: const ${usedIn(found)}, line ${line}: unknown use in a template string`);
+  }
+}
+
 /** Throws when a token object is used in a way that could change it, or when the file exports one more. */
 function assertOnlyConsts(text, file, names) {
+  const usedIn = (part) => names.find((name) => new RegExp(`(?<![A-Za-z0-9_$])${name}(?![A-Za-z0-9_$])`).test(part));
+  assertPlainTemplates(text, file, usedIn);
   const code = blankComments(text);
   for (const match of code.matchAll(TOKEN_CONST)) {
     const name = match[1] ?? match[2];
@@ -65,7 +76,7 @@ function assertOnlyConsts(text, file, names) {
   }
   for (const [i, raw] of code.split('\n').entries()) {
     const line = raw.trim();
-    const used = names.find((name) => new RegExp(`(?<![A-Za-z0-9_$])${name}(?![A-Za-z0-9_$])`).test(line));
+    const used = usedIn(line);
     if (used === undefined || PLAIN_USE.test(line)) continue;
     // readTsConst has already accepted the one declaration of this name.
     if (new RegExp(`^export const ${used}(?![A-Za-z0-9_$])`).test(line)) continue;
@@ -78,6 +89,7 @@ export function readTsConst(text, file, name) {
   const { lines, start } = findConst(text, file, name);
   const top = Object.create(null);
   let target = top;
+  let commaMissing = false;
   for (let i = start; i < lines.length; i++) {
     const line = lines[i].trim();
     const fail = (why) => new Error(`${file}: const ${name}, line ${i + 1}: ${why}`);
@@ -85,11 +97,14 @@ export function readTsConst(text, file, name) {
     if (target === top && line === '};') return top;
     if (target !== top && (line === '}' || line === '},')) {
       target = top;
+      commaMissing = line === '}';
       continue;
     }
     const entry = line.match(ENTRY);
     if (entry === null) throw fail(`unreadable form ${JSON.stringify(line.slice(0, 80))}`);
     const [, key, string, number, boolean, brace, comma] = entry;
+    if (commaMissing) throw fail('the entry before has no comma');
+    commaMissing = brace === undefined && comma === '';
     if (Object.hasOwn(target, key)) throw fail(`key "${key}" is doubled`);
     if (brace !== undefined) {
       if (target !== top || comma !== '') throw fail('unreadable nested object');
@@ -185,6 +200,12 @@ function plainName(prop) {
   });
 }
 
+/** Says whether only spaces, semicolons and comments surround the name; postcss drops a `*` before it, browsers do not. */
+function isPlainDecl({ raws }) {
+  const between = raws.between.replace(/\/\*[\s\S]*?\*\//g, '');
+  return /^[ \t\r\n\f;]*$/.test(raws.before) && /^[ \t\r\n\f]*:[ \t\r\n\f]*$/.test(between);
+}
+
 /** Throws on an `@property` rule that gives an owned property another start value. */
 function assertNoPropertyRule(root, file, owned) {
   root.walkAtRules(/^property$/i, (rule) => {
@@ -211,6 +232,7 @@ export function readCss(text, file, expected) {
     const key = blockKey(decl);
     if (!owned.has(prop) && !Object.hasOwn(expected, key)) return;
     const where = `${file}: line ${decl.source.start.line}: "${prop}" in "${key}"`;
+    if (!isPlainDecl(decl)) throw new Error(`${where} has an unreadable form`);
     if (decl.important) throw new Error(`${where} is !important`);
     blocks[key] ??= Object.create(null);
     if (Object.hasOwn(blocks[key], prop)) throw new Error(`${where} is declared twice`);

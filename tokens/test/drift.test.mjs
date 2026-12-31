@@ -306,6 +306,12 @@ const REFUSED = [
     swap('desktop: presetDesktop,', "desktop: { ...presetDesktop, radius: '2rem' },"),
     'const presetDesktop, line',
   ],
+  ['neutral', append("const s = `${Object.assign(lightTokens, { card: 'x' })}`;"), 'unknown use in a template string'],
+  ['neutral', append("const s = `${f(`a`, (lightTokens.card = 'x'), `b`)}`;"), 'unknown use in a template string'],
+  ['neutral', swap("card: 'oklch(1 0 0)',", "card: 'oklch(1 0 0)'"), 'the entry before has no comma'],
+  ['violet-amber', swap('\t},\n\tdark', '\t}\n\tdark'), 'the entry before has no comma'],
+  ['editorial', swap('--ink:', '*--ink:'), '"--ink" in ":root" has an unreadable form'],
+  ['editorial', swap('--ink:', '--ink *:'), '"--ink" in ":root" has an unreadable form'],
   ['editorial', append(`/*${'x'.repeat(1024 * 1024)}*/`), 'is larger than 1048576 bytes'],
 ];
 
@@ -315,10 +321,19 @@ for (const [i, [name, edit, message]] of REFUSED.entries()) {
   });
 }
 
-test('a const inside a template string is text, and plain uses are read', (t) => {
+test('plain uses and template strings without a token name are read', (t) => {
   const edit = (text) =>
-    `${text}const s = \`\nexport const lightTokens = {\n\`;\n\tconst light = options.light ?? lightTokens;\n`;
+    `${text}const s = \`\nexport const other = {\n\`;\n\tconst light = options.light ?? lightTokens;\n`;
   expectRun(check(t, { neutral: edit }), 0);
+});
+
+test('the last entry of an object needs no comma', (t) => {
+  const edit = (text) => text.replaceAll(/,(\n\t*\})/g, '$1');
+  expectRun(check(t, { neutral: edit, 'violet-amber': edit }), 0);
+});
+
+test('spaces, comments and semicolons around a CSS name are read', (t) => {
+  expectRun(check(t, { editorial: swap('--ink: #17231b', ';/* a */ --ink /* b */ : /* c */ #17231b') }), 0);
 });
 
 const UNREADABLE = [
