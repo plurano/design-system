@@ -16,8 +16,13 @@ const ENTRY = /^([A-Za-z_$][A-Za-z0-9_$]*):\s*(?:'([^'\\]*)'|(-?[0-9]+(?:\.[0-9]
 // The ways the projects use a token object after its declaration. Any other use
 // could change a value, for example an assignment to a member or a spread.
 const PLAIN_USE = /^(?:const [a-z]+ = options\.[a-z]+ \?\? [A-Za-z0-9]+;|(?:[a-z]+|'[a-z0-9]+'): [A-Za-z0-9]+,)$/;
-const TOKEN_CONST =
-  /\bexport\s+const\s+(?:(preset(?!s\b)[A-Za-z0-9_$]*)|([A-Za-z0-9_$]+)\s*:\s*(?:SemanticTokens|PaletteTokens|PalettePreset|InterfacePreset)\b)/g;
+// What may stand between two words: spaces and comments. Each comment matches in one way only,
+// so a long run of comments cannot make the search slow.
+const GAP = String.raw`(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/|\/\/[^\n\r\u2028\u2029]*[\n\r\u2028\u2029])`;
+const TOKEN_CONST = new RegExp(
+  String.raw`\bexport${GAP}+const${GAP}+(?:(preset(?!s\b)[A-Za-z0-9_$]*)|([A-Za-z0-9_$]+)${GAP}*:${GAP}*(?:SemanticTokens|PaletteTokens|PalettePreset|InterfacePreset)\b)`,
+  'g',
+);
 
 const INTERFACE_CONSTS = ['presetDesktop', 'preset10Foot', 'presetHandheld', 'presetDashboard'];
 const INTERFACE_FIELDS = {
