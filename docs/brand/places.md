@@ -66,7 +66,7 @@ Boxes are given as width x height at x,y, in pixels from the upper left corner. 
 | Web: Favicon | `mark/favicon-96.png` | 96x96 | 96x96 at 0,0 | none | none | none named |
 | Web: Installed app icon | `mark/app-icon-512.png` | 512x512 | 288x288 at 112,112 | none | maskable | none named |
 | Web: Site hero | `site-hero.png` | 1440x560 | 1360x480 at 40,40 | none | none | 300,000 bytes |
-| GitHub: README header on a phone | `readme-phone.png` | 360x148 | 344x132 at 8,8 | none | none | none named |
+| GitHub: README header on a phone | `readme-phone.png` | 360x192 | 344x176 at 8,8 | none | none | none named |
 | LinkedIn: Link post | `linkedin-post.png` | 1200x627 | 1120x547 at 40,40 | none | none | none named |
 | Social feeds: Tall post | `post-tall.png` | 1080x1350 | 1000x1080 at 40,135 | none | none | 2,000,000 bytes |
 | Instagram and Facebook: Story | `story.png` | 1080x1920 | 952x979 at 64,269 | 1080x269 at 0,0<br>1080x672 at 0,1248 | none | none named |

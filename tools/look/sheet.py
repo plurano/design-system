@@ -87,8 +87,8 @@ def readme(s, y, p, theme):
     s.box(1000, y + 40, 400, 440, c["bg"], 28, c["line"])
     s.label(1000, y + 12, "phone, 360 px", c["label"])
     s.put("readme-phone", 1020, y + 72)
-    s.text(1020, y + 236, p.tag, 15, c["ink"])
-    s.lines(1020, y + 276, (340, 300, 320, 180), c["soft"])
+    s.text(1020, y + 280, p.tag, 15, c["ink"])
+    s.lines(1020, y + 320, (340, 300, 320, 180), c["soft"])
     x = 1450
     s.label(x, y + 12, "profile picture, tab", c["label"])
     s.put("mark/128-round", x, y + 48)

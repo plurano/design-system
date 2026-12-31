@@ -34,6 +34,11 @@ QUICK = os.environ.get("LOOK_QUICK", "") == "1"
 slow = unittest.skipIf(QUICK, "takes seconds, goes through many projects or shapes: make test-pictures")
 asks = unittest.skipIf(QUICK, "asks GitHub: make test-pictures")
 
+ASSETS = places.HERE.parents[1] / "docs" / "assets"
+README_PICTURES = ("readme", "readme-phone")
+EDGE = 32  # difference of one colour channel that a smoothed edge may have
+STALE = 0.001  # share of the pixels that may differ by more
+
 # Kits drawn before the rule that the far background stays below the text, with the most cells it may rise into the
 # text until they are repaired. A repaired kit leaves the list and a limit may not be wider than the kit needs; after
 # the last day (ten days, category C) all fail.
@@ -118,6 +123,30 @@ def ink(path):
     pen = BoundsPen(None)
     parse_path(path, pen)
     return pen.bounds
+
+
+def phone_names(p):
+    """width of the name in the phone picture, and in the desktop picture scaled to the same width"""
+    phone, desktop = shapes.SHAPES["readme-phone"], shapes.SHAPES["readme"]
+    boxes = [ink(shapes.title(p, shape)[0]) for shape in (phone, desktop)]
+    small, large = (right - left for left, _, right, _ in boxes)
+    return small, large * phone.w / desktop.w
+
+
+def check_fresh(name, data):
+    """Refuse a README picture of this repository that is not the one the kit draws. Another release of the renderer
+    may smooth an edge differently, so a few pixels may differ."""
+    drawn = Image.open(io.BytesIO(kit.render(shapes.draw(kit.load_project("lineamentum"), name).svg))).convert("RGBA")
+    kept = Image.open(io.BytesIO(data)).convert("RGBA")
+    if kept.size != drawn.size:
+        raise LookError(f"{name}: {kept.size} instead of {drawn.size}")
+    bands = ImageChops.difference(kept, drawn).split()
+    worst = bands[0]
+    for band in bands[1:]:
+        worst = ImageChops.lighter(worst, band)
+    wrong = sum(worst.histogram()[EDGE + 1 :]) / (worst.width * worst.height)
+    if wrong > STALE:
+        raise LookError(f"{name}: {wrong:.2%} of the picture is out of date, build it again")
 
 
 def contents(folder):
@@ -295,12 +324,35 @@ class Build(unittest.TestCase):
     """the command as a whole"""
 
     def test_banner_of_this_repository_is_the_built_one(self):
-        """docs/assets/readme.png shows this drawing; when it changes, renew the PNG files too"""
-        banner = places.HERE.parents[1] / "docs" / "assets" / "lineamentum-readme-banner.svg"
+        """the SVG of the README header is the file that the command writes; a change of the kit renews it"""
+        banner = ASSETS / "lineamentum-readme-banner.svg"
         drawn = shapes.draw(kit.load_project("lineamentum"), "readme").svg
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(kit, "render", return_value=b""):
             kit.write(Path(folder) / "readme", drawn)
             self.assertEqual(banner.read_bytes(), (Path(folder) / "readme.svg").read_bytes())
+
+    def test_pictures_of_this_repository_are_the_built_ones(self):
+        """readme.png and readme-phone.png in docs/assets show what the kit draws today"""
+        for name in README_PICTURES:
+            with self.subTest(name=name):
+                check_fresh(name, (ASSETS / f"{name}.png").read_bytes())
+
+    def test_stale_picture_is_refused(self):
+        """a picture of another size, and one that differs by the name alone, are out of date"""
+        p = kit.load_project("lineamentum")
+        for name, other in (("readme", "readme-phone"), ("readme-phone", "readme")):
+            with self.subTest(name=name):
+                with self.assertRaisesRegex(LookError, "instead of"):
+                    check_fresh(name, (ASSETS / f"{other}.png").read_bytes())
+                with self.assertRaisesRegex(LookError, "out of date"):
+                    check_fresh(name, kit.render(shapes.draw(p, name, text=False).svg))
+
+    def test_name_is_larger_on_the_phone(self):
+        """at the width of a phone the name is wider in the phone picture than in the scaled desktop picture"""
+        for name in kit.PROJECTS:
+            with self.subTest(name=name):
+                phone, desktop = phone_names(kit.load_project(name))
+                self.assertGreater(phone, desktop)
 
     @slow
     def test_build_checks_the_colours_of_every_shape(self):
