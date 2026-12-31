@@ -1,4 +1,4 @@
-# Lefthook Configuration (Go, Rust & HISS Governance)
+# Lefthook Configuration (Go & HISS Governance)
 # Go jobs are always present so later tracked modules need no re-adoption;
 # Rust follows the detected languages.
 # Governance commands fail closed: a failing or missing praetorctl blocks the
@@ -31,21 +31,16 @@ pre-commit:
     govet:
       glob: "*.go"
       run: sh .config/lefthook/engine.sh go vet
-    rustfmt:
-      glob: "*.rs"
-      run: >-
-        if [ -f Cargo.toml ]; then cargo fmt --all --check; else echo no
-        Cargo.toml at the repository root, skipping cargo fmt >&2; fi
-    clippy:
-      glob: "*.rs"
-      run: >-
-        if [ -f Cargo.toml ]; then cargo clippy --workspace --all-targets -- -D
-        warnings; else echo no Cargo.toml at the repository root, skipping cargo
-        clippy >&2; fi
     context-check:
       run: sh .config/lefthook/engine.sh compile-context --verify
     hiss-audit:
       run: sh .config/lefthook/engine.sh audit --offline
+
+commit-msg:
+  jobs:
+    - name: message-policy
+      script: praetor-message.sh
+      runner: sh
 
 post-commit:
   commands:

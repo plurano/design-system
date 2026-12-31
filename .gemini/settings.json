@@ -21,6 +21,37 @@
           }
         ]
       }
+    ],
+    "PreCompress": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "praetorctl hook gemini pre-compact",
+            "timeout": 25000
+          }
+        ]
+      }
+    ],
+    "BeforeAgent": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "praetorctl hook gemini compact-restore",
+            "timeout": 20000
+          }
+        ]
+      }
     ]
+  },
+  "mcpServers": {
+    "asdecided": {
+      "args": [
+        "decisions",
+        "serve"
+      ],
+      "command": "praetorctl"
+    }
   }
 }
