@@ -56,30 +56,26 @@ function findConst(text, file, name) {
   return { lines, start };
 }
 
-/** Throws when a template string names a token object: it can hold code, and blankComments hides it. */
-function assertPlainTemplates(text, file, usedIn) {
-  for (const { 0: found, index } of text.matchAll(LEXEMES)) {
-    if (!found.startsWith('`') || usedIn(found) === undefined) continue;
-    const line = text.slice(0, index).split('\n').length;
-    throw new Error(`${file}: const ${usedIn(found)}, line ${line}: unknown use in a template string`);
-  }
-}
-
-/** Throws when a token object is used in a way that could change it, or when the file exports one more. */
+/**
+ * Throws when a token object is used in a way that could change it, or when the file exports one more.
+ * Reads the raw text, comments and strings included: code that blankComments takes for a comment,
+ * for example after the regular expression `/[/*]/`, cannot hide a use here.
+ */
 function assertOnlyConsts(text, file, names) {
-  const usedIn = (part) => names.find((name) => new RegExp(`(?<![A-Za-z0-9_$])${name}(?![A-Za-z0-9_$])`).test(part));
-  assertPlainTemplates(text, file, usedIn);
-  const code = blankComments(text);
-  for (const match of code.matchAll(TOKEN_CONST)) {
+  for (const match of text.matchAll(TOKEN_CONST)) {
     const name = match[1] ?? match[2];
     if (!names.includes(name)) throw new Error(`${file}: const ${name} is not known to the check`);
   }
-  for (const [i, raw] of code.split('\n').entries()) {
+  const declared = new Set();
+  for (const [i, raw] of text.split('\n').entries()) {
     const line = raw.trim();
-    const used = usedIn(line);
+    const used = names.find((name) => new RegExp(`(?<![A-Za-z0-9_$])${name}(?![A-Za-z0-9_$])`).test(line));
     if (used === undefined || PLAIN_USE.test(line)) continue;
-    // readTsConst has already accepted the one declaration of this name.
-    if (new RegExp(`^export const ${used}(?![A-Za-z0-9_$])`).test(line)) continue;
+    // readTsConst has already accepted one declaration of this name.
+    if (!declared.has(used) && new RegExp(`^export const ${used}(?![A-Za-z0-9_$])`).test(line)) {
+      declared.add(used);
+      continue;
+    }
     throw new Error(`${file}: const ${used}, line ${i + 1}: unknown use ${JSON.stringify(line.slice(0, 80))}`);
   }
 }
