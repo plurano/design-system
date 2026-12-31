@@ -29,7 +29,7 @@ class Shape:
 
 SHAPES = {
     "readme": Shape(830, 296, 4, 80, 62, (32, 122, 368, 112), 26, rim=True),
-    "readme-phone": Shape(360, 148, 2, 52, 62, (12, 60, 132, 52), 0, rim=True),
+    "readme-phone": Shape(360, 192, 2, 56, 86, (12, 48, 166, 50), 0, rim=True),
     "github-social": Shape(1280, 640, 6, 86, 80, (56, 300, 440, 170), 34),
     "link-preview": Shape(1200, 630, 6, 74, 78, (48, 296, 384, 150), 30),
     "linkedin-post": Shape(1200, 627, 6, 74, 78, (48, 296, 384, 150), 30),
