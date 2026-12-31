@@ -53,3 +53,6 @@ exceptions:
     entered: "2026-10-23"
     reason: "category A, 90-day interval: adoption scaffolds no CI job for trivy declared by facet \"security:high\"; run it in a workflow, or remove this entry"
     expires: "2027-01-21"
+release:
+  e2e:
+    since: c085177f9275704ff5f74dae17b5b71e5e2341bc
