@@ -247,27 +247,6 @@ test('selectors named like object members are read', (t) => {
   }
 });
 
-test('escaped names and @property rules cannot hide an owned property', (t) => {
-  const add = (css) => check(t, { editorial: (text) => `${text}${css}\n` });
-  expectRun(add('@property --ink { syntax: "*"; inherits: false; }'), 2, 'unsupported "@property --ink"');
-  expectRun(add(':root { --\\69 nk: #000000; }'), 2, '"--ink" in ":root" is declared twice');
-  expectRun(add('.a { --\\69 nk: #000000; }'), 1, 'drift, extra: .a --ink');
-  for (const name of ['--\\69\r\nnk', '--\\69\tnk', '--\\000069nk', '--i\\nk', '\\--ink']) {
-    expectRun(add(`.a { ${name}: #000000; }`), 1, 'drift, extra: .a --ink');
-  }
-  expectRun(add('.a { --\\69\u00a0nk: 1px; --gap-0\\.5: 2px; colo\\110000 : red; }'), 0);
-  expectRun(add('@property --\\69 nk { syntax: "*"; inherits: false; }'), 2, 'unsupported "@property');
-  expectRun(add('@property --gap-0\\.5 { syntax: "*"; inherits: false; }'), 0);
-  expectRun(add('@property --other { syntax: "*"; inherits: false; }'), 0);
-});
-
-test('a line break in a name does not start a line of the report', (t) => {
-  const css = ':root { --q\\a \\3a\\3a error\\3a\\3a forged: 1; }\n';
-  const result = check(t, { editorial: (text) => `${text}${css}` });
-  expectRun(result, 1, 'drift, extra: :root --q\\u{a}::error::forged');
-  assert.doesNotMatch(result.out, /^::/m);
-});
-
 const append = (line) => (text) => `${text}${line}\n`;
 const exchange = (a, b) => (text) => text.replaceAll(new RegExp(`\\b(?:${a}|${b})\\b`, 'g'), (m) => (m === a ? b : a));
 const other = (theme) => `differs from drift/known/${theme}.txt`;
@@ -310,10 +289,22 @@ const REFUSED = [
   // CSS.
   ['editorial', swap('--ink:', '*--ink:'), '"--ink" in ":root" has an unreadable form'],
   ['editorial', swap('--ink:', '--ink *:'), '"--ink" in ":root" has an unreadable form'],
-  ['editorial', append('.a/**/.b { --ink: #000000; }'), 'a comment inside'],
-  ['editorial', append('.a /* x */ .b { --ink: #000000; }'), 'a comment inside'],
-  ['editorial', swap('--ink: #17231b', '--ink: #17231b /* x */'), 'has an unreadable form'],
-  ['concordia', swap('(prefers-reduced-motion: reduce)', '(prefers-reduced-motion:/**/reduce)'), 'a comment inside'],
+  ['editorial', append(':root { --\\69 nk: #000000; }'), 'unsupported CSS text "\\\\69 nk'],
+  ['editorial', append('@propert\\y --ink { syntax: "*"; inherits: false; }'), 'unsupported CSS text "\\\\y'],
+  ['editorial', append('.a { content: "\\"; } :root { --ink: #000000; } .b { content: \\""; }'), 'unsupported CSS text'],
+  ['editorial', append('.a { content: "\n:root { --ink: #000000; }\n"; }'), 'unsupported CSS text "\\"'],
+  ['editorial', append('.a { src: url(/*); } :root { --ink: #000000; } /**/'), 'unsupported CSS text "url(/*)'],
+  ['editorial', append('.a { src: URL( a"b ); }'), 'unsupported CSS text "URL( a'],
+  ['editorial', append('/* not closed'), 'unsupported CSS text "/* not closed'],
+  ['editorial', append('.caf\u00e9 { color: red; }'), 'unsupported CSS text "\u00e9'],
+  ['editorial', append(':root\u00a0{ --ink: #000000; }'), 'unsupported CSS text'],
+  ['editorial', append('.a\f{ color: red; }'), 'unsupported CSS text'],
+  ['concordia', swap('reduce) {', 'reduce)\u00a0{'), 'unsupported CSS text'],
+  ['concordia', swap('motion: reduce', 'motion:\u00a0reduce'), 'unsupported CSS text'],
+  ['editorial', append('@property --ink { syntax: "*"; inherits: false; }'), 'unsupported "@property --ink"'],
+  ['editorial', append('@layer a { :root { --ink: #000000; } }'), 'unsupported "@layer a"'],
+  ['editorial', append('--widget, :root { --ink: #000000; }'), 'unsupported "--widget, :root { --ink'],
+  ['editorial', append('--widget:hover, :root { --ink: #000000; }'), 'unsupported "--widget:hover, :root { --ink'],
   ['editorial', append(`/*${'x'.repeat(1024 * 1024)}*/`), 'is larger than 1048576 bytes'],
 ];
 
@@ -332,10 +323,26 @@ test('two interface constants with exchanged contents are refused', (t) => {
   expectRun(check(t, { interface: edit }), 2, 'const presetDesktop: "name" is not "desktop"');
 });
 
-test('another kind of space in a CSS selector or media query is part of a word', (t) => {
-  const edit = swap('(prefers-reduced-motion: reduce)', '(prefers-reduced-motion:\u00a0reduce)');
+test('line breaks and comments in a media query change nothing', (t) => {
+  for (const space of ['\n\t', '\r\n', '/* x */']) {
+    expectRun(check(t, { concordia: swap('motion: reduce', `motion:${space}reduce`) }), 0);
+  }
+});
+
+test('a selector written into the media query is not the selector', (t) => {
+  const edit = swap(/\(prefers-reduced-motion: reduce\) \{\n:root \{([^}]*)\}\n\}/, '(prefers-reduced-motion: reduce) > :root {$1}');
   expectRun(check(t, { concordia: edit }), 1, 'drift, missing: @media (prefers-reduced-motion: reduce) > :root');
-  expectRun(check(t, { concordia: swap('(prefers-reduced-motion: reduce)', '(prefers-reduced-motion:\n\treduce)') }), 0);
+});
+
+test('a comment inside a selector still shows the property', (t) => {
+  for (const selector of ['.a/**/.b', ':/**/root', '.a /* x */ .b']) {
+    expectRun(check(t, { editorial: (text) => `${text}${selector} { --ink: #000000; }\n` }), 1, 'drift, extra: ');
+  }
+});
+
+test('special characters in quotes and comments are read', (t) => {
+  const css = '/* \\ \u2014 " */ .a::after { content: "\u2192 /* { "; color: red; } .b { src: url( "a\u00e9" ); }\n';
+  expectRun(check(t, { editorial: (text) => `${text}${css}` }), 0);
 });
 
 test('the order of different tokens in one block is no drift', (t) => {
@@ -349,7 +356,7 @@ test('the last entry of an object needs no comma', (t) => {
 });
 
 test('spaces, comments and semicolons around a CSS name are read', (t) => {
-  expectRun(check(t, { editorial: swap('--ink: #17231b', ';/* a */ --ink /* b */ : /* c */ #17231b') }), 0);
+  expectRun(check(t, { editorial: swap('--ink: #17231b', ';/* a */ --ink /* b */ : /* c */ #17231b /* d */') }), 0);
 });
 
 const UNREADABLE = [

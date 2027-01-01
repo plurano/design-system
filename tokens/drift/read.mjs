@@ -21,6 +21,13 @@ const ENTRY = new RegExp(
   String.raw`^([A-Za-z_$][A-Za-z0-9_$]*):\s*(?:'([^'\\]*)'|(-?[0-9]+(?:\.[0-9]+)?)|(true|false)|(\{))\s*(,?)\s*${COMMENT}?$`,
 );
 
+// A comment, a quoted string or one plain character; no backslash and no unquoted `url(`.
+const CSS_TEXT =
+  /\/\*[^]*?\*\/|"[^"\\\r\n\f]*"|'[^'\\\r\n\f]*'|(?!\/\*|url\([ \t\r\n]*[^"' \t\r\n])[\t\r\n !#-&(-[\]-~]/giy;
+const PROPERTY = /^--[A-Za-z0-9_-]+$/;
+// The at-rules the files use. Another one can change a token without declaring it, as `@property` does.
+const AT_RULES = new Set(['bottom-center', 'import', 'media', 'page']);
+
 const INTERFACE_NAMES = {
   presetDesktop: 'desktop',
   preset10Foot: '10foot',
@@ -161,51 +168,50 @@ function readInterface(text, file) {
   return { blocks };
 }
 
+/**
+ * Empties the comments of a stylesheet and throws on text the check does not know. Without a backslash,
+ * an unquoted `url(` and special characters outside quotes, postcss and a browser see the same words.
+ */
+function plainCss(text, file) {
+  let end = 0;
+  const plain = text.replace(CSS_TEXT, (part, offset) => {
+    end = offset + part.length;
+    return part.startsWith('/*') ? part.replace(/[^\n]/g, ' ') : part;
+  });
+  if (end !== text.length) {
+    const line = text.slice(0, end).split('\n').length;
+    throw new Error(`${file}: line ${line}: unsupported CSS text ${JSON.stringify(text.slice(end, end + 40))}`);
+  }
+  return plain;
+}
+
+/** Throws on an at-rule or a custom property in a form the check does not know. */
+function assertKnownNode(node, file) {
+  const fail = (what) => new Error(`${file}: line ${node.source.start.line}: unsupported ${JSON.stringify(what)}`);
+  if (node.type === 'atrule' && !AT_RULES.has(node.name)) throw fail(`@${node.name} ${node.params}`);
+  // postcss reads `--a, :root { ... }` as a property, a browser as a rule.
+  if (node.type === 'decl' && node.prop.startsWith('--') && !(PROPERTY.test(node.prop) && !/[{}]/.test(node.value))) {
+    throw fail(node.toString().slice(0, 80));
+  }
+}
+
 /** Names the place of a declaration: its at-rules and selector, outermost first. */
 function blockKey(decl) {
-  const parts = [];
+  // Directly in an at-rule there is no selector, and the key ends in an empty part.
+  const parts = decl.parent.type === 'atrule' ? [''] : [];
   let node = decl.parent;
   for (let depth = 0; node.type !== 'root'; depth++) {
     if (depth === MAX_DEPTH) throw new Error('rules are nested too deeply');
     const label = node.type === 'atrule' ? `@${node.name} ${node.params}`.trim() : node.selector;
-    // postcss drops some comments here and keeps others; browsers end a word at each.
-    if (node.raws.selector || node.raws.params || label.includes('/*')) {
-      throw new Error(`a comment inside "${label}" is not supported`);
-    }
-    // The space characters of CSS only: any other one is part of a word.
-    parts.unshift(label.replace(/[ \t\r\n\f]+/g, ' '));
+    parts.unshift(label.replace(/\s+/g, ' '));
     node = node.parent;
   }
   return parts.join(' > ');
 }
 
-/** Resolves the escapes of a property name, which can spell an owned name in another way. */
-function plainName(prop) {
-  return prop.replace(/\\(?:([0-9a-f]{1,6})(?:\r\n|[ \t\r\n\f])?|([\s\S]))/gi, (_, hex, char) => {
-    if (hex === undefined) return char;
-    const code = Number.parseInt(hex, 16);
-    // CSS reads a number outside Unicode as the replacement character.
-    return String.fromCodePoint(code > 0x10ffff ? 0xfffd : code);
-  });
-}
-
-/**
- * Says whether the value has no comment and only spaces, semicolons and comments surround the name;
- * postcss drops a `*` before the name, browsers do not.
- */
+/** Says whether only spaces and semicolons surround the name; postcss drops a `*` before it, browsers do not. */
 function isPlainDecl({ raws }) {
-  if (raws.value) return false;
-  const between = raws.between.replace(/\/\*[\s\S]*?\*\//g, '');
-  return /^[ \t\r\n\f;]*$/.test(raws.before) && /^[ \t\r\n\f]*:[ \t\r\n\f]*$/.test(between);
-}
-
-/** Throws on an `@property` rule that gives an owned property another start value. */
-function assertNoPropertyRule(root, file, owned) {
-  root.walkAtRules(/^property$/i, (rule) => {
-    const name = plainName(rule.params);
-    if (/^--[A-Za-z0-9_.-]+$/.test(name) && !owned.has(name)) return;
-    throw new Error(`${file}: line ${rule.source.start.line}: unsupported "@property ${rule.params}"`);
-  });
+  return /^[\s;]*$/.test(raws.before) && /^\s*:\s*$/.test(raws.between);
 }
 
 /**
@@ -217,21 +223,19 @@ export function readCss(text, file, expected) {
   const owned = new Set(Object.values(expected).flatMap((block) => Object.keys(block)));
   const blocks = Object.create(null);
   const order = Object.create(null);
-  const root = postcss.parse(text);
-  assertNoPropertyRule(root, file, owned);
-  root.walkDecls((decl) => {
-    const prop = plainName(decl.prop);
-    if (!prop.startsWith('--')) return;
+  const root = postcss.parse(plainCss(text, file));
+  root.walk((node) => assertKnownNode(node, file));
+  root.walkDecls(/^--/, (decl) => {
     const key = blockKey(decl);
-    if (!owned.has(prop) && !Object.hasOwn(expected, key)) return;
-    const where = `${file}: line ${decl.source.start.line}: "${prop}" in "${key}"`;
+    if (!owned.has(decl.prop) && !Object.hasOwn(expected, key)) return;
+    const where = `${file}: line ${decl.source.start.line}: "${decl.prop}" in "${key}"`;
     if (!isPlainDecl(decl)) throw new Error(`${where} has an unreadable form`);
     if (decl.important) throw new Error(`${where} is !important`);
     blocks[key] ??= Object.create(null);
-    if (Object.hasOwn(blocks[key], prop)) throw new Error(`${where} is declared twice`);
-    blocks[key][prop] = decl.value;
-    order[prop] ??= [];
-    order[prop].push(key);
+    if (Object.hasOwn(blocks[key], decl.prop)) throw new Error(`${where} is declared twice`);
+    blocks[key][decl.prop] = decl.value.trim();
+    order[decl.prop] ??= [];
+    order[decl.prop].push(key);
   });
   return { blocks, order };
 }

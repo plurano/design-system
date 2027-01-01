@@ -93,7 +93,7 @@ Some projects still keep their own copy of a theme. In a checkout of this reposi
 
 In the TypeScript files the check reads the entries of the token objects. All other text of those files must equal the known text in `drift/known/`, where a line such as `@@ lightTokens @@` stands for the entries of one object. Any other text, even a new comment, gives exit code 2. Then read the change in the project: if it changes no token and adds none, copy the new text into the file in `drift/known/`; otherwise teach `drift/read.mjs` to read it.
 
-In the CSS files the check reads the custom properties. It finds a changed token everywhere, but a new property only in a block the theme already has, with the same selector and media query. It does not read files that a stylesheet imports. The product name of a palette is not compared.
+In the CSS files the check reads the custom properties. It knows plain CSS with the at-rules the files use today. A backslash, an unquoted `url(`, a special character outside quotes or another at-rule gives exit code 2, because such text can hide a change. It finds a changed token everywhere, but a new property only in a block the theme already has, with the same selector and media query. It does not read files that a stylesheet imports. The product name of a palette is not compared.
 
 - Exit code 0: no drift.
 - Exit code 1: drift.
