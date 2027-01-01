@@ -10,19 +10,19 @@ import { fileURLToPath } from 'node:url';
 import { transform } from 'lightningcss';
 import { normalizeCssValue } from '../test/lib/parse-css.mjs';
 
-// Lightning CSS ends the process on very deep nesting.
-const MAX_DEPTH = 64;
-// CSS text whose brackets open nothing: a comment, an escape, a string and an unquoted `url(...)`.
-const NO_BRACKETS = new RegExp(
-  [
-    String.raw`\/\*[^]*?(?:\*\/|$)`,
-    String.raw`\\[^]`,
-    String.raw`"(?:[^"\\\r\n\f]|\\[^])*"?`,
-    String.raw`'(?:[^'\\\r\n\f]|\\[^])*'?`,
-    String.raw`(?<![\w\x80-\uffff-])url\([ \t\r\n\f]*(?!["' \t\r\n\f])(?:[^)\\]|\\[^])*(?:\)|$)`,
-  ].join('|'),
-  'gi',
+// Lightning CSS ends the process on very deep nesting: 1000 levels work, 2000 `@media` blocks do not.
+// Counting every opening bracket needs no knowledge of CSS, and nesting cannot be deeper than the count.
+const MAX_BRACKETS = 1000;
+// Lightning CSS rounds the numbers in these functions: `rgb(23.1 35 27)` becomes `#17231b`.
+const COLOR_FUNCTIONS = new Set(
+  'rgb rgba hsl hsla hwb lab lch oklab oklch color color-mix light-dark contrast-color device-cmyk'.split(' '),
 );
+const HIDDEN = new Map([...COLOR_FUNCTIONS].map((name) => [`_${name.slice(1)}(`, `${name}(`]));
+// A CSS name with its escapes, and the bracket that makes it a function.
+const NAME = /(?:[\w\x80-\uffff-]|\\(?:[0-9a-f]{1,6}(?:\r\n|[ \t\r\n\f])?|[^0-9a-f\r\n\f]))+\(?/gi;
+const NUMBER = /(?<![#\w.])[\d.]+(?:e[+-]?\d)?/gi;
+// Lightning CSS keeps about seven digits of a number, so eight characters or an exponent are too many.
+const MAX_NUMBER = 7;
 // Keeps the time to match one line small.
 const MAX_LINE = 400;
 const KNOWN = fileURLToPath(new URL('./known/', import.meta.url));
@@ -30,7 +30,7 @@ const MARKER = /^@@ ([A-Za-z0-9]+) @@$/;
 const COMMENT = String.raw`(?:\/\/.*|\/\*(?:[^*]|\*(?!\/))*\*\/)`;
 const COMMENT_LINE = new RegExp(`^${COMMENT}$`);
 const ENTRY = new RegExp(
-  String.raw`^([A-Za-z_$][A-Za-z0-9_$]*):\s*(?:'([^'\\]*)'|(-?[0-9]+(?:\.[0-9]+)?)|(true|false)|(\{))\s*(,?)\s*${COMMENT}?$`,
+  String.raw`^([A-Za-z_$][A-Za-z0-9_$]*):\s*(?:'([^'\\]*)'|(-?(?:0|[1-9][0-9]{0,5})(?:\.[0-9]{1,8})?)|(true|false)|(\{))\s*(,?)\s*${COMMENT}?$`,
 );
 
 // The rules the files use. Another one can change a token without declaring it, as `@property` does.
@@ -178,13 +178,28 @@ function readInterface(text, file) {
   return { blocks };
 }
 
-/** Throws on brackets nested deeper than any of the files needs. */
-function assertDepth(text) {
-  let depth = 0;
-  for (const [bracket] of text.replace(NO_BRACKETS, ' ').matchAll(/[()[\]{}]/g)) {
-    depth = '([{'.includes(bracket) ? depth + 1 : Math.max(0, depth - 1);
-    if (depth > MAX_DEPTH) throw new Error(`brackets are nested deeper than ${MAX_DEPTH}`);
+/**
+ * Prepares a stylesheet so that Lightning CSS keeps every value as it is written. The first letter of a
+ * colour function becomes `_`: the parser then leaves its content alone, and every column stays the same.
+ */
+function keepNumbers(text) {
+  if (text.split(/[{([]/).length - 1 > MAX_BRACKETS) throw new Error(`more than ${MAX_BRACKETS} opening brackets`);
+  for (const [number] of text.matchAll(NUMBER)) {
+    if (number.length > MAX_NUMBER || /e/i.test(number)) {
+      throw new Error(`the number ${number.slice(0, 20)} is too exact to compare`);
+    }
   }
+  return text.replace(NAME, (name) => {
+    if (!name.endsWith('(')) return name;
+    if (name.includes('\\')) throw new Error(`escape in the function name ${JSON.stringify(name.slice(0, 40))}`);
+    if (HIDDEN.has(name.toLowerCase())) throw new Error(`unsupported function ${name}`);
+    return COLOR_FUNCTIONS.has(name.slice(0, -1).toLowerCase()) ? `_${name.slice(1)}` : name;
+  });
+}
+
+/** Gives the colour functions their names back. */
+function showColors(text) {
+  return text.replace(NAME, (name) => HIDDEN.get(name.toLowerCase()) ?? name);
 }
 
 /** Runs a stylesheet through Lightning CSS, whose parser is the one of Firefox; text it must skip or repair throws. */
@@ -214,12 +229,12 @@ function withoutComments(value) {
 
 /**
  * Lists every custom property of a stylesheet in document order. `place` is the same text for two rules
- * with the same selectors and at-rules, however they are written; `line` and `column` are those of the rule.
+ * with the same selectors and at-rules, however they are written. Declarations after a nested rule belong
+ * to the rule around them. `line` and `column` are those of the rule.
  */
 function customProperties(text) {
-  assertDepth(text);
   let sheet;
-  parseCss(text, (parsed) => void (sheet = parsed));
+  parseCss(keepNumbers(text), (parsed) => void (sheet = parsed));
   const found = [];
   const waiting = sheet.rules.map((rule) => ({ rule, outer: '' })).reverse();
   while (waiting.length > 0) {
@@ -229,7 +244,8 @@ function customProperties(text) {
     const column = value?.loc?.column ?? 1;
     if (!RULES.has(type)) throw new Error(`line ${line}: unsupported rule of type "${type}"`);
     if (type === 'import' && !IMPORTS.has(value.url)) throw new Error(`line ${line}: unsupported import "${value.url}"`);
-    const place = `${outer}${JSON.stringify([type, value.query, value.selectors, value.marginBox])}`;
+    const own = JSON.stringify([type, value.query, value.selectors, value.marginBox]);
+    const place = type === 'nested-declarations' ? outer : outer + own;
     const { declarations = [], importantDeclarations = [] } = value.declarations ?? {};
     for (const [list, important] of [[declarations, false], [importantDeclarations, true]]) {
       for (const { property, value: custom } of list) {
@@ -256,7 +272,7 @@ function printValues(values) {
   return values.map((_, i) => {
     const start = `  --v${i}: `;
     if (lines.length !== values.length || !lines[i].startsWith(start)) throw new Error('a value cannot be printed');
-    return lines[i].slice(start.length).replace(/;$/, '');
+    return showColors(lines[i].slice(start.length).replace(/;$/, ''));
   });
 }
 
@@ -279,15 +295,16 @@ function parseExpected(expected) {
 
 /**
  * Reads the custom properties a theme cares about from a whole stylesheet: every
- * one it owns, wherever declared, and every one on a selector of its blocks.
+ * one it owns, wherever declared, and every one in its blocks or in a rule nested there.
  * `order` lists for each property the places that declare it, first to last.
  */
 export function readCss(text, file, expected) {
   const owned = new Set(Object.values(expected).flatMap((block) => Object.keys(block)));
   const wanted = parseExpected(expected);
+  const isInside = (place) => [...wanted.keys.keys()].some((key) => place.startsWith(key));
   const blocks = Object.create(null);
   const order = Object.create(null);
-  const found = customProperties(text).filter(({ name, place }) => owned.has(name) || wanted.keys.has(place));
+  const found = customProperties(text).filter(({ name, place }) => owned.has(name) || isInside(place));
   const printed = printValues(found.map(({ value }) => value));
   for (const [i, { name, place, line, column, important, value }] of found.entries()) {
     const key = wanted.keys.get(place) ?? `rule in line ${line}, column ${column}`;

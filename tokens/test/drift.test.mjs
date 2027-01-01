@@ -317,11 +317,18 @@ const REFUSED = [
   ['editorial', append('@propert\\y --ink { syntax: "*"; inherits: false; }'), 'unsupported rule of type "property"'],
   ['editorial', append('<!-- @property --ink { syntax: "*"; inherits: false; }'), 'unsupported rule of type "property"'],
   ['editorial', append('--widget:hover, :root { --ink: #000000; }'), 'Invalid qualified rule'],
-  ...['.a {', '.a { /* } */', '.a { b: "}"; ', ".a { b: '\\'}'; ", '.a { b: url(}); ', '.a { b: \\}; '].map((text) => [
+  ...['.a {', '.a { /* } */', '.a { b: "}"; ', '.a { b: u\\72l(}); ', ':is(', '@media ('].map((text) => [
     'editorial',
-    append(text.repeat(65) + '}'.repeat(65)),
-    'brackets are nested deeper than 64',
+    append(text.repeat(1001) + '}'.repeat(1001)),
+    'more than 1000 opening brackets',
   ]),
+  ['editorial', swap('--ink: #17231b', '--ink: r\\67 b(23.1 35 27)'), 'escape in the function name'],
+  ['editorial', swap('--ink: #17231b', '--ink: _gb(23 35 27)'), 'unsupported function _gb('],
+  ['concordia', append('.a { width: 1.0000001px; }'), 'the number 1.0000001 is too exact'],
+  ['concordia', append('.a { width: 1e-9px; }'), 'the number 1e-9 is too exact'],
+  ['interface', swap('spacingScale: 1,', 'spacingScale: 01,'), 'unreadable form'],
+  ['interface', swap('spacingScale: 1,', 'spacingScale: 1.00000000000000001,'), 'unreadable form'],
+  ['editorial', append(':root { .a { color: red; } --ink: #000000; }'), '"--ink" in ":root" is declared twice'],
   ['editorial', append('@layer a { :root { --ink: #000000; } }'), 'unsupported rule of type "layer-block"'],
   ['editorial', append('@keyframes a { to { --ink: #000000; } }'), 'unsupported rule of type "keyframes"'],
   ['editorial', append('@theme { --ink: #000000; }'), 'Unknown at rule: @theme'],
@@ -366,6 +373,25 @@ test('a token on any other rule is drift', (t) => {
 test('a new token on the same selector is found, however the selector is written', (t) => {
   for (const selector of [':/**/root', ':ROOT', '/* a */ :root\f', ':r\\6fot']) {
     expectRun(check(t, { editorial: (text) => `${text}${selector} { --new: 1px; }\n` }), 1, 'drift, extra: :root --new');
+  }
+});
+
+test('a new token beside or inside a nested rule of a block is found', (t) => {
+  const places = [
+    [':root { & .a { color: red; } --new: 1px; }', ':root --new'],
+    [':root { @media print { --new: 1px; } }', 'rule in line 25, column '],
+    [':root { & { --new: 1px; } }', 'rule in line 25, column '],
+  ];
+  for (const [css, place] of places) {
+    expectRun(check(t, { editorial: (text) => `${text}${css}\n` }), 1, `drift, extra: ${place}`, 'drift: 1,');
+  }
+});
+
+test('a colour function is compared as it is written', (t) => {
+  for (const color of ['rgb(23.1 35 27)', 'RGBA(23, 35, 27, 0.999)', 'color-mix(in srgb, #17231b 99.9%, #17231b)']) {
+    const result = check(t, { editorial: swap('--ink: #17231b', `--ink: ${color}`) });
+    expectRun(result, 1, 'drift, different: :root --ink: package "#17231b", project "', 'drift: 1,');
+    assert.doesNotMatch(result.out, /_gb|_olor/);
   }
 });
 
