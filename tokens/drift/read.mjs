@@ -20,7 +20,7 @@ const SHOWN = new Set('url is not has where nth-child nth-last-child nth-of-type
 const HIDE = 0xe000;
 const HIDDEN = /[\ue000-\ue07f]/g;
 // A CSS name, and the bracket that makes it a function.
-const NAME = /[\w\x80-\uffff-]+\(?/g;
+const NAME = /@?[\w\x80-\uffff-]+\(?/g;
 // Not inside a name such as `--release-20270101`.
 const NUMBER = /(?<![#\w\x80-\uffff]|[\w\x80-\uffff-]-)\.?\d[\d.]*(?:e[+-]?\d)?/gi;
 // Lightning CSS keeps about seven digits of a number, so eight characters or an exponent are too many.
@@ -198,7 +198,8 @@ function hideFunctions(text) {
     }
   }
   return text.replace(NAME, (name) => {
-    if (!name.endsWith('(') || name.charCodeAt(0) > 0x7f || SHOWN.has(name.slice(0, -1).toLowerCase())) return name;
+    // `@media(` is the name of a rule, not of a function.
+    if (!name.endsWith('(') || name.startsWith('@') || name.charCodeAt(0) > 0x7f || SHOWN.has(name.slice(0, -1).toLowerCase())) return name;
     return String.fromCharCode(HIDE + name.charCodeAt(0)) + name.slice(1);
   });
 }

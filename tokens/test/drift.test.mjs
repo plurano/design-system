@@ -363,6 +363,16 @@ test('line breaks and comments in a media query change nothing', (t) => {
   }
 });
 
+test('a media query right after its keyword is read', (t) => {
+  const edit = swap('@media (prefers-reduced-motion', '@media(prefers-reduced-motion');
+  expectRun(check(t, { concordia: edit }), 0);
+});
+
+test('quotes are no drift around a font name, but they are around a generic one', (t) => {
+  expectRun(check(t, { editorial: swap('Consolas', '"Consolas"') }), 0);
+  expectRun(check(t, { editorial: swap('monospace', '"monospace"') }), 1, 'drift: 1,');
+});
+
 test('a selector written into the media query is refused', (t) => {
   const edit = swap(/\(prefers-reduced-motion: reduce\) \{\n:root \{([^}]*)\}\n\}/, '(prefers-reduced-motion: reduce) > :root {$1}');
   expectRun(check(t, { concordia: edit }), 2, "Unexpected token Delim('>')");
