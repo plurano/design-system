@@ -9,19 +9,20 @@ import re
 import unittest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SETUP = re.compile(r"^[^#\n]*uses:\s*['\"]?actions/setup-node@", re.MULTILINE)
-# Only this spelling passes: the input must belong to the setup step itself.
-FROM_FILE = re.compile(
+# The one allowed way to set up Node.js. Everything else that names the action or a version
+# is refused, so no other spelling has to be known here.
+SETUP = re.compile(
     r"^( +)uses: actions/setup-node@[^\n]*\n\1with:\n\1  node-version-file: \.node-version$",
     re.MULTILINE,
 )
-OWN_VERSION = re.compile(r"^[^#\n]*\bnode-version['\"]?\s*:", re.MULTILINE)
+# A path filter may name the file, so that a new release starts the workflow.
+PATH_ENTRY = re.compile(r'^ +- "\.node-version"$', re.MULTILINE)
+OTHER = re.compile(r"setup-node|node-version", re.IGNORECASE)
 
 
 def takes_version_from_file(workflow: str) -> bool:
-    """Tell whether each Node.js setup of a workflow reads ``.node-version`` and nothing else."""
-    setups = len(SETUP.findall(workflow))
-    return setups == len(FROM_FILE.findall(workflow)) and not OWN_VERSION.search(workflow)
+    """Tell whether a workflow names Node.js only in setup steps that read ``.node-version``."""
+    return not OTHER.search(PATH_ENTRY.sub("", SETUP.sub("", workflow)))
 
 
 class NodeVersionTest(unittest.TestCase):
@@ -49,16 +50,28 @@ class NodeVersionTest(unittest.TestCase):
             self.assertIn('- ".node-version"\n', paths)
 
     def test_other_ways_are_found(self) -> None:
-        """A version in the workflow, no version and a mix of both are refused."""
-        setup = "        uses: actions/setup-node@abc  # v7\n        with:\n"
-        from_file = "          node-version-file: .node-version\n"
-        self.assertTrue(takes_version_from_file(setup + from_file))
-        self.assertTrue(takes_version_from_file("jobs: {}\n"))
-        for own in ('          node-version: "26"\n', "          node-version: 26.15.1\n", ""):
-            self.assertFalse(takes_version_from_file(setup + own), own)
-            self.assertFalse(takes_version_from_file(setup + from_file + setup + own), own)
-        elsewhere = setup.replace("with:", "env:") + from_file
-        self.assertFalse(takes_version_from_file(elsewhere))
+        """Each fixture has one fault and is otherwise the allowed step."""
+        allowed = (
+            "        uses: actions/setup-node@abc  # v7\n"
+            "        with:\n"
+            "          node-version-file: .node-version\n"
+        )
+        self.assertTrue(takes_version_from_file(allowed))
+        self.assertTrue(takes_version_from_file(allowed + "          cache: pnpm\n" + allowed))
+        self.assertTrue(takes_version_from_file('    paths:\n      - ".node-version"\n'))
+        faults = {
+            "a version of its own": allowed.replace("-file: .node-version", ': "26"'),
+            "a second version": allowed + '          node-version: "26"\n',
+            "no version": allowed.replace("          node-version-file: .node-version\n", ""),
+            "another file": allowed.replace(" .node-version", " .nvmrc"),
+            "a longer file name": allowed.replace(" .node-version", " .node-version-old"),
+            "an input of no step": allowed.replace("with:", "env:"),
+            "a quoted key": allowed.replace("uses:", "'uses':").replace(" .node-version", " .nvmrc"),
+            "a second step": allowed + '        uses: "actions/setup-node@abc"\n',
+        }
+        for name, workflow in faults.items():
+            with self.subTest(name):
+                self.assertFalse(takes_version_from_file(workflow))
 
 
 if __name__ == "__main__":
