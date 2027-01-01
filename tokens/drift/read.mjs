@@ -9,18 +9,41 @@ import postcss from 'postcss';
 import { normalizeCssValue } from '../test/lib/parse-css.mjs';
 
 const MAX_DEPTH = 32;
+// The project files have a few thousand characters. The searches below grow with the square of the
+// length for a text of unclosed comments; at this size they still end within seconds.
+const MAX_TS_LENGTH = 64 * 1024;
 // Comments, strings and template strings, in the order they open.
 const LEXEMES = /\/\*[\s\S]*?\*\/|\/\/[^\n\r\u2028\u2029]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\[\s\S]|[^`\\])*`/g;
 const ENTRY = /^([A-Za-z_$][A-Za-z0-9_$]*):\s*(?:'([^'\\]*)'|(-?[0-9]+(?:\.[0-9]+)?)|(true|false)|(\{))\s*(,?)$/;
 
-// The ways the projects use a token object after its declaration. Any other use
-// could change a value, for example an assignment to a member or a spread.
-const PLAIN_USE = /^(?:const [a-z]+ = options\.[a-z]+ \?\? [A-Za-z0-9]+;|(?:[a-z]+|'[a-z0-9]+'): [A-Za-z0-9]+,)$/;
-// What may stand between two words: spaces and comments. Each comment matches in one way only,
-// so a long run of comments cannot make the search slow.
+// The statements of the project files that name a token object or type after its declaration, line by
+// line. Only these exact statements are accepted: a line alone could be part of another expression.
+const KNOWN_USES = {
+  neutral: [['const light = options.light ?? lightTokens;'], ['const dark = options.dark ?? darkTokens;']],
+  'violet-amber': [['const semantic: SemanticTokens = {']],
+  interface: [
+    [
+      'export const presets: Record<InterfaceType, InterfacePreset> = {',
+      'desktop: presetDesktop,',
+      "'10foot': preset10Foot,",
+      'handheld: presetHandheld,',
+      'dashboard: presetDashboard,',
+      '};',
+    ],
+  ],
+};
+// What may stand between two words: spaces and comments. Each comment matches in one way only.
 const GAP = String.raw`(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/|\/\/[^\n\r\u2028\u2029]*[\n\r\u2028\u2029])`;
+const TYPES = '(?:SemanticTokens|PaletteTokens|PalettePreset|InterfacePreset)';
+// A new token object: a name that starts with `preset` or has one of the token types, and gets a
+// value. It may stand anywhere in a declaration, also after a comma.
 const TOKEN_CONST = new RegExp(
-  String.raw`\bexport${GAP}+const${GAP}+(?:(preset(?!s\b)[A-Za-z0-9_$]*)|([A-Za-z0-9_$]+)${GAP}*:${GAP}*(?:SemanticTokens|PaletteTokens|PalettePreset|InterfacePreset)\b)`,
+  String.raw`(?<![A-Za-z0-9_$.])(?:(preset(?!s\b)[A-Za-z0-9_$]+)${GAP}*(?::|=(?!=))|([A-Za-z0-9_$]+)${GAP}*:${GAP}*${TYPES}\b[^;,(){}=]*=)`,
+  'g',
+);
+// An exported one is found by its type alone, whatever follows the type.
+const EXPORTED_CONST = new RegExp(
+  String.raw`\bexport${GAP}+const${GAP}+([A-Za-z0-9_$]+)${GAP}*:${GAP}*${TYPES}\b`,
   'g',
 );
 
@@ -45,6 +68,7 @@ function blankComments(text) {
 
 /** Finds the one declaration of a const and returns the lines and the index after its opening line. */
 function findConst(text, file, name) {
+  if (text.length > MAX_TS_LENGTH) throw new Error(`${file} is longer than ${MAX_TS_LENGTH} characters`);
   const code = blankComments(text);
   const found = [...code.matchAll(new RegExp(`\\bconst\\s+${name}(?![A-Za-z0-9_$])`, 'g'))];
   const lineOf = (match) => code.slice(0, match.index).split('\n').length;
@@ -61,21 +85,33 @@ function findConst(text, file, name) {
   return { lines, start };
 }
 
+/** Splits a text into trimmed lines and empties the known statements, so line numbers stay. */
+function withoutKnownUses(text, uses) {
+  const lines = text.split('\n').map((line) => line.trim());
+  for (const use of uses) {
+    for (let i = 0; i + use.length <= lines.length; i++) {
+      if (use.every((line, k) => lines[i + k] === line)) lines.fill('', i, i + use.length);
+    }
+  }
+  return lines;
+}
+
 /**
- * Throws when a token object is used in a way that could change it, or when the file exports one more.
+ * Throws when a token object is used in a way that could change it, or when the file declares one more.
  * Reads the raw text, comments and strings included: code that blankComments takes for a comment,
  * for example after the regular expression `/[/*]/`, cannot hide a use here.
  */
-function assertOnlyConsts(text, file, names) {
-  for (const match of text.matchAll(TOKEN_CONST)) {
+function assertOnlyConsts(text, file, names, uses) {
+  const lines = withoutKnownUses(text, uses);
+  const rest = lines.join('\n');
+  for (const match of [...rest.matchAll(TOKEN_CONST), ...rest.matchAll(EXPORTED_CONST)]) {
     const name = match[1] ?? match[2];
     if (!names.includes(name)) throw new Error(`${file}: const ${name} is not known to the check`);
   }
   const declared = new Set();
-  for (const [i, raw] of text.split('\n').entries()) {
-    const line = raw.trim();
+  for (const [i, line] of lines.entries()) {
     const used = names.find((name) => new RegExp(`(?<![A-Za-z0-9_$])${name}(?![A-Za-z0-9_$])`).test(line));
-    if (used === undefined || PLAIN_USE.test(line)) continue;
+    if (used === undefined) continue;
     // readTsConst has already accepted one declaration of this name.
     if (!declared.has(used) && new RegExp(`^export const ${used}(?![A-Za-z0-9_$])`).test(line)) {
       declared.add(used);
@@ -135,7 +171,7 @@ function colorBlock(tokens, file, name) {
 function readNeutral(text, file) {
   const block = (name) => colorBlock(readTsConst(text, file, name), file, name);
   const blocks = { ':root': block('lightTokens'), '.dark': block('darkTokens') };
-  assertOnlyConsts(text, file, ['lightTokens', 'darkTokens']);
+  assertOnlyConsts(text, file, ['lightTokens', 'darkTokens'], KNOWN_USES.neutral);
   return { blocks };
 }
 
@@ -145,7 +181,7 @@ function readPalette(text, file) {
   const preset = readTsConst(text, file, name);
   const unknown = Object.keys(preset).filter((key) => !['name', 'light', 'dark'].includes(key));
   if (unknown.length > 0) throw new Error(`${file}: const ${name}: unknown field "${unknown[0]}"`);
-  assertOnlyConsts(text, file, [name]);
+  assertOnlyConsts(text, file, [name], KNOWN_USES['violet-amber']);
   return {
     blocks: { ':root': colorBlock(preset.light, file, name), '.dark': colorBlock(preset.dark, file, name) },
   };
@@ -174,7 +210,7 @@ function readInterface(text, file) {
     if (Object.hasOwn(blocks, selector)) throw new Error(`${file}: const ${name}: name "${preset.name}" is doubled`);
     blocks[selector] = interfaceBlock(preset, file, name);
   }
-  assertOnlyConsts(text, file, INTERFACE_CONSTS);
+  assertOnlyConsts(text, file, INTERFACE_CONSTS, KNOWN_USES.interface);
   return { blocks };
 }
 

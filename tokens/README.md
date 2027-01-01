@@ -89,11 +89,11 @@ node --test test/contrast.test.mjs
 
 ## Drift check
 
-Some projects still keep their own copy of a theme. In a checkout of this repository, `pnpm run drift` in `tokens/` fetches the newest version of each copy and names every token that differs from the package: another value, missing, extra or, in CSS, declared in another order. The known accessibility corrections are listed apart, either as still open or as taken over by the project. The files are read as text and never run.
+Some projects still keep their own copy of a theme. In a checkout of this repository, `pnpm run drift` in `tokens/` fetches the newest version of each copy and names every token that differs from the package: another value, missing, extra or, in CSS, set in several places that follow each other in another order. The order of different tokens inside one block changes nothing and is not reported. The known accessibility corrections are listed apart, either as still open or as taken over by the project. The files are read as text and never run.
 
-The check reads the token objects of the TypeScript files and the custom properties of the CSS files. It does not read the functions that turn the objects into CSS, the `presets` list, the product name of a palette, or files that a stylesheet imports. A use of a token object that the check does not know, such as an assignment to it, gives exit code 2, even when it is harmless. So does its name in a comment or a string.
+The check reads the token objects of the TypeScript files and the custom properties of the CSS files. It does not read the functions that turn the objects into CSS, the product name of a palette, or files that a stylesheet imports. The statements that use a token object today are listed in `drift/read.mjs`. Any other use, such as an assignment to it or a changed `presets` list, gives exit code 2, even when it is harmless. So does its name in a comment or a string.
 
-A change made through the `presets` list or through any other name for the object is not seen. Neither is a new preset whose constant is not exported directly, or has neither a name that starts with `preset` nor a plain annotation with one of the token types. In CSS the check finds a changed token everywhere, but a new property only in a block the theme already has, with the same selector and media query.
+A change made later through the `presets` list, such as `presets.desktop.radius = …`, or through any other name for the object is not seen. Neither is a new preset whose constant gets its value in another way than `name = …`, or has neither a name that starts with `preset` nor a plain annotation with one of the token types. In CSS the check finds a changed token everywhere, but a new property only in a block the theme already has, with the same selector and media query.
 
 - Exit code 0: no drift.
 - Exit code 1: drift.

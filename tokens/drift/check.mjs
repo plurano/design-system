@@ -45,7 +45,8 @@ async function readBody(response, url) {
 /** Sends one request; throws FinalError when another try is useless. */
 async function request(url, timeout) {
   const response = await fetch(url, { signal: AbortSignal.timeout(timeout) });
-  if (response.ok) return readBody(response, url);
+  // Any other success, such as 206, may carry only a part of the file.
+  if (response.status === 200) return readBody(response, url);
   await response.body?.cancel();
   if (response.status === 404) throw new GoneError(`HTTP 404 for ${url}`);
   const Kind = response.status >= 500 ? Error : FinalError;

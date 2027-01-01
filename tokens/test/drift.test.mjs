@@ -54,6 +54,14 @@ function paletteTs() {
   ].join('\n');
 }
 
+const PRESETS = `export const presets: Record<InterfaceType, InterfacePreset> = {
+\tdesktop: presetDesktop,
+\t'10foot': preset10Foot,
+\thandheld: presetHandheld,
+\tdashboard: presetDashboard,
+};
+`;
+
 /** The interface theme in the shape of presets/index.ts. */
 function interfaceTs() {
   const consts = {
@@ -76,7 +84,7 @@ function interfaceTs() {
       '};',
     ].join('\n');
   });
-  return `${objects.join('\n\n')}\n\nexport const presets = {\n\tdesktop: presetDesktop,\n};\n`;
+  return `${objects.join('\n\n')}\n\n${PRESETS}`;
 }
 
 /** A CSS theme: its blocks, then ordinary rules that use them. */
@@ -315,6 +323,18 @@ const REFUSED = [
   ['interface', append('export const /* tv */ presetTv = {\n};'), 'const presetTv is not known'],
   ['interface', append('export /* tv */ const // tv\n presetTv = {\n};'), 'const presetTv is not known'],
   ['neutral', append('export const dimTokens /* a */ : /* b */ SemanticTokens = {\n};'), 'const dimTokens is not known'],
+  ['interface', append("export const version = 1, presetTv = { radius: '2rem' };"), 'const presetTv is not known'],
+  ['interface', append("export const version = 1, tv: InterfacePreset = { radius: '2rem' };"), 'const tv is not known'],
+  ['interface', append('export let presetTv = {\n};'), 'const presetTv is not known'],
+  ['interface', append('export const tv: InterfacePreset & { x: 1 } = {\n};'), 'const tv is not known'],
+  ['interface', swap('handheld: presetHandheld,', 'handheld: presetDesktop,'), 'const presetDesktop, line'],
+  [
+    'neutral',
+    append("Object.assign(false ?\n  fallback: lightTokens,\n  { card: 'x' });"),
+    'unknown use "fallback: lightTokens,"',
+  ],
+  ['neutral', append('const pale = options.light ?? lightTokens;'), 'unknown use "const pale'],
+  ['neutral', (text) => `${text}//${'x'.repeat(65536 - text.length - 1)}`, 'is longer than 65536 characters'],
   ['neutral', append('// lightTokens is a comment'), 'unknown use "// lightTokens'],
   ['neutral', swap("card: 'oklch(1 0 0)',", "card: 'oklch(1 0 0)'"), 'the entry before has no comma'],
   ['violet-amber', swap('\t},\n\tdark', '\t}\n\tdark'), 'the entry before has no comma'],
@@ -333,6 +353,21 @@ test('plain uses and template strings without a token name are read', (t) => {
   const edit = (text) =>
     `${text}const s = \`\nexport const other = {\n\`;\n\tconst light = options.light ?? lightTokens;\n`;
   expectRun(check(t, { neutral: edit }), 0);
+});
+
+test('a TypeScript file of the longest accepted length is read, also when it is full of comment openings', (t) => {
+  const fill = (text) => `${text}//${'a/*'.repeat(65536)}`.slice(0, 65536);
+  expectRun(check(t, { neutral: fill }), 0);
+});
+
+test('the order of different tokens in one block is no drift', (t) => {
+  const edit = (text) => text.replace(/(  --ink:.*\n)([\s\S]*?)(  --muted:.*\n)/, '$3$2$1');
+  expectRun(check(t, { editorial: edit }), 0);
+});
+
+test('the local semantic object of the palette functions is read', (t) => {
+  const edit = (text) => `${text}function f() {\n\tconst semantic: SemanticTokens = {\n\t};\n}\n`;
+  expectRun(check(t, { 'violet-amber': edit }), 0);
 });
 
 test('the last entry of an object needs no comma', (t) => {
@@ -476,6 +511,12 @@ test('fetch: a server that does not answer is given up', { timeout: 10000 }, asy
   });
   const source = { owner: 'o', repo: 'r', path: 'a' };
   await assert.rejects(fetchSource(source, `http://127.0.0.1:${server.address().port}`, 50), /cannot fetch .*timeout/);
+});
+
+test('fetch: a partial answer is refused and not retried', async (t) => {
+  const server = await serve(t, [206, 'part']);
+  await assert.rejects(server.fetch(), /HTTP 206/);
+  assert.equal(server.seen.length, 1);
 });
 
 test('fetch: two 500 answers fail after one retry', async (t) => {
