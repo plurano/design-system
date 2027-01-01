@@ -333,6 +333,8 @@ const REFUSED = [
   ['editorial', append('@keyframes a { to { --ink: #000000; } }'), 'unsupported rule of type "keyframes"'],
   ['editorial', append('@theme { --ink: #000000; }'), 'Unknown at rule: @theme'],
   ['editorial', (text) => `@import "./more.css";\n${text}`, 'line 1: unsupported import "./more.css"'],
+  ['editorial', (text) => Buffer.from(`${text}/* \xff */`, 'latin1'), 'is not valid UTF-8'],
+  ['neutral', (text) => Buffer.concat([Buffer.from(text), Buffer.from([0xff])]), 'is not valid UTF-8'],
   ['editorial', append(`/*${'x'.repeat(1024 * 1024)}*/`), 'is larger than 1048576 bytes'],
 ];
 
@@ -393,6 +395,14 @@ test('a change behind many digits is drift in every file', (t) => {
   expectRun(check(t, { interface: radius }), 1, `--ui-radius: package "0.5rem", project "0.5${zeros}1rem"`, 'drift: 1,');
   const card = swap("card: 'oklch(1 0 0)'", `card: 'oklch(1.${zeros}1 0 0)'`);
   expectRun(check(t, { neutral: card }), 1, `package "oklch(1 0 0)", project "oklch(1.${zeros}1 0 0)"`, 'drift: 1,');
+});
+
+test('digits in the name of a new token are no number', (t) => {
+  for (const name of ['--release-20270101', '--20270101', '--caf\u00e9-1e9']) {
+    const edit = append(`:root { ${name}: 1px; }`);
+    expectRun(check(t, { editorial: edit }), 1, `drift, extra: :root ${name}: package none, project "1px"`, 'drift: 1,');
+  }
+  expectRun(check(t, { editorial: append(':root { --new: -.12345678px; }') }), 2, 'the number .12345678 is too exact');
 });
 
 test('a colour function is compared as it is written', (t) => {
@@ -550,6 +560,12 @@ test('fetch: a server that does not answer is given up', { timeout: 10000 }, asy
 test('fetch: a partial answer is refused and not retried', async (t) => {
   const server = await serve(t, [206, 'part']);
   await assert.rejects(server.fetch(), /HTTP 206/);
+  assert.equal(server.seen.length, 1);
+});
+
+test('fetch: a file that is not UTF-8 is refused and not retried', async (t) => {
+  const server = await serve(t, [200, Buffer.from([0x61, 0xff])]);
+  await assert.rejects(server.fetch(), /is not valid UTF-8/);
   assert.equal(server.seen.length, 1);
 });
 

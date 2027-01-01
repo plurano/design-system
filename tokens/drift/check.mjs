@@ -29,6 +29,15 @@ class GoneError extends FinalError {
   }
 }
 
+/** Decodes a source file; a damaged file must not pass for a clean one. */
+function decode(bytes, where) {
+  try {
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+  } catch {
+    throw new FinalError(`${where} is not valid UTF-8`);
+  }
+}
+
 /** Reads a response body and stops as soon as it is larger than the cap. */
 async function readBody(response, url) {
   const chunks = [];
@@ -39,7 +48,7 @@ async function readBody(response, url) {
     if (size > MAX_BYTES) throw new FinalError(`${url} is larger than ${MAX_BYTES} bytes`);
     chunks.push(chunk);
   }
-  return Buffer.concat(chunks).toString('utf8');
+  return decode(Buffer.concat(chunks), url);
 }
 
 /** Sends one request; throws FinalError when another try is useless. */
@@ -73,7 +82,7 @@ function readLocal(dir, source) {
   const file = path.join(dir, source.owner, source.repo, source.path);
   if (!fs.existsSync(file)) throw new GoneError(file);
   if (fs.statSync(file).size > MAX_BYTES) throw new FinalError(`${file} is larger than ${MAX_BYTES} bytes`);
-  return fs.readFileSync(file, 'utf8');
+  return decode(fs.readFileSync(file), file);
 }
 
 /** Throws when there is nothing to check or a listed theme has no expected values. */
