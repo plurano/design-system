@@ -270,11 +270,21 @@ test('a new block is drift for every selector function the parser knows', (t) =>
     '::view-transition-old(a)',
     '::view-transition-new(*)',
   ];
-  for (const selector of selectors) {
-    assert.equal(customProperties(`${selector} { --ink: #000000; }`).length, 1, selector);
-  }
-  const result = check(t, { editorial: (text) => `${text}:lang(en) { --ink: #000000; }\n` });
-  expectRun(result, 1, 'drift, extra: ', 'drift: 1,');
+  const blocks = selectors.map((selector) => `${selector} { --ink: #000; }\n`);
+  const result = check(t, { editorial: (text) => text + blocks.join('') });
+  const line = /^ +drift, extra: rule in line (\d+), column 1 --ink: package none, project "#000"$/gm;
+  const found = [...result.out.matchAll(line)].map((match) => Number(match[1]));
+  assert.deepEqual(found, selectors.map((_, k) => found[0] + k), result.out);
+  expectRun(result, 1, `drift: ${selectors.length},`);
+});
+
+test('the known texts keep their line endings on every platform', () => {
+  const files = fs.readdirSync(KNOWN_DIR).filter((name) => name.endsWith('.txt'));
+  assert.equal(files.length, 3);
+  // Without the variables that git sets for a hook, which would name another folder.
+  const options = { cwd: KNOWN_DIR, encoding: 'utf8', timeout: 30000, env: { PATH: process.env.PATH } };
+  const git = spawnSync('git', ['check-attr', 'eol', '--', ...files], options);
+  assert.equal(git.stdout, files.map((name) => `${name}: eol: lf\n`).join(''));
 });
 
 test('hidden function names must leave every property as it is', () => {
