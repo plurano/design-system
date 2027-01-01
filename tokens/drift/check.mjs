@@ -85,8 +85,10 @@ function readLocal(dir, source) {
   if (stat === undefined) throw new GoneError(file);
   // Reading a named pipe would wait for ever.
   if (!stat.isFile()) throw new FinalError(`${file} is not a file`);
-  if (stat.size > MAX_BYTES) throw new FinalError(`${file} is larger than ${MAX_BYTES} bytes`);
-  return decode(fs.readFileSync(file), file);
+  // The size of what was read: the file may have changed since the look at it.
+  const bytes = fs.readFileSync(file);
+  if (bytes.length > MAX_BYTES) throw new FinalError(`${file} is larger than ${MAX_BYTES} bytes`);
+  return decode(bytes, file);
 }
 
 /** Throws when there is nothing to check or a listed theme has no expected values. */
@@ -137,9 +139,10 @@ function formatReport(results) {
     total.drift += result.drift.length;
     total.known += result.known.length;
     total.taken += result.taken.length;
-    lines.push(...result.drift.map((row) => formatRow(`drift, ${row.kind}`, row)));
-    lines.push(...result.known.map((row) => formatRow('known correction', row)));
-    lines.push(...result.taken.map((row) => formatRow('correction taken over', row)));
+    // One by one: a spread of very many rows into one call overflows the stack.
+    for (const row of result.drift) lines.push(formatRow(`drift, ${row.kind}`, row));
+    for (const row of result.known) lines.push(formatRow('known correction', row));
+    for (const row of result.taken) lines.push(formatRow('correction taken over', row));
     if (result.drift.length === 0) lines.push('  no drift');
   }
   lines.push(

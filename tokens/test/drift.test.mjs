@@ -111,7 +111,8 @@ function check(t, edits = {}, prepare = () => {}) {
     fs.writeFileSync(path.join(dir, relative(name)), text);
   }
   prepare(dir);
-  const run = spawnSync(process.execPath, [CHECK, '--from', dir], { encoding: 'utf8', timeout: 30000 });
+  const options = { encoding: 'utf8', timeout: 30000, maxBuffer: 64 * 1024 * 1024 };
+  const run = spawnSync(process.execPath, [CHECK, '--from', dir], options);
   return { code: run.status, out: run.stdout + run.stderr };
 }
 
@@ -700,6 +701,17 @@ test('a file in a folder that may not be read is not reported as gone', { skip: 
   fs.chmodSync(folder, 0o700);
   expectRun(result, 2, 'EACCES', 'not checked: 1, drift: 0');
   assert.ok(!result.out.includes('the file is gone'), result.out);
+});
+
+test('a file full of new keys is drift and the report is complete', (t) => {
+  const count = 130000;
+  // Three base-52 letters name each key: 52 ** 3 is 140608.
+  const letters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const key = (i) => letters[Math.floor(i / 2704)] + letters[Math.floor(i / 52) % 52] + letters[i % 52];
+  const rows = Array.from({ length: count }, (_, i) => `${key(i)}:'',\n`).join('');
+  const result = check(t, { neutral: (text) => text.replace(/^.*const lightTokens.*\n/m, (line) => line + rows) });
+  assert.equal(result.code, 1, result.out.slice(0, 2000));
+  assert.match(result.out, new RegExp(`drift: ${count},`));
 });
 
 test('fetch: a partial answer is refused and not retried', async (t) => {
