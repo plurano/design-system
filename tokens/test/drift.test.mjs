@@ -218,15 +218,23 @@ test('an owned property under another selector or media query is drift', (t) => 
   expectRun(
     check(t, { editorial: edit }),
     1,
-    'drift, extra: rule in line 25 --ink',
-    'drift, extra: rule in line 26 --paper',
+    'drift, extra: rule in line 25, column 1 --ink',
+    'drift, extra: rule in line 26, column 29 --paper',
   );
+});
+
+test('two rules in one line are both named', (t) => {
+  const edit = (text) => `${text}.a { --ink: red; } .b { --ink: blue; }\n`;
+  expectRun(check(t, { editorial: edit }), 1, 'line 25, column 1 --ink', 'line 25, column 20 --ink', 'drift: 2,');
 });
 
 test('a value the reader refuses is drift that shows it', (t) => {
   for (const value of ['var(--paper)', 'var(--paper, 1px)', '{ a: b }', '"a\\a b;"', 'env(a)', 'calc(1px + 2%)', 'url("a")']) {
     const result = check(t, { editorial: swap('--ink: #17231b', `--ink: ${value}`) });
     expectRun(result, 1, 'drift, different: :root --ink: package "#17231b", project "', 'drift: 1,');
+  }
+  for (const edit of [swap('style: solid;', 'style: solid\u00a0;'), swap('style: solid;', 'style: \u00a0solid;')]) {
+    expectRun(check(t, { concordia: edit }), 1, 'drift, different: :root --concordia-stroke-style: package "solid"', 'drift: 1,');
   }
   const result = check(t, { editorial: swap('--ink: #17231b', '--ink: var(--paper)') });
   expectRun(result, 1, 'project "var(--paper)"');
@@ -249,7 +257,7 @@ test('a value declared again after its media block is drift, wherever the block 
 test('selectors named like object members are read', (t) => {
   for (const selector of ['__proto__', 'constructor']) {
     const result = check(t, { editorial: (text) => `${text}${selector} { --ink: #000000; }\n` });
-    expectRun(result, 1, 'drift, extra: rule in line 25 --ink');
+    expectRun(result, 1, 'drift, extra: rule in line 25, column 1 --ink');
   }
 });
 
@@ -309,7 +317,11 @@ const REFUSED = [
   ['editorial', append('@propert\\y --ink { syntax: "*"; inherits: false; }'), 'unsupported rule of type "property"'],
   ['editorial', append('<!-- @property --ink { syntax: "*"; inherits: false; }'), 'unsupported rule of type "property"'],
   ['editorial', append('--widget:hover, :root { --ink: #000000; }'), 'Invalid qualified rule'],
-  ['editorial', append('.a {'.repeat(65)), 'brackets are nested deeper than 64'],
+  ...['.a {', '.a { /* } */', '.a { b: "}"; ', ".a { b: '\\'}'; ", '.a { b: url(}); ', '.a { b: \\}; '].map((text) => [
+    'editorial',
+    append(text.repeat(65) + '}'.repeat(65)),
+    'brackets are nested deeper than 64',
+  ]),
   ['editorial', append('@layer a { :root { --ink: #000000; } }'), 'unsupported rule of type "layer-block"'],
   ['editorial', append('@keyframes a { to { --ink: #000000; } }'), 'unsupported rule of type "keyframes"'],
   ['editorial', append('@theme { --ink: #000000; }'), 'Unknown at rule: @theme'],
@@ -347,7 +359,7 @@ test('a token on any other rule is drift', (t) => {
   const rules = ['--widget, :root { @ }', '.a/**/.b { @ }', '.a { &:hover { @ } }'];
   for (const rule of [...rules, '.a { @media print { @ } }', '@page { @ }', '@page { @bottom-center { @ } }']) {
     const css = rule.replace(/@(?= \})/, '--ink: #000000;');
-    expectRun(check(t, { editorial: (text) => `${text}${css}\n` }), 1, 'drift, extra: rule in line 25 --ink');
+    expectRun(check(t, { editorial: (text) => `${text}${css}\n` }), 1, 'drift, extra: rule in line 25, column ');
   }
 });
 

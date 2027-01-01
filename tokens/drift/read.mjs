@@ -12,6 +12,17 @@ import { normalizeCssValue } from '../test/lib/parse-css.mjs';
 
 // Lightning CSS ends the process on very deep nesting.
 const MAX_DEPTH = 64;
+// CSS text whose brackets open nothing: a comment, an escape, a string and an unquoted `url(...)`.
+const NO_BRACKETS = new RegExp(
+  [
+    String.raw`\/\*[^]*?(?:\*\/|$)`,
+    String.raw`\\[^]`,
+    String.raw`"(?:[^"\\\r\n\f]|\\[^])*"?`,
+    String.raw`'(?:[^'\\\r\n\f]|\\[^])*'?`,
+    String.raw`(?<![\w\x80-\uffff-])url\([ \t\r\n\f]*(?!["' \t\r\n\f])(?:[^)\\]|\\[^])*(?:\)|$)`,
+  ].join('|'),
+  'gi',
+);
 // Keeps the time to match one line small.
 const MAX_LINE = 400;
 const KNOWN = fileURLToPath(new URL('./known/', import.meta.url));
@@ -167,10 +178,10 @@ function readInterface(text, file) {
   return { blocks };
 }
 
-/** Throws on brackets nested deeper than any of the files needs; brackets in strings and comments count too. */
+/** Throws on brackets nested deeper than any of the files needs. */
 function assertDepth(text) {
   let depth = 0;
-  for (const [bracket] of text.matchAll(/[()[\]{}]/g)) {
+  for (const [bracket] of text.replace(NO_BRACKETS, ' ').matchAll(/[()[\]{}]/g)) {
     depth = '([{'.includes(bracket) ? depth + 1 : Math.max(0, depth - 1);
     if (depth > MAX_DEPTH) throw new Error(`brackets are nested deeper than ${MAX_DEPTH}`);
   }
@@ -203,7 +214,7 @@ function withoutComments(value) {
 
 /**
  * Lists every custom property of a stylesheet in document order. `place` is the same text for two rules
- * with the same selectors and at-rules, however they are written; `line` is the line of the rule.
+ * with the same selectors and at-rules, however they are written; `line` and `column` are those of the rule.
  */
 function customProperties(text) {
   assertDepth(text);
@@ -215,6 +226,7 @@ function customProperties(text) {
     const { rule, outer } = waiting.pop();
     const { type, value } = rule;
     const line = (value?.loc?.line ?? 0) + 1;
+    const column = value?.loc?.column ?? 1;
     if (!RULES.has(type)) throw new Error(`line ${line}: unsupported rule of type "${type}"`);
     if (type === 'import' && !IMPORTS.has(value.url)) throw new Error(`line ${line}: unsupported import "${value.url}"`);
     const place = `${outer}${JSON.stringify([type, value.query, value.selectors, value.marginBox])}`;
@@ -222,7 +234,7 @@ function customProperties(text) {
     for (const [list, important] of [[declarations, false], [importantDeclarations, true]]) {
       for (const { property, value: custom } of list) {
         if (property !== 'custom' || !custom.name.startsWith('--')) continue;
-        found.push({ place, line, important, name: custom.name, value: withoutComments(custom.value) });
+        found.push({ place, line, column, important, name: custom.name, value: withoutComments(custom.value) });
       }
     }
     for (const inner of innerRules(rule).reverse()) waiting.push({ rule: inner, outer: place });
@@ -239,11 +251,12 @@ function printValues(values) {
     sheet.rules[0].value.declarations.declarations = declarations;
     return sheet;
   });
-  const lines = code.trim().split('\n').slice(1, -1);
+  // No `trim()`: it removes special spaces too, which are part of a CSS name.
+  const lines = code.replace(/\n+$/, '').split('\n').slice(1, -1);
   return values.map((_, i) => {
-    const line = lines[i]?.trim() ?? '';
-    if (lines.length !== values.length || !line.startsWith(`--v${i}:`)) throw new Error('a value cannot be printed');
-    return line.slice(`--v${i}:`.length).replace(/;$/, '').trim();
+    const start = `  --v${i}: `;
+    if (lines.length !== values.length || !lines[i].startsWith(start)) throw new Error('a value cannot be printed');
+    return lines[i].slice(start.length).replace(/;$/, '');
   });
 }
 
@@ -276,8 +289,8 @@ export function readCss(text, file, expected) {
   const order = Object.create(null);
   const found = customProperties(text).filter(({ name, place }) => owned.has(name) || wanted.keys.has(place));
   const printed = printValues(found.map(({ value }) => value));
-  for (const [i, { name, place, line, important, value }] of found.entries()) {
-    const key = wanted.keys.get(place) ?? `rule in line ${line}`;
+  for (const [i, { name, place, line, column, important, value }] of found.entries()) {
+    const key = wanted.keys.get(place) ?? `rule in line ${line}, column ${column}`;
     const where = `line ${line}: "${name}" in "${key}"`;
     if (important) throw new Error(`${where} is !important`);
     blocks[key] ??= Object.create(null);
