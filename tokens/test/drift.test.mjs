@@ -96,9 +96,9 @@ const relative = (name) => path.join(...repository(name).split('/'), themes[name
 
 /**
  * Writes the five copies, applies `edits` (theme -> text change, or null to leave
- * the file out) and runs the check on them.
+ * the file out), lets `prepare` change the folder and runs the check on them.
  */
-function check(t, edits = {}) {
+function check(t, edits = {}, prepare = () => {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'drift-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   for (const name of COPIES) {
@@ -109,6 +109,7 @@ function check(t, edits = {}) {
     fs.mkdirSync(path.dirname(path.join(dir, relative(name))), { recursive: true });
     fs.writeFileSync(path.join(dir, relative(name)), text);
   }
+  prepare(dir);
   const run = spawnSync(process.execPath, [CHECK, '--from', dir], { encoding: 'utf8', timeout: 30000 });
   return { code: run.status, out: run.stdout + run.stderr };
 }
@@ -229,7 +230,7 @@ test('two rules in one line are both named', (t) => {
 });
 
 test('a value the reader refuses is drift that shows it', (t) => {
-  for (const value of ['var(--paper)', 'var(--paper, 1px)', '{ a: b }', '"a\\a b;"', 'env(a)', 'calc(1px + 2%)', 'url("a")']) {
+  for (const value of ['var(--paper)', 'var(--paper, 1px)', '{ a: b }', '"a b;"', 'env(a)', 'calc(1px + 2%)', 'url("a")']) {
     const result = check(t, { editorial: swap('--ink: #17231b', `--ink: ${value}`) });
     expectRun(result, 1, 'drift, different: :root --ink: package "#17231b", project "', 'drift: 1,');
   }
@@ -289,6 +290,7 @@ const REFUSED = [
   ['neutral', swap("card: 'oklch(1 0 0)',", 'card: 1,'), '"card" is not a string'],
   ['neutral', swap("card: 'oklch(1 0 0)',", "card: 'oklch(1 0 0)', // x\r\tcard: 'y',"), 'unreadable form'],
   ['neutral', swap("card: 'oklch(1 0 0)',", "card: 'oklch(1 0 0)', // x\u2028\tcard: 'y',"), 'unreadable form'],
+  ['neutral', swap("card: 'oklch(1 0 0)',", "card: 'oklch(1 0 0)\r',"), 'unreadable form'],
   ['neutral', swap("card: 'oklch(1 0 0)',", "card: 'oklch(1 0 0)'"), 'the entry before has no comma'],
   ['neutral', swap("card: 'oklch(1 0 0)',", "c\\u0061rd: 'oklch(1 0 0)',"), 'unreadable form'],
   ['neutral', swap("card: 'oklch(1 0 0)',", `card:${' '.repeat(400)}'oklch(1 0 0)',`), 'is longer than 400 characters'],
@@ -303,8 +305,8 @@ const REFUSED = [
   // CSS.
   ['editorial', swap('--ink:', '*--ink:'), 'line 3: Unexpected token'],
   ['editorial', swap('--ink:', '--ink *:'), 'line 3: Unexpected token'],
-  ['editorial', append(':root { --\\69 nk: #000000; }'), '"--ink" in ":root" is declared twice'],
-  ['editorial', append(':r\\6fot { --ink: #000000; }'), '"--ink" in ":root" is declared twice'],
+  ['editorial', append(':root { --\\69 nk: #000000; }'), 'line 25: unsupported escape'],
+  ['editorial', append(':r\\6fot { --ink: #000000; }'), 'line 25: unsupported escape'],
   ['editorial', append('.a { src: url(/*); } :root { --ink: #000000; } /**/'), '"--ink" in ":root" is declared twice'],
   ['editorial', append('<!-- :root { --ink: #000000; } -->'), '"--ink" in ":root" is declared twice'],
   ['editorial', append('.a { content: "\n:root { --ink: #000000; }\n"; }'), 'line 25: Unexpected token BadString'],
@@ -314,7 +316,7 @@ const REFUSED = [
   ['concordia', swap('reduce) {', 'reduce)\u00a0{'), 'Unexpected token'],
   ['concordia', swap('@media (prefers', ';@media (prefers'), 'Invalid empty selector'],
   ['editorial', append('@property --ink { syntax: "*"; inherits: false; }'), 'line 25: unsupported rule of type "property"'],
-  ['editorial', append('@propert\\y --ink { syntax: "*"; inherits: false; }'), 'unsupported rule of type "property"'],
+  ['editorial', append('@propert\\y --ink { syntax: "*"; inherits: false; }'), 'line 25: unsupported escape'],
   ['editorial', append('<!-- @property --ink { syntax: "*"; inherits: false; }'), 'unsupported rule of type "property"'],
   ['editorial', append('--widget:hover, :root { --ink: #000000; }'), 'Invalid qualified rule'],
   ...['.a {', '.a { /* } */', '.a { b: "}"; ', '.a { b: u\\72l(}); ', ':is(', '@media ('].map((text) => [
@@ -322,7 +324,8 @@ const REFUSED = [
     append(text.repeat(1001) + '}'.repeat(1001)),
     'more than 1000 opening brackets',
   ]),
-  ['editorial', swap('--ink: #17231b', '--ink: r\\67 b(23.1 35 27)'), 'escape in the function name'],
+  ['editorial', swap('--ink: #17231b', '--ink: r\\67 b(23.1 35 27)'), 'line 3: unsupported escape'],
+  ['editorial', append(':root { --release\\2d 20270101: 1px; }'), 'line 25: unsupported escape'],
   ['editorial', swap('--ink: #17231b', '--ink: _gb(23 35 27)'), 'unsupported function _gb('],
   ['concordia', append('.a { width: 1.0000001px; }'), 'the number 1.0000001 is too exact'],
   ['concordia', append('.a { width: 1e-9px; }'), 'the number 1e-9 is too exact'],
@@ -373,7 +376,7 @@ test('a token on any other rule is drift', (t) => {
 });
 
 test('a new token on the same selector is found, however the selector is written', (t) => {
-  for (const selector of [':/**/root', ':ROOT', '/* a */ :root\f', ':r\\6fot']) {
+  for (const selector of [':/**/root', ':ROOT', '/* a */ :root\f']) {
     expectRun(check(t, { editorial: (text) => `${text}${selector} { --new: 1px; }\n` }), 1, 'drift, extra: :root --new');
   }
 });
@@ -413,8 +416,8 @@ test('a colour function is compared as it is written', (t) => {
 });
 
 test('CSS that declares no token changes nothing', (t) => {
-  const quoted = '.a { content: "\\"; } :root { --ink: #000000; } .b { content: \\""; }';
-  const other = '/* ........ \\ \u2014 " */ .caf\u00e9::after { content: "\u2192 /* { "; } .b { src: url( "a\u00e9" ); }';
+  const quoted = '.a { content: "; } :root { --ink: #000000; } .b { content: "; }';
+  const other = '/* ........ \u2014 " */ .caf\u00e9::after { content: "\u2192 /* { "; } .b { src: url( "a\u00e9" ); }';
   const edit = (text) => `@import "tailwindcss";\n${text}${quoted}\n${other}\n/* not closed`;
   expectRun(check(t, { editorial: edit }), 0);
 });
@@ -561,6 +564,15 @@ test('fetch: a partial answer is refused and not retried', async (t) => {
   const server = await serve(t, [206, 'part']);
   await assert.rejects(server.fetch(), /HTTP 206/);
   assert.equal(server.seen.length, 1);
+});
+
+test('a named pipe in place of a file is refused', { skip: process.platform === 'win32' }, (t) => {
+  const pipe = (dir) => {
+    const file = path.join(dir, relative('editorial'));
+    fs.rmSync(file);
+    assert.equal(spawnSync('mkfifo', [file]).status, 0);
+  };
+  expectRun(check(t, {}, pipe), 2, 'is not a file', 'not checked: 1, drift: 0');
 });
 
 test('fetch: a file that is not UTF-8 is refused and not retried', async (t) => {

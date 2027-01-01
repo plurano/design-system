@@ -18,8 +18,8 @@ const COLOR_FUNCTIONS = new Set(
   'rgb rgba hsl hsla hwb lab lch oklab oklch color color-mix light-dark contrast-color device-cmyk'.split(' '),
 );
 const HIDDEN = new Map([...COLOR_FUNCTIONS].map((name) => [`_${name.slice(1)}(`, `${name}(`]));
-// A CSS name with its escapes, and the bracket that makes it a function.
-const NAME = /(?:[\w\x80-\uffff-]|\\(?:[0-9a-f]{1,6}(?:\r\n|[ \t\r\n\f])?|[^0-9a-f\r\n\f]))+\(?/gi;
+// A CSS name, and the bracket that makes it a function.
+const NAME = /[\w\x80-\uffff-]+\(?/g;
 // Not inside a name such as `--release-20270101`.
 const NUMBER = /(?<![#\w\x80-\uffff]|[\w\x80-\uffff-]-)\.?\d[\d.]*(?:e[+-]?\d)?/gi;
 // Lightning CSS keeps about seven digits of a number, so eight characters or an exponent are too many.
@@ -31,7 +31,7 @@ const MARKER = /^@@ ([A-Za-z0-9]+) @@$/;
 const COMMENT = String.raw`(?:\/\/.*|\/\*(?:[^*]|\*(?!\/))*\*\/)`;
 const COMMENT_LINE = new RegExp(`^${COMMENT}$`);
 const ENTRY = new RegExp(
-  String.raw`^([A-Za-z_$][A-Za-z0-9_$]*):\s*(?:'([^'\\]*)'|(-?(?:0|[1-9][0-9]{0,5})(?:\.[0-9]{1,8})?)|(true|false)|(\{))\s*(,?)\s*${COMMENT}?$`,
+  String.raw`^([A-Za-z_$][A-Za-z0-9_$]*):\s*(?:'([^'\\\r]*)'|(-?(?:0|[1-9][0-9]{0,5})(?:\.[0-9]{1,8})?)|(true|false)|(\{))\s*(,?)\s*${COMMENT}?$`,
 );
 
 // The rules the files use. Another one can change a token without declaring it, as `@property` does.
@@ -185,6 +185,9 @@ function readInterface(text, file) {
  */
 function keepNumbers(text) {
   if (text.split(/[{([]/).length - 1 > MAX_BRACKETS) throw new Error(`more than ${MAX_BRACKETS} opening brackets`);
+  // An escape can hide a name or a number from the two patterns below.
+  const escape = text.indexOf('\\');
+  if (escape !== -1) throw new Error(`line ${text.slice(0, escape).split('\n').length}: unsupported escape`);
   for (const [number] of text.matchAll(NUMBER)) {
     if (number.length > MAX_NUMBER || /e/i.test(number)) {
       throw new Error(`the number ${number.slice(0, 20)} is too exact to compare`);
@@ -192,7 +195,6 @@ function keepNumbers(text) {
   }
   return text.replace(NAME, (name) => {
     if (!name.endsWith('(')) return name;
-    if (name.includes('\\')) throw new Error(`escape in the function name ${JSON.stringify(name.slice(0, 40))}`);
     if (HIDDEN.has(name.toLowerCase())) throw new Error(`unsupported function ${name}`);
     return COLOR_FUNCTIONS.has(name.slice(0, -1).toLowerCase()) ? `_${name.slice(1)}` : name;
   });
