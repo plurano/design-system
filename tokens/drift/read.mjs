@@ -269,13 +269,14 @@ function tidy(value) {
   return parts;
 }
 
-/** Tidies a value and the content of every function in it. */
+/** Tidies a value and the content of every function in it. The place of a `url(` in the file is not part of it. */
 function tidyAll(value) {
   const root = tidy(value);
   const waiting = [root];
   while (waiting.length > 0) {
     const parts = waiting.pop();
     for (const [i, part] of parts.entries()) {
+      if (part.type === 'url') parts[i] = { type: 'url', value: { ...part.value, loc: { line: 1, column: 1 } } };
       if (part.type !== 'function') continue;
       const inner = tidy(part.value.arguments);
       parts[i] = { type: 'function', value: { ...part.value, arguments: inner } };
@@ -319,10 +320,11 @@ function listProperties(text) {
 /**
  * Lists the custom properties with every value as it is written. `hideFunctions` finds names by a pattern
  * and not as CSS does, so the text as written must declare the same properties in the same places, and
- * with the same value where no name is hidden.
+ * with the same value where no name is hidden. No stylesheet is known to fail this, so the tests pass a
+ * faulty `hide`.
  */
-function customProperties(text) {
-  const hidden = listProperties(hideFunctions(text));
+export function customProperties(text, hide = hideFunctions) {
+  const hidden = listProperties(hide(text));
   const written = listProperties(text);
   const spot = (found) => found && `line ${found.line}, column ${found.column}: ${found.name}`;
   const isSame = (a, b) => {

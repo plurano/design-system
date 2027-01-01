@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { COPIES, checkCopies, fetchSource, run as runCheck } from '../drift/check.mjs';
+import { customProperties } from '../drift/read.mjs';
 import { TEST_DIR, TOKENS_ROOT } from './lib/paths.mjs';
 
 const { themes } = JSON.parse(fs.readFileSync(path.join(TEST_DIR, 'expected.json'), 'utf8'));
@@ -230,15 +231,30 @@ test('two rules in one line are both named', (t) => {
 });
 
 test('a value the reader refuses is drift that shows it', (t) => {
-  for (const value of ['var(--paper)', 'var(--paper, 1px)', '{ a: b }', '"a b;"', 'env(a)', 'calc(1px + 2%)', 'url("a")']) {
+  for (const value of ['var(--paper)', 'var(--paper, 1px)', '{ a: b }', '"a b;"', 'env(a)', 'calc(1px + 2.5%)', 'url("a")']) {
     const result = check(t, { editorial: swap('--ink: #17231b', `--ink: ${value}`) });
-    expectRun(result, 1, 'drift, different: :root --ink: package "#17231b", project "', 'drift: 1,');
+    expectRun(result, 1, `drift, different: :root --ink: package "#17231b", project ${JSON.stringify(value)}\n`, 'drift: 1,');
   }
   for (const edit of [swap('style: solid;', 'style: solid\u00a0;'), swap('style: solid;', 'style: \u00a0solid;')]) {
     expectRun(check(t, { concordia: edit }), 1, 'drift, different: :root --concordia-stroke-style: package "solid"', 'drift: 1,');
   }
-  const result = check(t, { editorial: swap('--ink: #17231b', '--ink: var(--paper)') });
-  expectRun(result, 1, 'project "var(--paper)"');
+});
+
+test('hidden function names must leave every property as it is', () => {
+  const css = ':root { --a: red; --b: f(1px); }';
+  assert.equal(customProperties(css).length, 2);
+  const faults = {
+    a: [['--a: red;', ''], ['--a: red', '--c: red'], ['red', 'blue'], [':root', '\n:root']],
+    b: [[' --b: f(1px);', '']],
+    d: [['}', '--d: 1; }']],
+  };
+  for (const [name, edits] of Object.entries(faults)) {
+    for (const [from, to] of edits) {
+      const hide = (text) => text.replace(from, to);
+      assert.notEqual(hide(css), css);
+      assert.throws(() => customProperties(css, hide), { message: new RegExp(`^line 1, column 1: --${name} is lost, added or changed`) });
+    }
+  }
 });
 
 test('a media block moved above the block it overrides is drift', (t) => {
