@@ -8,6 +8,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { COPIES, checkCopies, fetchSource, run as runCheck } from '../drift/check.mjs';
 import { customProperties } from '../drift/read.mjs';
 import { TEST_DIR, TOKENS_ROOT } from './lib/paths.mjs';
@@ -646,7 +647,12 @@ test('a check that cannot start exits 2, not 1', async (t) => {
 async function serve(t, ...answers) {
   const seen = [];
   const waits = [];
-  const pause = async (ms) => void waits.push(ms);
+  // Takes a moment, so a request sent before the end of the wait is noticed.
+  const pause = async (ms) => {
+    const before = seen.length;
+    await sleep(100);
+    waits.push(seen.length === before ? ms : 'not waited for');
+  };
   const server = http.createServer((request, response) => {
     const [status, body, headers = {}] = answers[Math.min(seen.length, answers.length - 1)];
     seen.push(request.url);

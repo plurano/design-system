@@ -10,7 +10,11 @@ import unittest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SETUP = re.compile(r"^[^#\n]*uses:\s*['\"]?actions/setup-node@", re.MULTILINE)
-FROM_FILE = re.compile(r"^\s*node-version-file:\s*\.node-version\s*$", re.MULTILINE)
+# Only this spelling passes: the input must belong to the setup step itself.
+FROM_FILE = re.compile(
+    r"^( +)uses: actions/setup-node@[^\n]*\n\1with:\n\1  node-version-file: \.node-version$",
+    re.MULTILINE,
+)
 OWN_VERSION = re.compile(r"^[^#\n]*\bnode-version['\"]?\s*:", re.MULTILINE)
 
 
@@ -46,13 +50,15 @@ class NodeVersionTest(unittest.TestCase):
 
     def test_other_ways_are_found(self) -> None:
         """A version in the workflow, no version and a mix of both are refused."""
-        setup = "      - uses: actions/setup-node@abc  # v7\n        with:\n"
+        setup = "        uses: actions/setup-node@abc  # v7\n        with:\n"
         from_file = "          node-version-file: .node-version\n"
         self.assertTrue(takes_version_from_file(setup + from_file))
         self.assertTrue(takes_version_from_file("jobs: {}\n"))
         for own in ('          node-version: "26"\n', "          node-version: 26.15.1\n", ""):
             self.assertFalse(takes_version_from_file(setup + own), own)
             self.assertFalse(takes_version_from_file(setup + from_file + setup + own), own)
+        elsewhere = setup.replace("with:", "env:") + from_file
+        self.assertFalse(takes_version_from_file(elsewhere))
 
 
 if __name__ == "__main__":
