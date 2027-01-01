@@ -27,8 +27,10 @@ const HIDE = 0xe000;
 const HIDDEN = /[\ue000-\ue07f]/g;
 // A CSS name, and the bracket that makes it a function.
 const NAME = /@?[\w\x80-\uffff-]+\(?/g;
-// Not inside a name such as `--release-20270101`.
-const NUMBER = /(?<![#\w\x80-\uffff]|[\w\x80-\uffff-]-)\.?\d[\d.]*(?:e[+-]?\d)?/gi;
+// Reads from left to right as CSS does, so that digits in `--release-20270101` and `#17231b` are part of a
+// name, while `0-1e2px` is two numbers. Only a number is captured, without its sign and its unit.
+const IDENT = String.raw`(?:--|-?[a-z_\x80-\uffff])[\w\x80-\uffff-]*`;
+const NUMBER = new RegExp(String.raw`<!--|#[\w\x80-\uffff-]*|${IDENT}|((?:\d*\.)?\d+(?:e[+-]?\d+)?)(?:${IDENT})?`, 'gi');
 // Lightning CSS keeps about seven digits of a number, so eight characters or an exponent are too many.
 const MAX_NUMBER = 7;
 // Keeps the time to match one line small.
@@ -205,7 +207,7 @@ function hideFunctions(text) {
     const line = text.slice(0, longer.index).split('\n').length;
     throw new Error(`line ${line}: unsupported name that ends in "url("`);
   }
-  for (const [number] of text.matchAll(NUMBER)) {
+  for (const [, number = ''] of text.matchAll(NUMBER)) {
     if (number.length > MAX_NUMBER || /e/i.test(number)) {
       throw new Error(`the number ${number.slice(0, 20)} is too exact to compare`);
     }

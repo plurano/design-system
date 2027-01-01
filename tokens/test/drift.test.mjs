@@ -471,7 +471,17 @@ test('digits in the name of a new token are no number', (t) => {
     const edit = append(`:root { ${name}: 1px; }`);
     expectRun(check(t, { editorial: edit }), 1, `drift, extra: :root ${name}: package none, project "1px"`, 'drift: 1,');
   }
+});
+
+test('a number that is too exact is found beside any other text', (t) => {
   expectRun(check(t, { editorial: append(':root { --new: -.12345678px; }') }), 2, 'the number .12345678 is too exact');
+  const places = ['#', '0-#', '0+#', '0.5-#', '0px -#', '1a/**/#', '#17231b/**/-#', '<!--#', '<!---#', '--a>#', '"a"#', 'f(#)'];
+  for (const place of places) {
+    for (const number of ['1e2', '1E-2', '.1e+2', '12345678', '1.2345678', '.12345678']) {
+      const css = `:root { --a: ${place.replace(/#(?!1)/, number)}px; }`;
+      assert.throws(() => customProperties(css), { message: `the number ${number} is too exact to compare` }, css);
+    }
+  }
 });
 
 test('a colour function is compared as it is written', (t) => {
