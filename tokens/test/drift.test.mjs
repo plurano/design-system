@@ -97,9 +97,10 @@ const relative = (name) => path.join(...repository(name).split('/'), themes[name
 
 /**
  * Writes the five copies, applies `edits` (theme -> text change, or null to leave
- * the file out), lets `prepare` change the folder and runs the check on them.
+ * the file out), lets `prepare` change the folder and runs the check on them,
+ * with `nodeArgs` for Node.js itself.
  */
-function check(t, edits = {}, prepare = () => {}) {
+function check(t, edits = {}, prepare = () => {}, nodeArgs = []) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'drift-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   for (const name of COPIES) {
@@ -112,7 +113,7 @@ function check(t, edits = {}, prepare = () => {}) {
   }
   prepare(dir);
   const options = { encoding: 'utf8', timeout: 30000, maxBuffer: 64 * 1024 * 1024 };
-  const run = spawnSync(process.execPath, [CHECK, '--from', dir], options);
+  const run = spawnSync(process.execPath, [...nodeArgs, CHECK, '--from', dir], options);
   return { code: run.status, out: run.stdout + run.stderr };
 }
 
@@ -644,19 +645,22 @@ test('a check that cannot start exits 2, not 1', async (t) => {
 /** Starts a local server that answers request number n with `answers[n]`. */
 async function serve(t, ...answers) {
   const seen = [];
+  const waits = [];
+  const pause = async (ms) => void waits.push(ms);
   const server = http.createServer((request, response) => {
-    const [status, body] = answers[Math.min(seen.length, answers.length - 1)];
+    const [status, body, headers = {}] = answers[Math.min(seen.length, answers.length - 1)];
     seen.push(request.url);
     if (status === 0) {
       request.socket.destroy();
       return;
     }
-    response.writeHead(status).end(body);
+    response.writeHead(status, headers).end(body);
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   t.after(() => server.close());
   const source = { owner: 'o', repo: 'r', path: 'a/b.css' };
-  return { seen, fetch: () => fetchSource(source, `http://127.0.0.1:${server.address().port}`) };
+  const base = `http://127.0.0.1:${server.address().port}`;
+  return { seen, waits, fetch: () => fetchSource(source, base, 20000, pause) };
 }
 
 test('fetch: 200 returns the text of the newest commit', async (t) => {
@@ -737,6 +741,40 @@ test('a named pipe in place of a file is refused', { skip: process.platform === 
   expectRun(check(t, {}, pipe), 2, 'is not a file', 'not checked: 1, drift: 0');
 });
 
+// Another process may put a named pipe there at any time. The hook does it at the worst
+// moment: after the first look at the path, or right before the file is opened.
+const SWAP_FOR_PIPE = `
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+let swapped = false;
+const swap = (file) => {
+  if (swapped || !String(file).endsWith(process.env.DRIFT_TEST_SWAP)) return;
+  swapped = true;
+  fs.rmSync(file);
+  if (spawnSync('mkfifo', [file]).status !== 0) throw new Error('mkfifo failed');
+  console.error('swapped for a pipe');
+};
+const { statSync } = fs;
+const { open } = fs.promises;
+fs.statSync = (file, ...rest) => {
+  const stat = statSync(file, ...rest);
+  swap(file);
+  return stat;
+};
+fs.promises.open = (file, ...rest) => {
+  swap(file);
+  return open(file, ...rest);
+};
+`;
+
+test('a file swapped for a named pipe during the check is refused', { skip: process.platform === 'win32' }, (t) => {
+  process.env.DRIFT_TEST_SWAP = relative('editorial');
+  t.after(() => delete process.env.DRIFT_TEST_SWAP);
+  const hook = `--import=data:text/javascript,${encodeURIComponent(SWAP_FOR_PIPE)}`;
+  const result = check(t, {}, () => {}, [hook]);
+  expectRun(result, 2, 'swapped for a pipe', 'is not a file', 'not checked: 1, drift: 0');
+});
+
 test('fetch: a file that is not UTF-8 is refused and not retried', async (t) => {
   const server = await serve(t, [200, Buffer.from([0x61, 0xff])]);
   await assert.rejects(server.fetch(), /is not valid UTF-8/);
@@ -755,6 +793,50 @@ test('fetch: a 500 or a dropped connection, then 200, succeeds', async (t) => {
     assert.equal(await server.fetch(), 'text');
     assert.equal(server.seen.length, 2);
   }
+});
+
+test('fetch: 429, then 200, waits as long as the server asks', async (t) => {
+  // Without a usable header: one minute, as GitHub advises.
+  for (const [asked, wait] of [['0', 0], ['7', 7000], ['60', 60000], [undefined, 60000], ['soon', 60000]]) {
+    const headers = asked === undefined ? {} : { 'Retry-After': asked };
+    const server = await serve(t, [429, 'no', headers], [200, 'text']);
+    assert.equal(await server.fetch(), 'text');
+    assert.deepEqual(server.waits, [wait], `Retry-After: ${asked}`);
+    assert.equal(server.seen.length, 2);
+  }
+});
+
+test('fetch: Retry-After may be a date', async (t) => {
+  const inSeconds = (seconds) => new Date(Date.now() + seconds * 1000).toUTCString();
+  const soon = await serve(t, [429, 'no', { 'Retry-After': inSeconds(30) }], [200, 'text']);
+  assert.equal(await soon.fetch(), 'text');
+  assert.ok(soon.waits[0] > 20000 && soon.waits[0] <= 30000, String(soon.waits));
+  const past = await serve(t, [429, 'no', { 'Retry-After': inSeconds(-30) }], [200, 'text']);
+  assert.equal(await past.fetch(), 'text');
+  assert.deepEqual(past.waits, [0]);
+});
+
+test('fetch: two 429 answers fail after one retry', async (t) => {
+  const server = await serve(t, [429, 'no', { 'Retry-After': '1' }]);
+  await assert.rejects(server.fetch(), /HTTP 429/);
+  assert.equal(server.seen.length, 2);
+  assert.deepEqual(server.waits, [1000]);
+});
+
+test('fetch: a wait of more than one minute is refused and not retried', async (t) => {
+  const server = await serve(t, [429, 'no', { 'Retry-After': '61' }]);
+  await assert.rejects(server.fetch(), /HTTP 429 .*asks to wait 61 s/);
+  assert.equal(server.seen.length, 1);
+  assert.deepEqual(server.waits, []);
+});
+
+test('fetch: a 503 waits only when the server asks', async (t) => {
+  const asked = await serve(t, [503, 'no', { 'Retry-After': '5' }], [200, 'text']);
+  assert.equal(await asked.fetch(), 'text');
+  assert.deepEqual(asked.waits, [5000]);
+  const plain = await serve(t, [503, 'no'], [200, 'text']);
+  assert.equal(await plain.fetch(), 'text');
+  assert.deepEqual(plain.waits, [0]);
 });
 
 test('fetch: a body of the cap passes, one byte more fails and is not retried', async (t) => {

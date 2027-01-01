@@ -7,6 +7,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
 /** The themes that a project still has its own copy of. */
@@ -17,6 +18,8 @@ const EXPECTED = new URL('../test/expected.json', import.meta.url);
 const MAX_BYTES = 1024 * 1024;
 const TIMEOUT_MS = 20000;
 const ATTEMPTS = 2;
+// GitHub advises to wait one minute when a limit is hit and the answer names no time.
+const MAX_WAIT_MS = 60000;
 const USAGE = 'usage: node drift/check.mjs [--from DIR]';
 
 /** An error that a second request cannot mend. */
@@ -51,6 +54,13 @@ async function readBody(body, where) {
   return decode(Buffer.concat(chunks), where);
 }
 
+/** The milliseconds that an answer asks to wait, as a number of seconds or a date; else `otherwise`. */
+function retryAfter(response, otherwise) {
+  const value = response.headers.get('retry-after') ?? '';
+  const wait = /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now();
+  return Number.isNaN(wait) ? otherwise : Math.max(0, wait);
+}
+
 /** Sends one request; throws FinalError when another try is useless. */
 async function request(url, timeout) {
   const response = await fetch(url, { signal: AbortSignal.timeout(timeout) });
@@ -58,15 +68,24 @@ async function request(url, timeout) {
   if (response.status === 200) return readBody(response.body, url);
   await response.body?.cancel();
   if (response.status === 404) throw new GoneError(`HTTP 404 for ${url}`);
-  const Kind = response.status >= 500 ? Error : FinalError;
-  throw new Kind(`HTTP ${response.status} for ${url}`);
+  const message = `HTTP ${response.status} for ${url}`;
+  const limited = response.status === 429;
+  if (!limited && response.status < 500) throw new FinalError(message);
+  const wait = retryAfter(response, limited ? MAX_WAIT_MS : 0);
+  if (wait > MAX_WAIT_MS) throw new FinalError(`${message}; the server asks to wait ${Math.ceil(wait / 1000)} s`);
+  throw Object.assign(new Error(message), { wait });
 }
 
-/** Fetches the newest text of a source file, with one retry on a network error or a 5xx answer. */
-export async function fetchSource(source, base = RAW_BASE, timeout = TIMEOUT_MS) {
+/**
+ * Fetches the newest text of a source file, with one retry on a network error, a 429 or
+ * a 5xx answer. Each theme is one file and is compared alone, so files of different
+ * commits never meet in one comparison.
+ */
+export async function fetchSource(source, base = RAW_BASE, timeout = TIMEOUT_MS, pause = sleep) {
   const url = `${base}/${source.owner}/${source.repo}/HEAD/${source.path}`;
   let last;
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    if (last !== undefined) await pause(last.wait ?? 0);
     try {
       return await request(url, timeout);
     } catch (error) {
@@ -78,14 +97,21 @@ export async function fetchSource(source, base = RAW_BASE, timeout = TIMEOUT_MS)
 }
 
 /** Reads the source file from a folder laid out as DIR/<owner>/<repo>/<path>. */
-function readLocal(dir, source) {
+async function readLocal(dir, source) {
   const file = path.join(dir, source.owner, source.repo, source.path);
-  // Undefined only when nothing is there; a folder that may not be read throws.
-  const stat = fs.statSync(file, { throwIfNoEntry: false });
-  if (stat === undefined) throw new GoneError(file);
-  // Reading a named pipe would wait for ever.
-  if (!stat.isFile()) throw new FinalError(`${file} is not a file`);
-  return readBody(fs.createReadStream(file), file);
+  // Opening a named pipe would wait for ever without O_NONBLOCK, which Windows does not have.
+  const flags = fs.constants.O_RDONLY | (fs.constants.O_NONBLOCK ?? 0);
+  const handle = await fs.promises.open(file, flags).catch((error) => {
+    // Only these mean that nothing is there; a folder that may not be read is another error.
+    throw ['ENOENT', 'ENOTDIR'].includes(error.code) ? new GoneError(file) : error;
+  });
+  try {
+    // The open file is checked and read, not the path: another file may be there by now.
+    if (!(await handle.stat()).isFile()) throw new FinalError(`${file} is not a file`);
+    return await readBody(handle.createReadStream({ autoClose: false }), file);
+  } finally {
+    await handle.close();
+  }
 }
 
 /** Throws when there is nothing to check or a listed theme has no expected values. */
