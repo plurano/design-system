@@ -38,24 +38,24 @@ function decode(bytes, where) {
   }
 }
 
-/** Reads a response body and stops as soon as it is larger than the cap. */
-async function readBody(response, url) {
+/** Reads a response body or a file stream and stops as soon as it is larger than the cap. */
+async function readBody(body, where) {
   const chunks = [];
   let size = 0;
   // Ends with the body, at the cap, or when the request's signal times out.
-  for await (const chunk of response.body ?? []) {
+  for await (const chunk of body ?? []) {
     size += chunk.length;
-    if (size > MAX_BYTES) throw new FinalError(`${url} is larger than ${MAX_BYTES} bytes`);
+    if (size > MAX_BYTES) throw new FinalError(`${where} is larger than ${MAX_BYTES} bytes`);
     chunks.push(chunk);
   }
-  return decode(Buffer.concat(chunks), url);
+  return decode(Buffer.concat(chunks), where);
 }
 
 /** Sends one request; throws FinalError when another try is useless. */
 async function request(url, timeout) {
   const response = await fetch(url, { signal: AbortSignal.timeout(timeout) });
   // Any other success, such as 206, may carry only a part of the file.
-  if (response.status === 200) return readBody(response, url);
+  if (response.status === 200) return readBody(response.body, url);
   await response.body?.cancel();
   if (response.status === 404) throw new GoneError(`HTTP 404 for ${url}`);
   const Kind = response.status >= 500 ? Error : FinalError;
@@ -85,10 +85,7 @@ function readLocal(dir, source) {
   if (stat === undefined) throw new GoneError(file);
   // Reading a named pipe would wait for ever.
   if (!stat.isFile()) throw new FinalError(`${file} is not a file`);
-  // The size of what was read: the file may have changed since the look at it.
-  const bytes = fs.readFileSync(file);
-  if (bytes.length > MAX_BYTES) throw new FinalError(`${file} is larger than ${MAX_BYTES} bytes`);
-  return decode(bytes, file);
+  return readBody(fs.createReadStream(file), file);
 }
 
 /** Throws when there is nothing to check or a listed theme has no expected values. */
@@ -104,7 +101,7 @@ async function checkTheme(name, theme, from, { compareTheme, readTheme }) {
   const source = { owner, repo, path: theme.source.path };
   const file = `${owner}/${repo} ${source.path}`;
   try {
-    const text = from === undefined ? await fetchSource(source) : readLocal(from, source);
+    const text = from === undefined ? await fetchSource(source) : await readLocal(from, source);
     return { name, file, ...compareTheme(theme, readTheme(name, text, source.path, theme.blocks)) };
   } catch (error) {
     const advice =

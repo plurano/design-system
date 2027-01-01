@@ -708,10 +708,18 @@ test('a file full of new keys is drift and the report is complete', (t) => {
   // Three base-52 letters name each key: 52 ** 3 is 140608.
   const letters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const key = (i) => letters[Math.floor(i / 2704)] + letters[Math.floor(i / 52) % 52] + letters[i % 52];
-  const rows = Array.from({ length: count }, (_, i) => `${key(i)}:'',\n`).join('');
-  const result = check(t, { neutral: (text) => text.replace(/^.*const lightTokens.*\n/m, (line) => line + rows) });
+  const entries = Array.from({ length: count }, (_, i) => `${key(i)}:'',\n`).join('');
+  const result = check(t, { neutral: (text) => text.replace(/^.*const lightTokens.*\n/m, (line) => line + entries) });
   assert.equal(result.code, 1, result.out.slice(0, 2000));
-  assert.match(result.out, new RegExp(`drift: ${count},`));
+  const rows = result.out.match(/^ +drift, extra: :root --color-\S+: package none, project ""$/gm);
+  assert.equal(new Set(rows).size, count);
+  assert.ok(result.out.includes(`drift: ${count},`));
+});
+
+// On Windows the file would really take up its size on the disk.
+test('only the start of a huge file is read', { skip: process.platform === 'win32' }, (t) => {
+  const grow = (dir) => fs.truncateSync(path.join(dir, relative('editorial')), 2 ** 40);
+  expectRun(check(t, {}, grow), 2, 'is larger than 1048576 bytes', 'not checked: 1, drift: 0');
 });
 
 test('fetch: a partial answer is refused and not retried', async (t) => {
