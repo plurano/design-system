@@ -80,8 +80,9 @@ export async function fetchSource(source, base = RAW_BASE, timeout = TIMEOUT_MS)
 /** Reads the source file from a folder laid out as DIR/<owner>/<repo>/<path>. */
 function readLocal(dir, source) {
   const file = path.join(dir, source.owner, source.repo, source.path);
-  if (!fs.existsSync(file)) throw new GoneError(file);
-  const stat = fs.statSync(file);
+  // Undefined only when nothing is there; a folder that may not be read throws.
+  const stat = fs.statSync(file, { throwIfNoEntry: false });
+  if (stat === undefined) throw new GoneError(file);
   // Reading a named pipe would wait for ever.
   if (!stat.isFile()) throw new FinalError(`${file} is not a file`);
   if (stat.size > MAX_BYTES) throw new FinalError(`${file} is larger than ${MAX_BYTES} bytes`);

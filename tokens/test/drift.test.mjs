@@ -687,6 +687,21 @@ test('fetch: a server that does not answer is given up', { timeout: 10000 }, asy
   await assert.rejects(fetchSource(source, `http://127.0.0.1:${server.address().port}`, 50), /cannot fetch .*timeout/);
 });
 
+// Windows has no such mode bits, and root may read every folder.
+const modesHold = process.platform !== 'win32' && process.getuid() !== 0;
+
+test('a file in a folder that may not be read is not reported as gone', { skip: !modesHold }, (t) => {
+  let folder;
+  const result = check(t, {}, (dir) => {
+    folder = path.dirname(path.join(dir, relative('concordia')));
+    fs.chmodSync(folder, 0o000);
+  });
+  // Else the folder could not be removed after the test.
+  fs.chmodSync(folder, 0o700);
+  expectRun(result, 2, 'EACCES', 'not checked: 1, drift: 0');
+  assert.ok(!result.out.includes('the file is gone'), result.out);
+});
+
 test('fetch: a partial answer is refused and not retried', async (t) => {
   const server = await serve(t, [206, 'part']);
   await assert.rejects(server.fetch(), /HTTP 206/);
