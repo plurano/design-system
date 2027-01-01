@@ -34,10 +34,11 @@ class NodeVersionTest(unittest.TestCase):
         self.assertRegex(text, r"\A\d+\.\d+\.\d+\n\Z")
 
     def test_workflows_read_the_file(self) -> None:
-        """At least one workflow sets up Node.js, and none names its own version."""
+        """Both workflows that run Node.js set it up, and no workflow names its own version."""
         folder = REPO_ROOT / ".github" / "workflows"
         texts = {p.name: p.read_text(encoding="utf-8") for p in folder.glob("*.y*ml")}
-        self.assertTrue(any(SETUP.search(text) for text in texts.values()))
+        for name in ("drift.yml", "release-build.yml"):
+            self.assertRegex(texts[name], SETUP)
         bad = sorted(name for name, text in texts.items() if not takes_version_from_file(text))
         self.assertEqual(bad, [])
 

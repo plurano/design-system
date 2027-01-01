@@ -666,7 +666,7 @@ async function serve(t, ...answers) {
   t.after(() => server.close());
   const source = { owner: 'o', repo: 'r', path: 'a/b.css' };
   const base = `http://127.0.0.1:${server.address().port}`;
-  return { seen, waits, fetch: () => fetchSource(source, base, 20000, pause) };
+  return { seen, waits, source, base, fetch: () => fetchSource(source, base, 20000, pause) };
 }
 
 test('fetch: 200 returns the text of the newest commit', async (t) => {
@@ -696,6 +696,15 @@ test('fetch: a server that does not answer is given up', { timeout: 10000 }, asy
   });
   const source = { owner: 'o', repo: 'r', path: 'a' };
   await assert.rejects(fetchSource(source, `http://127.0.0.1:${server.address().port}`, 50), /cannot fetch .*timeout/);
+});
+
+test('a file in place of a folder on the way means that the source is gone', (t) => {
+  const block = (dir) => {
+    const folder = path.dirname(path.join(dir, relative('concordia')));
+    fs.rmSync(folder, { recursive: true });
+    fs.writeFileSync(folder, '');
+  };
+  expectRun(check(t, {}, block), 2, 'the file is gone', 'not checked: 1, drift: 0');
 });
 
 // Windows has no such mode bits, and root may read every folder.
@@ -798,6 +807,7 @@ test('fetch: a 500 or a dropped connection, then 200, succeeds', async (t) => {
     const server = await serve(t, [first, 'no'], [200, 'text']);
     assert.equal(await server.fetch(), 'text');
     assert.equal(server.seen.length, 2);
+    assert.deepEqual(server.waits, [0]);
   }
 });
 
@@ -810,6 +820,14 @@ test('fetch: 429, then 200, waits as long as the server asks', async (t) => {
     assert.deepEqual(server.waits, [wait], `Retry-After: ${asked}`);
     assert.equal(server.seen.length, 2);
   }
+});
+
+test('fetch: the real wait takes the time that the server asks for', async (t) => {
+  const server = await serve(t, [429, 'no', { 'Retry-After': '1' }], [200, 'text']);
+  const start = performance.now();
+  assert.equal(await fetchSource(server.source, server.base), 'text');
+  const passed = performance.now() - start;
+  assert.ok(passed > 900, `${passed} ms`);
 });
 
 test('fetch: Retry-After may be a date', async (t) => {
