@@ -18,62 +18,40 @@ const camel = (property) => property.replace('--color-', '').replace(/-([a-z])/g
 const colorLines = (block, indent) =>
   Object.entries(block).map(([property, value]) => `${indent}${camel(property)}: '${value}',`);
 
-/** The neutral theme in the shape of tokens/index.ts. */
-function neutralTs() {
-  const object = (name, selector) =>
-    [
-      `/** Neutral tokens. */`,
-      `export const ${name}: SemanticTokens = {`,
-      ...colorLines(themes.neutral.blocks[selector], '\t'),
-      '};',
-    ].join('\n');
-  return [
-    'export interface SemanticTokens {\n\treadonly background: string;\n}',
-    object('lightTokens', ':root'),
-    object('darkTokens', '.dark'),
-    'export const css = (k: string) => `\\t--color-${k.replace(/[A-Z]/g, (c) => `-${c}`)}: x;`;',
-    '',
-  ].join('\n\n');
+const KNOWN_DIR = path.join(TOKENS_ROOT, 'drift/known');
+
+/** Fills the known text of a TypeScript file: each `@@ name @@` line becomes the lines `objects[name]`. */
+function fillKnown(theme, objects) {
+  const known = fs.readFileSync(path.join(KNOWN_DIR, `${theme}.txt`), 'utf8');
+  const filled = known.replace(/^@@ (\w+) @@$/gm, (_, name) => objects[name].join('\n'));
+  assert.equal(known.match(/^@@ /gm).length, Object.keys(objects).length);
+  return filled;
 }
 
-/** The violet-amber theme in the shape of presets/palette.ts. */
+/** The neutral theme as in tokens/index.ts. */
+const neutralTs = () =>
+  fillKnown('neutral', {
+    lightTokens: colorLines(themes.neutral.blocks[':root'], '\t'),
+    darkTokens: colorLines(themes.neutral.blocks['.dark'], '\t'),
+  });
+
+/** The violet-amber theme as in presets/palette.ts. */
 function paletteTs() {
   const mode = (name, selector) => [
     `\t${name}: {`,
     ...colorLines(themes['violet-amber'].blocks[selector], '\t\t'),
     '\t},',
   ];
-  return [
-    "import { tokensToCssVars } from '../tokens/index.js';",
-    'export const presetSnatchArr: PalettePreset = {',
-    "\tname: 'snatcharr', // the product",
-    ...mode('light', ':root'),
-    ...mode('dark', '.dark'),
-    '};',
-    '',
-  ].join('\n');
+  return fillKnown('violet-amber', {
+    presetSnatchArr: ["\tname: 'snatcharr', // the product", ...mode('light', ':root'), ...mode('dark', '.dark')],
+  });
 }
 
-const PRESETS = `export const presets: Record<InterfaceType, InterfacePreset> = {
-\tdesktop: presetDesktop,
-\t'10foot': preset10Foot,
-\thandheld: presetHandheld,
-\tdashboard: presetDashboard,
-};
-`;
-
-/** The interface theme in the shape of presets/index.ts. */
+/** The interface theme as in presets/index.ts. */
 function interfaceTs() {
-  const consts = {
-    desktop: 'presetDesktop',
-    '10foot': 'preset10Foot',
-    handheld: 'presetHandheld',
-    dashboard: 'presetDashboard',
-  };
-  const objects = Object.entries(consts).map(([name, constName]) => {
+  const lines = (name) => {
     const block = themes.interface.blocks[`[data-interface="${name}"]`];
     return [
-      `export const ${constName}: InterfacePreset = {`,
       `\tname: '${name}',`,
       `\tminTargetSize: '${block['--ui-min-target-size']}',`,
       `\tcontrolHeight: '${block['--ui-control-height']}',`,
@@ -81,10 +59,14 @@ function interfaceTs() {
       `\tspacingScale: ${block['--ui-spacing-scale']},`,
       `\tradius: '${block['--ui-radius']}',`,
       `\temphasizeFocus: ${block['--ui-focus-emphasis'] === '1'},`,
-      '};',
-    ].join('\n');
+    ];
+  };
+  return fillKnown('interface', {
+    presetDesktop: lines('desktop'),
+    preset10Foot: lines('10foot'),
+    presetHandheld: lines('handheld'),
+    presetDashboard: lines('dashboard'),
   });
-  return `${objects.join('\n\n')}\n\n${PRESETS}`;
 }
 
 /** A CSS theme: its blocks, then ordinary rules that use them. */
@@ -287,59 +269,51 @@ test('a line break in a name does not start a line of the report', (t) => {
 });
 
 const append = (line) => (text) => `${text}${line}\n`;
+const exchange = (a, b) => (text) => text.replaceAll(new RegExp(`\\b(?:${a}|${b})\\b`, 'g'), (m) => (m === a ? b : a));
+const other = (theme) => `differs from drift/known/${theme}.txt`;
 const REFUSED = [
-  ['neutral', append("lightTokens.card = 'x';"), 'const lightTokens, line'],
-  ['neutral', append("Object.assign(darkTokens, { card: 'x' });"), 'unknown use "Object.assign(darkTokens'],
-  [
-    'neutral',
-    append("export const lightTokensHigh = Object.assign(lightTokens, { card: 'x' });"),
-    'unknown use "export const lightTokensHigh',
-  ],
-  ['neutral', append("export const darkTokensX = (darkTokens.card = 'x');"), 'unknown use "export const darkTokensX'],
-  ['neutral', append('export const dimTokens: SemanticTokens = {\n};'), 'const dimTokens is not known'],
+  // Any text outside the token objects that is not the known text.
+  ['neutral', append("lightTokens.card = 'x';"), `${other('neutral')}: "lightTokens.card`],
+  ['neutral', append("light\\u0054okens.card = 'x';"), other('neutral')],
+  ['neutral', append("Object.assign(darkTokens, { card: 'x' });"), other('neutral')],
+  ['neutral', append('export const dimTokens: SemanticTokens = {\n};'), other('neutral')],
+  ['neutral', append('// a comment'), other('neutral')],
+  ['neutral', swap(/\n$/, ''), `${other('neutral')}: the end of the file`],
+  ['neutral', (text) => text.replaceAll('\n', '\r\n'), other('neutral')],
+  ['neutral', swap('= {\n\tbackground', '= make({\n\tbackground'), other('neutral')],
+  ['neutral', swap('options.light ?? lightTokens', 'options.light ?? darkTokens'), other('neutral')],
+  ['neutral', swap('`--color-$', '`--colour-$'), other('neutral')],
+  ['neutral', exchange('lightTokens', 'darkTokens'), other('neutral')],
+  ['violet-amber', append('export const presetTeal: PalettePreset = {\n};'), other('violet-amber')],
+  ['violet-amber', swap('ring: tokens.ring', 'ring: tokens.input'), other('violet-amber')],
+  ['interface', append('export const presetTv = {\n};'), other('interface')],
+  ['interface', append('export const version = 1, tv /* , */ : InterfacePreset /* , */ = {\n};'), other('interface')],
+  ['interface', append("presets.desktop.radius = '2rem';"), other('interface')],
+  ['interface', swap('handheld: presetHandheld,', 'handheld: presetDesktop,'), other('interface')],
+  ['interface', swap('desktop: presetDesktop,', "desktop: { ...presetDesktop, radius: '2rem' },"), other('interface')],
+  ['interface', swap(/export const presets: [\s\S]*?\n\};\n/, ''), other('interface')],
+  // Entries of a token object.
   ['neutral', swap("card: 'oklch(1 0 0)',", 'card: 1,'), '"card" is not a string'],
   ['neutral', swap("card: 'oklch(1 0 0)',", "card: 'oklch(1 0 0)', // x\r\tcard: 'y',"), 'unreadable form'],
   ['neutral', swap("card: 'oklch(1 0 0)',", "card: 'oklch(1 0 0)', // x\u2028\tcard: 'y',"), 'unreadable form'],
-  ['neutral', swap('lightTokens: SemanticTokens = {', 'lightTokens = make({'), 'unreadable form'],
+  ['neutral', swap("card: 'oklch(1 0 0)',", "card: 'oklch(1 0 0)'"), 'the entry before has no comma'],
+  ['neutral', swap("card: 'oklch(1 0 0)',", "c\\u0061rd: 'oklch(1 0 0)',"), 'unreadable form'],
+  ['neutral', swap("card: 'oklch(1 0 0)',", `card:${' '.repeat(400)}'oklch(1 0 0)',`), 'is longer than 400 characters'],
   ['violet-amber', swap('\tlight: {', "\thue: '1',\n\tlight: {"), 'unknown field "hue"'],
   ['violet-amber', swap('\tlight: {', '\tlight: {\n\t\tdeep: {'), 'unreadable nested object'],
-  ['violet-amber', swap(/\t\},\n\};\n$/, ''), 'the object is not closed'],
-  ['violet-amber', append('export const presetTeal: PalettePreset = {\n};'), 'const presetTeal is not known'],
+  ['violet-amber', swap('\t},\n\tdark', '\t}\n\tdark'), 'the entry before has no comma'],
+  ['violet-amber', (text) => text.slice(0, text.indexOf('\n};\n')), 'the object is not closed'],
   ['interface', swap("radius: '0.5rem',", "radius: '0.5rem',\n\tshadow: '1px',"), 'unknown field "shadow"'],
   ['interface', swap("radius: '0.5rem',", 'radius: 2,'), '"radius" is not a string'],
-  ['interface', swap("name: '10foot'", "name: 'desktop'"), 'name "desktop" is doubled'],
-  ['interface', append('export const presetTv = {\n};'), 'const presetTv is not known'],
-  [
-    'interface',
-    swap('desktop: presetDesktop,', "desktop: { ...presetDesktop, radius: '2rem' },"),
-    'const presetDesktop, line',
-  ],
-  ['neutral', append("const s = `${Object.assign(lightTokens, { card: 'x' })}`;"), 'unknown use "const s'],
-  ['neutral', append("const s = `${f(`a`, (lightTokens.card = 'x'), `b`)}`;"), 'unknown use "const s'],
-  ['neutral', append("const p = /[/*]/;\nlightTokens.card = 'x';\n/* end */"), 'unknown use "lightTokens.card'],
-  ['neutral', append("const p = /`/;\ndarkTokens.card = 'x';\nconst q = /`/;"), 'unknown use "darkTokens.card'],
-  ['neutral', append('const p = /[/*]/;\nexport const dimTokens: SemanticTokens = {\n};\n/* end */'), 'const dimTokens is not'],
-  ['neutral', append('/*\nexport const lightTokens = {\n*/'), 'unknown use "export const lightTokens = {"'],
-  ['interface', append('export const /* tv */ presetTv = {\n};'), 'const presetTv is not known'],
-  ['interface', append('export /* tv */ const // tv\n presetTv = {\n};'), 'const presetTv is not known'],
-  ['neutral', append('export const dimTokens /* a */ : /* b */ SemanticTokens = {\n};'), 'const dimTokens is not known'],
-  ['interface', append("export const version = 1, presetTv = { radius: '2rem' };"), 'const presetTv is not known'],
-  ['interface', append("export const version = 1, tv: InterfacePreset = { radius: '2rem' };"), 'const tv is not known'],
-  ['interface', append('export let presetTv = {\n};'), 'const presetTv is not known'],
-  ['interface', append('export const tv: InterfacePreset & { x: 1 } = {\n};'), 'const tv is not known'],
-  ['interface', swap('handheld: presetHandheld,', 'handheld: presetDesktop,'), 'const presetDesktop, line'],
-  [
-    'neutral',
-    append("Object.assign(false ?\n  fallback: lightTokens,\n  { card: 'x' });"),
-    'unknown use "fallback: lightTokens,"',
-  ],
-  ['neutral', append('const pale = options.light ?? lightTokens;'), 'unknown use "const pale'],
-  ['neutral', (text) => `${text}//${'x'.repeat(65536 - text.length - 1)}`, 'is longer than 65536 characters'],
-  ['neutral', append('// lightTokens is a comment'), 'unknown use "// lightTokens'],
-  ['neutral', swap("card: 'oklch(1 0 0)',", "card: 'oklch(1 0 0)'"), 'the entry before has no comma'],
-  ['violet-amber', swap('\t},\n\tdark', '\t}\n\tdark'), 'the entry before has no comma'],
+  ['interface', swap("name: 'desktop'", "name: 'handheld'"), 'const presetDesktop: "name" is not "desktop"'],
+  ['interface', swap("\tname: '10foot',\n", ''), 'const preset10Foot: "name" is not "10foot"'],
+  // CSS.
   ['editorial', swap('--ink:', '*--ink:'), '"--ink" in ":root" has an unreadable form'],
   ['editorial', swap('--ink:', '--ink *:'), '"--ink" in ":root" has an unreadable form'],
+  ['editorial', append('.a/**/.b { --ink: #000000; }'), 'a comment inside'],
+  ['editorial', append('.a /* x */ .b { --ink: #000000; }'), 'a comment inside'],
+  ['editorial', swap('--ink: #17231b', '--ink: #17231b /* x */'), 'has an unreadable form'],
+  ['concordia', swap('(prefers-reduced-motion: reduce)', '(prefers-reduced-motion:/**/reduce)'), 'a comment inside'],
   ['editorial', append(`/*${'x'.repeat(1024 * 1024)}*/`), 'is larger than 1048576 bytes'],
 ];
 
@@ -349,15 +323,19 @@ for (const [i, [name, edit, message]] of REFUSED.entries()) {
   });
 }
 
-test('plain uses and template strings without a token name are read', (t) => {
-  const edit = (text) =>
-    `${text}const s = \`\nexport const other = {\n\`;\n\tconst light = options.light ?? lightTokens;\n`;
-  expectRun(check(t, { neutral: edit }), 0);
+test('two interface constants with exchanged contents are refused', (t) => {
+  const edit = (text) => {
+    const entries = (name) => text.match(new RegExp(`const ${name}: InterfacePreset = \\{\\n([\\s\\S]*?)\\};`))[1];
+    const [desktop, handheld] = [entries('presetDesktop'), entries('presetHandheld')];
+    return text.replace(desktop, '@').replace(handheld, desktop).replace('@', handheld);
+  };
+  expectRun(check(t, { interface: edit }), 2, 'const presetDesktop: "name" is not "desktop"');
 });
 
-test('a TypeScript file of the longest accepted length is read, also when it is full of comment openings', (t) => {
-  const fill = (text) => `${text}//${'a/*'.repeat(65536)}`.slice(0, 65536);
-  expectRun(check(t, { neutral: fill }), 0);
+test('another kind of space in a CSS selector or media query is part of a word', (t) => {
+  const edit = swap('(prefers-reduced-motion: reduce)', '(prefers-reduced-motion:\u00a0reduce)');
+  expectRun(check(t, { concordia: edit }), 1, 'drift, missing: @media (prefers-reduced-motion: reduce) > :root');
+  expectRun(check(t, { concordia: swap('(prefers-reduced-motion: reduce)', '(prefers-reduced-motion:\n\treduce)') }), 0);
 });
 
 test('the order of different tokens in one block is no drift', (t) => {
@@ -365,13 +343,8 @@ test('the order of different tokens in one block is no drift', (t) => {
   expectRun(check(t, { editorial: edit }), 0);
 });
 
-test('the local semantic object of the palette functions is read', (t) => {
-  const edit = (text) => `${text}function f() {\n\tconst semantic: SemanticTokens = {\n\t};\n}\n`;
-  expectRun(check(t, { 'violet-amber': edit }), 0);
-});
-
 test('the last entry of an object needs no comma', (t) => {
-  const edit = (text) => text.replaceAll(/,(\n\t*\})/g, '$1');
+  const edit = (text) => text.replaceAll(/('oklch[^\n]*),(\n\t*\})/g, '$1$2');
   expectRun(check(t, { neutral: edit, 'violet-amber': edit }), 0);
 });
 
@@ -386,13 +359,6 @@ const UNREADABLE = [
     'doubled key',
     swap("\tcard: 'oklch(1 0 0)',\n", "\tcard: 'oklch(1 0 0)',\n\tcard: 'oklch(1 0 0)',\n"),
     'key "card" is doubled',
-  ],
-  ['missing const', swap('const lightTokens', 'const paleTokens'), 'const lightTokens is missing'],
-  ['doubled const', (text) => `${text}export const lightTokens = {\n};\n`, 'const lightTokens is declared twice'],
-  [
-    'commented-out const',
-    (text) => text.replace('export const lightTokens', '/*\nexport const lightTokens').replace('};', '};\n*/'),
-    'const lightTokens is missing',
   ],
   ['string concatenation', swap("card: 'oklch(1 0 0)',", "card: 'oklch(1 0 0)' + '',"), 'unreadable form'],
 ];

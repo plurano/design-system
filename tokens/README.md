@@ -91,9 +91,9 @@ node --test test/contrast.test.mjs
 
 Some projects still keep their own copy of a theme. In a checkout of this repository, `pnpm run drift` in `tokens/` fetches the newest version of each copy and names every token that differs from the package: another value, missing, extra or, in CSS, set in several places that follow each other in another order. The order of different tokens inside one block changes nothing and is not reported. The known accessibility corrections are listed apart, either as still open or as taken over by the project. The files are read as text and never run.
 
-The check reads the token objects of the TypeScript files and the custom properties of the CSS files. It does not read the functions that turn the objects into CSS, the product name of a palette, or files that a stylesheet imports. The statements that use a token object today are listed in `drift/read.mjs`. Any other use, such as an assignment to it or a changed `presets` list, gives exit code 2, even when it is harmless. So does its name in a comment or a string.
+In the TypeScript files the check reads the entries of the token objects. All other text of those files must equal the known text in `drift/known/`, where a line such as `@@ lightTokens @@` stands for the entries of one object. Any other text, even a new comment, gives exit code 2. Then read the change in the project: if it changes no token and adds none, copy the new text into the file in `drift/known/`; otherwise teach `drift/read.mjs` to read it.
 
-A change made later through the `presets` list, such as `presets.desktop.radius = …`, or through any other name for the object is not seen. Neither is a new preset whose constant gets its value in another way than `name = …`, or has neither a name that starts with `preset` nor a plain annotation with one of the token types. In CSS the check finds a changed token everywhere, but a new property only in a block the theme already has, with the same selector and media query.
+In the CSS files the check reads the custom properties. It finds a changed token everywhere, but a new property only in a block the theme already has, with the same selector and media query. It does not read files that a stylesheet imports. The product name of a palette is not compared.
 
 - Exit code 0: no drift.
 - Exit code 1: drift.

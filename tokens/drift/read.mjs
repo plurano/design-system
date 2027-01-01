@@ -5,49 +5,28 @@
 // The files come from other repositories: they are read as text and never
 // imported or run.
 
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 import { normalizeCssValue } from '../test/lib/parse-css.mjs';
 
 const MAX_DEPTH = 32;
-// The project files have a few thousand characters. The searches below grow with the square of the
-// length for a text of unclosed comments; at this size they still end within seconds.
-const MAX_TS_LENGTH = 64 * 1024;
-// Comments, strings and template strings, in the order they open.
-const LEXEMES = /\/\*[\s\S]*?\*\/|\/\/[^\n\r\u2028\u2029]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\[\s\S]|[^`\\])*`/g;
-const ENTRY = /^([A-Za-z_$][A-Za-z0-9_$]*):\s*(?:'([^'\\]*)'|(-?[0-9]+(?:\.[0-9]+)?)|(true|false)|(\{))\s*(,?)$/;
+// Keeps the time to match one line small.
+const MAX_LINE = 400;
+const KNOWN = fileURLToPath(new URL('./known/', import.meta.url));
+const MARKER = /^@@ ([A-Za-z0-9]+) @@$/;
+const COMMENT = String.raw`(?:\/\/.*|\/\*(?:[^*]|\*(?!\/))*\*\/)`;
+const COMMENT_LINE = new RegExp(`^${COMMENT}$`);
+const ENTRY = new RegExp(
+  String.raw`^([A-Za-z_$][A-Za-z0-9_$]*):\s*(?:'([^'\\]*)'|(-?[0-9]+(?:\.[0-9]+)?)|(true|false)|(\{))\s*(,?)\s*${COMMENT}?$`,
+);
 
-// The statements of the project files that name a token object or type after its declaration, line by
-// line. Only these exact statements are accepted: a line alone could be part of another expression.
-const KNOWN_USES = {
-  neutral: [['const light = options.light ?? lightTokens;'], ['const dark = options.dark ?? darkTokens;']],
-  'violet-amber': [['const semantic: SemanticTokens = {']],
-  interface: [
-    [
-      'export const presets: Record<InterfaceType, InterfacePreset> = {',
-      'desktop: presetDesktop,',
-      "'10foot': preset10Foot,",
-      'handheld: presetHandheld,',
-      'dashboard: presetDashboard,',
-      '};',
-    ],
-  ],
+const INTERFACE_NAMES = {
+  presetDesktop: 'desktop',
+  preset10Foot: '10foot',
+  presetHandheld: 'handheld',
+  presetDashboard: 'dashboard',
 };
-// What may stand between two words: spaces and comments. Each comment matches in one way only.
-const GAP = String.raw`(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/|\/\/[^\n\r\u2028\u2029]*[\n\r\u2028\u2029])`;
-const TYPES = '(?:SemanticTokens|PaletteTokens|PalettePreset|InterfacePreset)';
-// A new token object: a name that starts with `preset` or has one of the token types, and gets a
-// value. It may stand anywhere in a declaration, also after a comma.
-const TOKEN_CONST = new RegExp(
-  String.raw`(?<![A-Za-z0-9_$.])(?:(preset(?!s\b)[A-Za-z0-9_$]+)${GAP}*(?::|=(?!=))|([A-Za-z0-9_$]+)${GAP}*:${GAP}*${TYPES}\b[^;,(){}=]*=)`,
-  'g',
-);
-// An exported one is found by its type alone, whatever follows the type.
-const EXPORTED_CONST = new RegExp(
-  String.raw`\bexport${GAP}+const${GAP}+([A-Za-z0-9_$]+)${GAP}*:${GAP}*${TYPES}\b`,
-  'g',
-);
-
-const INTERFACE_CONSTS = ['presetDesktop', 'preset10Foot', 'presetHandheld', 'presetDashboard'];
 const INTERFACE_FIELDS = {
   minTargetSize: ['--ui-min-target-size', 'string'],
   controlHeight: ['--ui-control-height', 'string'],
@@ -57,81 +36,20 @@ const INTERFACE_FIELDS = {
   emphasizeFocus: ['--ui-focus-emphasis', 'boolean'],
 };
 
-/** Empties comments and template strings and keeps every line break, so line numbers stay. */
-function blankComments(text) {
-  return text.replace(LEXEMES, (found) => {
-    if (found.startsWith("'") || found.startsWith('"')) return found;
-    const blank = found.replace(/[^\n]/g, ' ');
-    return found.startsWith('`') ? `\`${blank.slice(2)}\`` : blank;
-  });
-}
-
-/** Finds the one declaration of a const and returns the lines and the index after its opening line. */
-function findConst(text, file, name) {
-  if (text.length > MAX_TS_LENGTH) throw new Error(`${file} is longer than ${MAX_TS_LENGTH} characters`);
-  const code = blankComments(text);
-  const found = [...code.matchAll(new RegExp(`\\bconst\\s+${name}(?![A-Za-z0-9_$])`, 'g'))];
-  const lineOf = (match) => code.slice(0, match.index).split('\n').length;
-  if (found.length !== 1) {
-    const where = found.length === 0 ? 'is missing' : `is declared twice, lines ${found.map(lineOf).join(' and ')}`;
-    throw new Error(`${file}: const ${name} ${where}`);
-  }
-  const lines = code.split('\n');
-  const start = lineOf(found[0]);
-  const opening = new RegExp(`^export const ${name}(?:\\s*:\\s*[A-Za-z0-9_]+)?\\s*=\\s*\\{$`);
-  if (!opening.test(lines[start - 1].trim())) {
-    throw new Error(`${file}: const ${name}, line ${start}: unreadable form`);
-  }
-  return { lines, start };
-}
-
-/** Splits a text into trimmed lines and empties the known statements, so line numbers stay. */
-function withoutKnownUses(text, uses) {
-  const lines = text.split('\n').map((line) => line.trim());
-  for (const use of uses) {
-    for (let i = 0; i + use.length <= lines.length; i++) {
-      if (use.every((line, k) => lines[i + k] === line)) lines.fill('', i, i + use.length);
-    }
-  }
-  return lines;
-}
-
 /**
- * Throws when a token object is used in a way that could change it, or when the file declares one more.
- * Reads the raw text, comments and strings included: code that blankComments takes for a comment,
- * for example after the regular expression `/[/*]/`, cannot hide a use here.
+ * Reads the lines of one object from `start` to its closing `};`: strings, numbers, booleans and one
+ * nested level, one entry a line. Returns the object and the index of the closing line.
  */
-function assertOnlyConsts(text, file, names, uses) {
-  const lines = withoutKnownUses(text, uses);
-  const rest = lines.join('\n');
-  for (const match of [...rest.matchAll(TOKEN_CONST), ...rest.matchAll(EXPORTED_CONST)]) {
-    const name = match[1] ?? match[2];
-    if (!names.includes(name)) throw new Error(`${file}: const ${name} is not known to the check`);
-  }
-  const declared = new Set();
-  for (const [i, line] of lines.entries()) {
-    const used = names.find((name) => new RegExp(`(?<![A-Za-z0-9_$])${name}(?![A-Za-z0-9_$])`).test(line));
-    if (used === undefined) continue;
-    // readTsConst has already accepted one declaration of this name.
-    if (!declared.has(used) && new RegExp(`^export const ${used}(?![A-Za-z0-9_$])`).test(line)) {
-      declared.add(used);
-      continue;
-    }
-    throw new Error(`${file}: const ${used}, line ${i + 1}: unknown use ${JSON.stringify(line.slice(0, 80))}`);
-  }
-}
-
-/** Reads the object of an exported const: strings, numbers, booleans and one nested level. */
-export function readTsConst(text, file, name) {
-  const { lines, start } = findConst(text, file, name);
+function readObject(lines, start, file, name) {
   const top = Object.create(null);
   let target = top;
   let commaMissing = false;
   for (let i = start; i < lines.length; i++) {
     const line = lines[i].trim();
     const fail = (why) => new Error(`${file}: const ${name}, line ${i + 1}: ${why}`);
-    if (line === '') continue;
-    if (target === top && line === '};') return top;
+    if (line.length > MAX_LINE) throw fail(`is longer than ${MAX_LINE} characters`);
+    if (line === '' || COMMENT_LINE.test(line)) continue;
+    if (target === top && line === '};') return { value: top, end: i };
     if (target !== top && (line === '}' || line === '},')) {
       target = top;
       commaMissing = line === '}';
@@ -156,6 +74,36 @@ export function readTsConst(text, file, name) {
   throw new Error(`${file}: const ${name}, line ${start}: the object is not closed`);
 }
 
+/**
+ * Reads the token objects of a TypeScript file. Every line outside them must equal the known file in
+ * `known/`, where a line `@@ name @@` stands for the entries of an object: code that was never seen
+ * could change a token in more ways than a search can find.
+ */
+function readObjects(theme, text, file) {
+  const known = fs.readFileSync(`${KNOWN}${theme}.txt`, 'utf8').split('\n');
+  const lines = text.split('\n');
+  const unknown = (at) => {
+    const found = at < lines.length ? JSON.stringify(lines[at].slice(0, 80)) : 'the end of the file';
+    return new Error(`${file}: line ${at + 1} differs from drift/known/${theme}.txt: ${found}`);
+  };
+  const objects = Object.create(null);
+  let at = 0;
+  for (const line of known) {
+    const name = line.match(MARKER)?.[1];
+    if (name !== undefined) {
+      const { value, end } = readObject(lines, at, file, name);
+      objects[name] = value;
+      at = end;
+    } else if (lines[at] === line) {
+      at += 1;
+    } else {
+      throw unknown(at);
+    }
+  }
+  if (at !== lines.length) throw unknown(at);
+  return objects;
+}
+
 /** Turns colour keys such as `cardForeground` into `--color-card-foreground` declarations. */
 function colorBlock(tokens, file, name) {
   if (typeof tokens !== 'object') throw new Error(`${file}: const ${name}: an object of colours is missing`);
@@ -169,19 +117,21 @@ function colorBlock(tokens, file, name) {
 
 /** Reads the light and dark consts of the neutral theme. */
 function readNeutral(text, file) {
-  const block = (name) => colorBlock(readTsConst(text, file, name), file, name);
-  const blocks = { ':root': block('lightTokens'), '.dark': block('darkTokens') };
-  assertOnlyConsts(text, file, ['lightTokens', 'darkTokens'], KNOWN_USES.neutral);
-  return { blocks };
+  const { lightTokens, darkTokens } = readObjects('neutral', text, file);
+  return {
+    blocks: {
+      ':root': colorBlock(lightTokens, file, 'lightTokens'),
+      '.dark': colorBlock(darkTokens, file, 'darkTokens'),
+    },
+  };
 }
 
 /** Reads the palette preset of the violet-amber theme. */
 function readPalette(text, file) {
   const name = 'presetSnatchArr';
-  const preset = readTsConst(text, file, name);
+  const preset = readObjects('violet-amber', text, file)[name];
   const unknown = Object.keys(preset).filter((key) => !['name', 'light', 'dark'].includes(key));
   if (unknown.length > 0) throw new Error(`${file}: const ${name}: unknown field "${unknown[0]}"`);
-  assertOnlyConsts(text, file, [name], KNOWN_USES['violet-amber']);
   return {
     blocks: { ':root': colorBlock(preset.light, file, name), '.dark': colorBlock(preset.dark, file, name) },
   };
@@ -200,17 +150,14 @@ function interfaceBlock(preset, file, name) {
   return block;
 }
 
-/** Reads the four interface presets. */
+/** Reads the four interface presets; each must keep its name, which the `presets` list relies on. */
 function readInterface(text, file) {
   const blocks = {};
-  for (const name of INTERFACE_CONSTS) {
-    const preset = readTsConst(text, file, name);
-    if (typeof preset.name !== 'string') throw new Error(`${file}: const ${name}: "name" is not a string`);
-    const selector = `[data-interface="${preset.name}"]`;
-    if (Object.hasOwn(blocks, selector)) throw new Error(`${file}: const ${name}: name "${preset.name}" is doubled`);
-    blocks[selector] = interfaceBlock(preset, file, name);
+  for (const [name, preset] of Object.entries(readObjects('interface', text, file))) {
+    const wanted = INTERFACE_NAMES[name];
+    if (preset.name !== wanted) throw new Error(`${file}: const ${name}: "name" is not "${wanted}"`);
+    blocks[`[data-interface="${wanted}"]`] = interfaceBlock(preset, file, name);
   }
-  assertOnlyConsts(text, file, INTERFACE_CONSTS, KNOWN_USES.interface);
   return { blocks };
 }
 
@@ -221,7 +168,12 @@ function blockKey(decl) {
   for (let depth = 0; node.type !== 'root'; depth++) {
     if (depth === MAX_DEPTH) throw new Error('rules are nested too deeply');
     const label = node.type === 'atrule' ? `@${node.name} ${node.params}`.trim() : node.selector;
-    parts.unshift(label.replace(/\s+/g, ' '));
+    // postcss drops some comments here and keeps others; browsers end a word at each.
+    if (node.raws.selector || node.raws.params || label.includes('/*')) {
+      throw new Error(`a comment inside "${label}" is not supported`);
+    }
+    // The space characters of CSS only: any other one is part of a word.
+    parts.unshift(label.replace(/[ \t\r\n\f]+/g, ' '));
     node = node.parent;
   }
   return parts.join(' > ');
@@ -237,8 +189,12 @@ function plainName(prop) {
   });
 }
 
-/** Says whether only spaces, semicolons and comments surround the name; postcss drops a `*` before it, browsers do not. */
+/**
+ * Says whether the value has no comment and only spaces, semicolons and comments surround the name;
+ * postcss drops a `*` before the name, browsers do not.
+ */
 function isPlainDecl({ raws }) {
+  if (raws.value) return false;
   const between = raws.between.replace(/\/\*[\s\S]*?\*\//g, '');
   return /^[ \t\r\n\f;]*$/.test(raws.before) && /^[ \t\r\n\f]*:[ \t\r\n\f]*$/.test(between);
 }
