@@ -13,11 +13,12 @@ import { normalizeCssValue } from '../test/lib/parse-css.mjs';
 // Lightning CSS ends the process on very deep nesting: 1000 levels work, 2000 `@media` blocks do not.
 // Counting every opening bracket needs no knowledge of CSS, and nesting cannot be deeper than the count.
 const MAX_BRACKETS = 1000;
-// Lightning CSS rounds the numbers in these functions: `rgb(23.1 35 27)` becomes `#17231b`.
-const COLOR_FUNCTIONS = new Set(
-  'rgb rgba hsl hsla hwb lab lch oklab oklch color color-mix light-dark contrast-color device-cmyk'.split(' '),
-);
-const HIDDEN = new Map([...COLOR_FUNCTIONS].map((name) => [`_${name.slice(1)}(`, `${name}(`]));
+// Lightning CSS rounds the numbers in functions it knows: `rgb(23.1 35 27)` becomes `#17231b`. It gets to see
+// only these names, which stand in selectors or, as `url(`, have content with rules of its own.
+const SHOWN = new Set('url is not has where nth-child nth-last-child nth-of-type nth-last-of-type'.split(' '));
+// Any other function name gets its first character moved to this private part of Unicode.
+const HIDE = 0xe000;
+const HIDDEN = /[\ue000-\ue07f]/g;
 // A CSS name, and the bracket that makes it a function.
 const NAME = /[\w\x80-\uffff-]+\(?/g;
 // Not inside a name such as `--release-20270101`.
@@ -180,29 +181,31 @@ function readInterface(text, file) {
 }
 
 /**
- * Prepares a stylesheet so that Lightning CSS keeps every value as it is written. The first letter of a
- * colour function becomes `_`: the parser then leaves its content alone, and every column stays the same.
+ * Prepares a stylesheet so that Lightning CSS keeps every value as it is written. It does not know the
+ * hidden function names, so it leaves their content alone, and every column stays the same.
  */
-function keepNumbers(text) {
+function hideFunctions(text) {
   if (text.split(/[{([]/).length - 1 > MAX_BRACKETS) throw new Error(`more than ${MAX_BRACKETS} opening brackets`);
-  // An escape can hide a name or a number from the two patterns below.
-  const escape = text.indexOf('\\');
-  if (escape !== -1) throw new Error(`line ${text.slice(0, escape).split('\n').length}: unsupported escape`);
+  // An escape can hide a name or a number from the patterns; the other characters mark the hidden names.
+  const wrong = text.search(/[\\\ue000-\ue07f]/);
+  if (wrong !== -1) {
+    const line = text.slice(0, wrong).split('\n').length;
+    throw new Error(`line ${line}: unsupported ${text[wrong] === '\\' ? 'escape' : 'character'}`);
+  }
   for (const [number] of text.matchAll(NUMBER)) {
     if (number.length > MAX_NUMBER || /e/i.test(number)) {
       throw new Error(`the number ${number.slice(0, 20)} is too exact to compare`);
     }
   }
   return text.replace(NAME, (name) => {
-    if (!name.endsWith('(')) return name;
-    if (HIDDEN.has(name.toLowerCase())) throw new Error(`unsupported function ${name}`);
-    return COLOR_FUNCTIONS.has(name.slice(0, -1).toLowerCase()) ? `_${name.slice(1)}` : name;
+    if (!name.endsWith('(') || name.charCodeAt(0) > 0x7f || SHOWN.has(name.slice(0, -1).toLowerCase())) return name;
+    return String.fromCharCode(HIDE + name.charCodeAt(0)) + name.slice(1);
   });
 }
 
-/** Gives the colour functions their names back. */
-function showColors(text) {
-  return text.replace(NAME, (name) => HIDDEN.get(name.toLowerCase()) ?? name);
+/** Gives the functions their names back. */
+function showFunctions(text) {
+  return text.replace(HIDDEN, (first) => String.fromCharCode(first.charCodeAt(0) - HIDE));
 }
 
 /** Runs a stylesheet through Lightning CSS, whose parser is the one of Firefox; text it must skip or repair throws. */
@@ -223,11 +226,55 @@ function innerRules({ type, value }) {
   return value.rules.map((box) => ({ type: 'margin-box', value: box }));
 }
 
-/** Removes the comments of a parsed value and the spaces around it. */
-function withoutComments(value) {
-  const parts = value.filter((part) => part.value?.type !== 'comment');
-  const isText = (part) => part.value?.type !== 'white-space';
-  return parts.slice(Math.max(0, parts.findIndex(isText)), parts.findLastIndex(isText) + 1);
+const SPACE = { type: 'token', value: { type: 'white-space', value: ' ' } };
+// Keeps two words apart: `sol/**/id` is not `solid`.
+const EMPTY_COMMENT = { type: 'token', value: { type: 'comment', value: '' } };
+const isGap = ({ type, value }) => type === 'token' && (value.type === 'white-space' || value.type === 'comment');
+const isComma = ({ type, value }) => type === 'token' && value.type === 'comma';
+const isSlash = ({ type, value }) => type === 'token' && value.type === 'delim' && value.value === '/';
+
+/** Lightning CSS reads `150ms` and writes `.15s`. It keeps seven digits, the rest is rounding. */
+function milliseconds({ type, value }) {
+  return { type: 'milliseconds', value: Number((type === 'seconds' ? value * 1000 : value).toPrecision(7)) };
+}
+
+/**
+ * Gives equal values one form: no space at the ends, one after a comma, one on each side of a slash, and
+ * one for any other run of spaces and comments. Functions are at most MAX_BRACKETS deep.
+ */
+function tidy(value) {
+  const parts = [];
+  let gap = null;
+  for (const part of value) {
+    if (isGap(part)) {
+      gap = gap === SPACE || part.value.type === 'white-space' ? SPACE : EMPTY_COMMENT;
+      continue;
+    }
+    const last = parts.at(-1);
+    if (last !== undefined && !isComma(part)) {
+      if (isComma(last) || isSlash(last) || isSlash(part)) parts.push(SPACE);
+      else if (gap !== null) parts.push(gap);
+    }
+    parts.push(part.type === 'time' ? { type: 'time', value: milliseconds(part.value) } : part);
+    gap = null;
+  }
+  return parts;
+}
+
+/** Tidies a value and the content of every function in it. */
+function tidyAll(value) {
+  const root = tidy(value);
+  const waiting = [root];
+  while (waiting.length > 0) {
+    const parts = waiting.pop();
+    for (const [i, part] of parts.entries()) {
+      if (part.type !== 'function') continue;
+      const inner = tidy(part.value.arguments);
+      parts[i] = { type: 'function', value: { ...part.value, arguments: inner } };
+      waiting.push(inner);
+    }
+  }
+  return root;
 }
 
 /**
@@ -237,7 +284,7 @@ function withoutComments(value) {
  */
 function customProperties(text) {
   let sheet;
-  parseCss(keepNumbers(text), (parsed) => void (sheet = parsed));
+  parseCss(hideFunctions(text), (parsed) => void (sheet = parsed));
   const found = [];
   const waiting = sheet.rules.map((rule) => ({ rule, outer: '' })).reverse();
   while (waiting.length > 0) {
@@ -253,7 +300,7 @@ function customProperties(text) {
     for (const [list, important] of [[declarations, false], [importantDeclarations, true]]) {
       for (const { property, value: custom } of list) {
         if (property !== 'custom' || !custom.name.startsWith('--')) continue;
-        found.push({ place, line, column, important, name: custom.name, value: withoutComments(custom.value) });
+        found.push({ place, line, column, important, name: custom.name, value: tidyAll(custom.value) });
       }
     }
     for (const inner of innerRules(rule).reverse()) waiting.push({ rule: inner, outer: place });
@@ -261,22 +308,30 @@ function customProperties(text) {
   return found;
 }
 
-/** Writes parsed values as CSS text, one spelling for equal values. */
-function printValues(values) {
-  // Lightning CSS writes a missing part as null, as in `var(--a)`, and does not read that back.
-  const plain = JSON.parse(JSON.stringify(values, (_, part) => part ?? undefined));
-  const declarations = plain.map((value, i) => ({ property: 'custom', value: { name: `--v${i}`, value } }));
+/** Writes a parsed value as CSS text. */
+function printCss(value) {
   const code = parseCss(':root { --v: 0; }', (sheet) => {
-    sheet.rules[0].value.declarations.declarations = declarations;
+    sheet.rules[0].value.declarations.declarations = [{ property: 'custom', value: { name: '--v', value } }];
     return sheet;
   });
-  // No `trim()`: it removes special spaces too, which are part of a CSS name.
-  const lines = code.replace(/\n+$/, '').split('\n').slice(1, -1);
-  return values.map((_, i) => {
-    const start = `  --v${i}: `;
-    if (lines.length !== values.length || !lines[i].startsWith(start)) throw new Error('a value cannot be printed');
-    return showColors(lines[i].slice(start.length).replace(/;$/, ''));
-  });
+  return showFunctions(code.slice(code.indexOf('--v: ') + 5, code.lastIndexOf(';')));
+}
+
+/**
+ * Writes a parsed value for the report. Lightning CSS cannot write every value, and it rounds some. Text
+ * that does not read back as the same value could equal another one, so such a value is shown as parsed.
+ */
+function printValue(value) {
+  const parsed = JSON.stringify(value);
+  let reason = 'it reads back as another value';
+  try {
+    const text = printCss(value);
+    const [again] = customProperties(`:root { --v: ${text}; }`);
+    if (JSON.stringify(again.value) === parsed) return text;
+  } catch (error) {
+    reason = error.message;
+  }
+  return `parsed as ${parsed}, not written as CSS: ${reason}`;
 }
 
 /** Parses the blocks of a theme, with keys such as `@media (a: b) > :root`: the key of each place and the parsed values. */
@@ -308,8 +363,7 @@ export function readCss(text, file, expected) {
   const blocks = Object.create(null);
   const order = Object.create(null);
   const found = customProperties(text).filter(({ name, place }) => owned.has(name) || isInside(place));
-  const printed = printValues(found.map(({ value }) => value));
-  for (const [i, { name, place, line, column, important, value }] of found.entries()) {
+  for (const { name, place, line, column, important, value } of found) {
     const key = wanted.keys.get(place) ?? `rule in line ${line}, column ${column}`;
     const where = `line ${line}: "${name}" in "${key}"`;
     if (important) throw new Error(`${where} is !important`);
@@ -317,7 +371,7 @@ export function readCss(text, file, expected) {
     if (Object.hasOwn(blocks[key], name)) throw new Error(`${where} is declared twice`);
     // An equal value gets the spelling of the package: `.5rem` is `0.5rem`.
     const equal = wanted.values[key]?.[name] === JSON.stringify(value);
-    blocks[key][name] = equal ? expected[key][name] : printed[i];
+    blocks[key][name] = equal ? expected[key][name] : printValue(value);
     order[name] ??= [];
     order[name].push(key);
   }

@@ -326,7 +326,8 @@ const REFUSED = [
   ]),
   ['editorial', swap('--ink: #17231b', '--ink: r\\67 b(23.1 35 27)'), 'line 3: unsupported escape'],
   ['editorial', append(':root { --release\\2d 20270101: 1px; }'), 'line 25: unsupported escape'],
-  ['editorial', swap('--ink: #17231b', '--ink: _gb(23 35 27)'), 'unsupported function _gb('],
+  ['editorial', swap('--ink: #17231b', '--ink: \ue072gb(23 35 27)'), 'line 3: unsupported character'],
+  ['editorial', append(':unknown(a), :root { --ink: #000000; }'), 'is not recognized as a valid pseudo-class'],
   ['concordia', append('.a { width: 1.0000001px; }'), 'the number 1.0000001 is too exact'],
   ['concordia', append('.a { width: 1e-9px; }'), 'the number 1e-9 is too exact'],
   ['interface', swap('spacingScale: 1,', 'spacingScale: 01,'), 'unreadable form'],
@@ -409,8 +410,16 @@ test('digits in the name of a new token are no number', (t) => {
 });
 
 test('a colour function is compared as it is written', (t) => {
-  for (const color of ['rgb(23.1 35 27)', 'rgba(23, 35, 27, .999)', 'color-mix(in srgb, #17231b 99.9%, #17231b)']) {
-    const result = check(t, { editorial: swap('--ink: #17231b', `--ink: ${color}`) });
+  const colors = [
+    'rgb(23.1 35 27)',
+    'RGBA(23, 35, 27, .999)',
+    'color-mix(in srgb, #17231b 99.9%, #17231b)',
+    'alpha(from #17231b / .999)',
+    'unknown(rgb(23.1 35 27))',
+    '-x-new(rgb(23.1 35 27))',
+  ];
+  for (const color of colors) {
+    const result = check(t, { editorial: swap('--ink: #17231b', `--ink:${color}`) });
     expectRun(result, 1, `drift, different: :root --ink: package "#17231b", project "${color}"`, 'drift: 1,');
   }
 });
@@ -430,6 +439,39 @@ test('the order of different tokens in one block is no drift', (t) => {
 test('the last entry of an object needs no comma', (t) => {
   const edit = (text) => text.replaceAll(/('oklch[^\n]*),(\n\t*\})/g, '$1$2');
   expectRun(check(t, { neutral: edit, 'violet-amber': edit }), 0);
+});
+
+test('a value that Lightning CSS cannot write or rounds is drift', (t) => {
+  const values = { '100000px': 100000, '2126504': 2126504, '83.5rad': 83.5, '1259.1s': 1259100 };
+  for (const [value, shown] of Object.entries(values)) {
+    const result = check(t, { editorial: swap('--ink: #17231b', `--ink: ${value}`) });
+    expectRun(result, 1, '--ink: package "#17231b", project "parsed as [', `value\\":${shown}`, 'drift: 1,');
+  }
+});
+
+test('a time in another unit is no drift', (t) => {
+  const edit = (text) => text.replace('150ms', '.15s');
+  expectRun(check(t, { concordia: edit }), 0);
+});
+
+test('a comment that splits a word is drift', (t) => {
+  for (const value of ['sol/**/id', 'sol/* a *//* b */id']) {
+    const result = check(t, { concordia: swap('style: solid;', `style: ${value};`) });
+    expectRun(result, 1, '--concordia-stroke-style: package "solid", project "sol/**/id"', 'drift: 1,');
+  }
+});
+
+test('other spaces and comments in a list or a function are no drift', (t) => {
+  const edits = [
+    (text) => text.replaceAll(/, (?=[a-z"])/g, ','),
+    (text) => text.replaceAll(/, (?=[a-z"])/g, ' /* a */ ,\n/* b *//* c */ '),
+    (text) => text.replaceAll(/cubic-bezier\(([^)]*)\)/g, (_, list) => `cubic-bezier( ${list.replaceAll(', ', ' ,')}/**/ )`),
+  ];
+  for (const edit of edits) {
+    const changed = ['concordia', 'editorial'].filter((name) => edit(FIXTURES[name]()) !== FIXTURES[name]());
+    assert.ok(changed.length > 0);
+    expectRun(check(t, Object.fromEntries(changed.map((name) => [name, edit]))), 0);
+  }
 });
 
 test('spaces, comments and semicolons around a CSS name are read', (t) => {
