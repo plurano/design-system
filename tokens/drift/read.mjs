@@ -7,10 +7,11 @@
 
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import postcss from 'postcss';
+import { transform } from 'lightningcss';
 import { normalizeCssValue } from '../test/lib/parse-css.mjs';
 
-const MAX_DEPTH = 32;
+// Lightning CSS ends the process on very deep nesting.
+const MAX_DEPTH = 64;
 // Keeps the time to match one line small.
 const MAX_LINE = 400;
 const KNOWN = fileURLToPath(new URL('./known/', import.meta.url));
@@ -21,12 +22,10 @@ const ENTRY = new RegExp(
   String.raw`^([A-Za-z_$][A-Za-z0-9_$]*):\s*(?:'([^'\\]*)'|(-?[0-9]+(?:\.[0-9]+)?)|(true|false)|(\{))\s*(,?)\s*${COMMENT}?$`,
 );
 
-// A comment, a quoted string or one plain character; no backslash and no unquoted `url(`.
-const CSS_TEXT =
-  /\/\*[^]*?\*\/|"[^"\\\r\n\f]*"|'[^'\\\r\n\f]*'|(?!\/\*|url\([ \t\r\n]*[^"' \t\r\n])[\t\r\n !#-&(-[\]-~]/giy;
-const PROPERTY = /^--[A-Za-z0-9_-]+$/;
-// The at-rules the files use. Another one can change a token without declaring it, as `@property` does.
-const AT_RULES = new Set(['bottom-center', 'import', 'media', 'page']);
+// The rules the files use. Another one can change a token without declaring it, as `@property` does.
+const RULES = new Set(['import', 'margin-box', 'media', 'nested-declarations', 'page', 'style']);
+// The check does not read imported files, so a new import needs a look.
+const IMPORTS = new Set(['tailwindcss']);
 
 const INTERFACE_NAMES = {
   presetDesktop: 'desktop',
@@ -168,50 +167,101 @@ function readInterface(text, file) {
   return { blocks };
 }
 
-/**
- * Empties the comments of a stylesheet and throws on text the check does not know. Without a backslash,
- * an unquoted `url(` and special characters outside quotes, postcss and a browser see the same words.
- */
-function plainCss(text, file) {
-  let end = 0;
-  const plain = text.replace(CSS_TEXT, (part, offset) => {
-    end = offset + part.length;
-    return part.startsWith('/*') ? part.replace(/[^\n]/g, ' ') : part;
+/** Throws on brackets nested deeper than any of the files needs; brackets in strings and comments count too. */
+function assertDepth(text) {
+  let depth = 0;
+  for (const [bracket] of text.matchAll(/[()[\]{}]/g)) {
+    depth = '([{'.includes(bracket) ? depth + 1 : Math.max(0, depth - 1);
+    if (depth > MAX_DEPTH) throw new Error(`brackets are nested deeper than ${MAX_DEPTH}`);
+  }
+}
+
+/** Runs a stylesheet through Lightning CSS, whose parser is the one of Firefox; text it must skip or repair throws. */
+function parseCss(text, StyleSheet) {
+  const { code, warnings } = transform({
+    filename: 'theme.css',
+    code: Buffer.from(text),
+    errorRecovery: false,
+    visitor: { StyleSheet },
   });
-  if (end !== text.length) {
-    const line = text.slice(0, end).split('\n').length;
-    throw new Error(`${file}: line ${line}: unsupported CSS text ${JSON.stringify(text.slice(end, end + 40))}`);
-  }
-  return plain;
+  if (warnings.length > 0) throw Object.assign(new Error(warnings[0].message), { loc: warnings[0].loc });
+  return code.toString();
 }
 
-/** Throws on an at-rule or a custom property in a form the check does not know. */
-function assertKnownNode(node, file) {
-  const fail = (what) => new Error(`${file}: line ${node.source.start.line}: unsupported ${JSON.stringify(what)}`);
-  if (node.type === 'atrule' && !AT_RULES.has(node.name)) throw fail(`@${node.name} ${node.params}`);
-  // postcss reads `--a, :root { ... }` as a property, a browser as a rule.
-  if (node.type === 'decl' && node.prop.startsWith('--') && !(PROPERTY.test(node.prop) && !/[{}]/.test(node.value))) {
-    throw fail(node.toString().slice(0, 80));
-  }
+/** Lists the rules inside a rule; the margin boxes of `@page` get a type like the others. */
+function innerRules({ type, value }) {
+  if (type !== 'page') return value.rules ?? [];
+  return value.rules.map((box) => ({ type: 'margin-box', value: box }));
 }
 
-/** Names the place of a declaration: its at-rules and selector, outermost first. */
-function blockKey(decl) {
-  // Directly in an at-rule there is no selector, and the key ends in an empty part.
-  const parts = decl.parent.type === 'atrule' ? [''] : [];
-  let node = decl.parent;
-  for (let depth = 0; node.type !== 'root'; depth++) {
-    if (depth === MAX_DEPTH) throw new Error('rules are nested too deeply');
-    const label = node.type === 'atrule' ? `@${node.name} ${node.params}`.trim() : node.selector;
-    parts.unshift(label.replace(/\s+/g, ' '));
-    node = node.parent;
-  }
-  return parts.join(' > ');
+/** Removes the comments of a parsed value and the spaces around it. */
+function withoutComments(value) {
+  const parts = value.filter((part) => part.value?.type !== 'comment');
+  const isText = (part) => part.value?.type !== 'white-space';
+  return parts.slice(Math.max(0, parts.findIndex(isText)), parts.findLastIndex(isText) + 1);
 }
 
-/** Says whether only spaces and semicolons surround the name; postcss drops a `*` before it, browsers do not. */
-function isPlainDecl({ raws }) {
-  return /^[\s;]*$/.test(raws.before) && /^\s*:\s*$/.test(raws.between);
+/**
+ * Lists every custom property of a stylesheet in document order. `place` is the same text for two rules
+ * with the same selectors and at-rules, however they are written; `line` is the line of the rule.
+ */
+function customProperties(text) {
+  assertDepth(text);
+  let sheet;
+  parseCss(text, (parsed) => void (sheet = parsed));
+  const found = [];
+  const waiting = sheet.rules.map((rule) => ({ rule, outer: '' })).reverse();
+  while (waiting.length > 0) {
+    const { rule, outer } = waiting.pop();
+    const { type, value } = rule;
+    const line = (value?.loc?.line ?? 0) + 1;
+    if (!RULES.has(type)) throw new Error(`line ${line}: unsupported rule of type "${type}"`);
+    if (type === 'import' && !IMPORTS.has(value.url)) throw new Error(`line ${line}: unsupported import "${value.url}"`);
+    const place = `${outer}${JSON.stringify([type, value.query, value.selectors, value.marginBox])}`;
+    const { declarations = [], importantDeclarations = [] } = value.declarations ?? {};
+    for (const [list, important] of [[declarations, false], [importantDeclarations, true]]) {
+      for (const { property, value: custom } of list) {
+        if (property !== 'custom' || !custom.name.startsWith('--')) continue;
+        found.push({ place, line, important, name: custom.name, value: withoutComments(custom.value) });
+      }
+    }
+    for (const inner of innerRules(rule).reverse()) waiting.push({ rule: inner, outer: place });
+  }
+  return found;
+}
+
+/** Writes parsed values as CSS text, one spelling for equal values. */
+function printValues(values) {
+  // Lightning CSS writes a missing part as null, as in `var(--a)`, and does not read that back.
+  const plain = JSON.parse(JSON.stringify(values, (_, part) => part ?? undefined));
+  const declarations = plain.map((value, i) => ({ property: 'custom', value: { name: `--v${i}`, value } }));
+  const code = parseCss(':root { --v: 0; }', (sheet) => {
+    sheet.rules[0].value.declarations.declarations = declarations;
+    return sheet;
+  });
+  const lines = code.trim().split('\n').slice(1, -1);
+  return values.map((_, i) => {
+    const line = lines[i]?.trim() ?? '';
+    if (lines.length !== values.length || !line.startsWith(`--v${i}:`)) throw new Error('a value cannot be printed');
+    return line.slice(`--v${i}:`.length).replace(/;$/, '').trim();
+  });
+}
+
+/** Parses the blocks of a theme, with keys such as `@media (a: b) > :root`: the key of each place and the parsed values. */
+function parseExpected(expected) {
+  const keys = new Map();
+  const values = Object.create(null);
+  for (const [key, block] of Object.entries(expected)) {
+    const parts = key.split(' > ');
+    const body = Object.entries(block).map(([name, value]) => `${name}: ${value};`);
+    const text = `${parts.join(' { ')} { ${body.join(' ')} }${' }'.repeat(parts.length - 1)}`;
+    values[key] = Object.create(null);
+    for (const { place, name, value } of customProperties(text)) {
+      keys.set(place, key);
+      values[key][name] = JSON.stringify(value);
+    }
+  }
+  return { keys, values };
 }
 
 /**
@@ -221,22 +271,23 @@ function isPlainDecl({ raws }) {
  */
 export function readCss(text, file, expected) {
   const owned = new Set(Object.values(expected).flatMap((block) => Object.keys(block)));
+  const wanted = parseExpected(expected);
   const blocks = Object.create(null);
   const order = Object.create(null);
-  const root = postcss.parse(plainCss(text, file));
-  root.walk((node) => assertKnownNode(node, file));
-  root.walkDecls(/^--/, (decl) => {
-    const key = blockKey(decl);
-    if (!owned.has(decl.prop) && !Object.hasOwn(expected, key)) return;
-    const where = `${file}: line ${decl.source.start.line}: "${decl.prop}" in "${key}"`;
-    if (!isPlainDecl(decl)) throw new Error(`${where} has an unreadable form`);
-    if (decl.important) throw new Error(`${where} is !important`);
+  const found = customProperties(text).filter(({ name, place }) => owned.has(name) || wanted.keys.has(place));
+  const printed = printValues(found.map(({ value }) => value));
+  for (const [i, { name, place, line, important, value }] of found.entries()) {
+    const key = wanted.keys.get(place) ?? `rule in line ${line}`;
+    const where = `line ${line}: "${name}" in "${key}"`;
+    if (important) throw new Error(`${where} is !important`);
     blocks[key] ??= Object.create(null);
-    if (Object.hasOwn(blocks[key], decl.prop)) throw new Error(`${where} is declared twice`);
-    blocks[key][decl.prop] = decl.value.trim();
-    order[decl.prop] ??= [];
-    order[decl.prop].push(key);
-  });
+    if (Object.hasOwn(blocks[key], name)) throw new Error(`${where} is declared twice`);
+    // An equal value gets the spelling of the package: `.5rem` is `0.5rem`.
+    const equal = wanted.values[key]?.[name] === JSON.stringify(value);
+    blocks[key][name] = equal ? expected[key][name] : printed[i];
+    order[name] ??= [];
+    order[name].push(key);
+  }
   return { blocks, order };
 }
 
@@ -255,7 +306,7 @@ export function readTheme(name, text, file, expected) {
     return READERS[name](text, file, expected);
   } catch (error) {
     if (error.message.startsWith(`${file}:`)) throw error;
-    throw new Error(`${file}: ${error.reason ?? error.message}${error.line ? `, line ${error.line}` : ''}`);
+    throw new Error(`${file}: ${error.loc ? `line ${error.loc.line}: ` : ''}${error.message}`);
   }
 }
 

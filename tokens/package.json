@@ -38,6 +38,7 @@
     "@terrazzo/plugin-css": "2.11.0",
     "@terrazzo/plugin-js": "2.11.0",
     "culori": "4.0.2",
+    "lightningcss": "1.33.0",
     "postcss": "8.5.35",
     "yaml": "2.9.1"
   }

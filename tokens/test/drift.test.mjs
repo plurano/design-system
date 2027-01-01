@@ -157,7 +157,7 @@ const DIFFERENCES = [
     '--concordia-motion-duration: 5ms',
     '@media (prefers-reduced-motion: reduce) > :root --concordia-motion-duration: package "0ms", project "5ms"',
   ],
-  ['editorial', '--ink: #17231b', '--ink: #000000', ':root --ink: package "#17231b", project "#000000"'],
+  ['editorial', '--ink: #17231b', '--ink: #17231c', ':root --ink: package "#17231b", project "#17231c"'],
 ];
 
 for (const [name, from, to, line] of DIFFERENCES) {
@@ -168,6 +168,8 @@ for (const [name, from, to, line] of DIFFERENCES) {
 
 test('equal values in another spelling are not drift', (t) => {
   expectRun(check(t, { editorial: swap('#17231b', '#17231B') }), 0);
+  const edit = (text) => text.replaceAll('0.5rem', '.5rem').replace('#ffffff', '#FFF');
+  expectRun(check(t, { concordia: edit }), 0);
 });
 
 test('a corrected property with a third value is drift, not known', (t) => {
@@ -216,14 +218,18 @@ test('an owned property under another selector or media query is drift', (t) => 
   expectRun(
     check(t, { editorial: edit }),
     1,
-    'drift, extra: .hero --ink',
-    'drift, extra: @media (max-width: 760px) > :root --paper',
+    'drift, extra: rule in line 25 --ink',
+    'drift, extra: rule in line 26 --paper',
   );
 });
 
 test('a value the reader refuses is drift that shows it', (t) => {
+  for (const value of ['var(--paper)', 'var(--paper, 1px)', '{ a: b }', '"a\\a b;"', 'env(a)', 'calc(1px + 2%)', 'url("a")']) {
+    const result = check(t, { editorial: swap('--ink: #17231b', `--ink: ${value}`) });
+    expectRun(result, 1, 'drift, different: :root --ink: package "#17231b", project "', 'drift: 1,');
+  }
   const result = check(t, { editorial: swap('--ink: #17231b', '--ink: var(--paper)') });
-  expectRun(result, 1, ':root --ink: package "#17231b", project "var(--paper)"');
+  expectRun(result, 1, 'project "var(--paper)"');
 });
 
 test('a media block moved above the block it overrides is drift', (t) => {
@@ -243,7 +249,7 @@ test('a value declared again after its media block is drift, wherever the block 
 test('selectors named like object members are read', (t) => {
   for (const selector of ['__proto__', 'constructor']) {
     const result = check(t, { editorial: (text) => `${text}${selector} { --ink: #000000; }\n` });
-    expectRun(result, 1, `drift, extra: ${selector} --ink`);
+    expectRun(result, 1, 'drift, extra: rule in line 25 --ink');
   }
 });
 
@@ -287,24 +293,27 @@ const REFUSED = [
   ['interface', swap("name: 'desktop'", "name: 'handheld'"), 'const presetDesktop: "name" is not "desktop"'],
   ['interface', swap("\tname: '10foot',\n", ''), 'const preset10Foot: "name" is not "10foot"'],
   // CSS.
-  ['editorial', swap('--ink:', '*--ink:'), '"--ink" in ":root" has an unreadable form'],
-  ['editorial', swap('--ink:', '--ink *:'), '"--ink" in ":root" has an unreadable form'],
-  ['editorial', append(':root { --\\69 nk: #000000; }'), 'unsupported CSS text "\\\\69 nk'],
-  ['editorial', append('@propert\\y --ink { syntax: "*"; inherits: false; }'), 'unsupported CSS text "\\\\y'],
-  ['editorial', append('.a { content: "\\"; } :root { --ink: #000000; } .b { content: \\""; }'), 'unsupported CSS text'],
-  ['editorial', append('.a { content: "\n:root { --ink: #000000; }\n"; }'), 'unsupported CSS text "\\"'],
-  ['editorial', append('.a { src: url(/*); } :root { --ink: #000000; } /**/'), 'unsupported CSS text "url(/*)'],
-  ['editorial', append('.a { src: URL( a"b ); }'), 'unsupported CSS text "URL( a'],
-  ['editorial', append('/* not closed'), 'unsupported CSS text "/* not closed'],
-  ['editorial', append('.caf\u00e9 { color: red; }'), 'unsupported CSS text "\u00e9'],
-  ['editorial', append(':root\u00a0{ --ink: #000000; }'), 'unsupported CSS text'],
-  ['editorial', append('.a\f{ color: red; }'), 'unsupported CSS text'],
-  ['concordia', swap('reduce) {', 'reduce)\u00a0{'), 'unsupported CSS text'],
-  ['concordia', swap('motion: reduce', 'motion:\u00a0reduce'), 'unsupported CSS text'],
-  ['editorial', append('@property --ink { syntax: "*"; inherits: false; }'), 'unsupported "@property --ink"'],
-  ['editorial', append('@layer a { :root { --ink: #000000; } }'), 'unsupported "@layer a"'],
-  ['editorial', append('--widget, :root { --ink: #000000; }'), 'unsupported "--widget, :root { --ink'],
-  ['editorial', append('--widget:hover, :root { --ink: #000000; }'), 'unsupported "--widget:hover, :root { --ink'],
+  ['editorial', swap('--ink:', '*--ink:'), 'line 3: Unexpected token'],
+  ['editorial', swap('--ink:', '--ink *:'), 'line 3: Unexpected token'],
+  ['editorial', append(':root { --\\69 nk: #000000; }'), '"--ink" in ":root" is declared twice'],
+  ['editorial', append(':r\\6fot { --ink: #000000; }'), '"--ink" in ":root" is declared twice'],
+  ['editorial', append('.a { src: url(/*); } :root { --ink: #000000; } /**/'), '"--ink" in ":root" is declared twice'],
+  ['editorial', append('<!-- :root { --ink: #000000; } -->'), '"--ink" in ":root" is declared twice'],
+  ['editorial', append('.a { content: "\n:root { --ink: #000000; }\n"; }'), 'line 25: Unexpected token BadString'],
+  ['editorial', append('.a { src: URL( a"b ); }'), 'line 25: Unexpected token BadUrl'],
+  ['editorial', append(':root\u00a0{ --ink: #000000; }'), 'is not recognized as a valid pseudo-class'],
+  ['editorial', append(':unknown, :root { --ink: #000000; }'), 'is not recognized as a valid pseudo-class'],
+  ['concordia', swap('reduce) {', 'reduce)\u00a0{'), 'Unexpected token'],
+  ['concordia', swap('@media (prefers', ';@media (prefers'), 'Invalid empty selector'],
+  ['editorial', append('@property --ink { syntax: "*"; inherits: false; }'), 'line 25: unsupported rule of type "property"'],
+  ['editorial', append('@propert\\y --ink { syntax: "*"; inherits: false; }'), 'unsupported rule of type "property"'],
+  ['editorial', append('<!-- @property --ink { syntax: "*"; inherits: false; }'), 'unsupported rule of type "property"'],
+  ['editorial', append('--widget:hover, :root { --ink: #000000; }'), 'Invalid qualified rule'],
+  ['editorial', append('.a {'.repeat(65)), 'brackets are nested deeper than 64'],
+  ['editorial', append('@layer a { :root { --ink: #000000; } }'), 'unsupported rule of type "layer-block"'],
+  ['editorial', append('@keyframes a { to { --ink: #000000; } }'), 'unsupported rule of type "keyframes"'],
+  ['editorial', append('@theme { --ink: #000000; }'), 'Unknown at rule: @theme'],
+  ['editorial', (text) => `@import "./more.css";\n${text}`, 'line 1: unsupported import "./more.css"'],
   ['editorial', append(`/*${'x'.repeat(1024 * 1024)}*/`), 'is larger than 1048576 bytes'],
 ];
 
@@ -329,20 +338,30 @@ test('line breaks and comments in a media query change nothing', (t) => {
   }
 });
 
-test('a selector written into the media query is not the selector', (t) => {
+test('a selector written into the media query is refused', (t) => {
   const edit = swap(/\(prefers-reduced-motion: reduce\) \{\n:root \{([^}]*)\}\n\}/, '(prefers-reduced-motion: reduce) > :root {$1}');
-  expectRun(check(t, { concordia: edit }), 1, 'drift, missing: @media (prefers-reduced-motion: reduce) > :root');
+  expectRun(check(t, { concordia: edit }), 2, "Unexpected token Delim('>')");
 });
 
-test('a comment inside a selector still shows the property', (t) => {
-  for (const selector of ['.a/**/.b', ':/**/root', '.a /* x */ .b']) {
-    expectRun(check(t, { editorial: (text) => `${text}${selector} { --ink: #000000; }\n` }), 1, 'drift, extra: ');
+test('a token on any other rule is drift', (t) => {
+  const rules = ['--widget, :root { @ }', '.a/**/.b { @ }', '.a { &:hover { @ } }'];
+  for (const rule of [...rules, '.a { @media print { @ } }', '@page { @ }', '@page { @bottom-center { @ } }']) {
+    const css = rule.replace(/@(?= \})/, '--ink: #000000;');
+    expectRun(check(t, { editorial: (text) => `${text}${css}\n` }), 1, 'drift, extra: rule in line 25 --ink');
   }
 });
 
-test('special characters in quotes and comments are read', (t) => {
-  const css = '/* \\ \u2014 " */ .a::after { content: "\u2192 /* { "; color: red; } .b { src: url( "a\u00e9" ); }\n';
-  expectRun(check(t, { editorial: (text) => `${text}${css}` }), 0);
+test('a new token on the same selector is found, however the selector is written', (t) => {
+  for (const selector of [':/**/root', ':ROOT', '/* a */ :root\f', ':r\\6fot']) {
+    expectRun(check(t, { editorial: (text) => `${text}${selector} { --new: 1px; }\n` }), 1, 'drift, extra: :root --new');
+  }
+});
+
+test('CSS that declares no token changes nothing', (t) => {
+  const quoted = '.a { content: "\\"; } :root { --ink: #000000; } .b { content: \\""; }';
+  const other = '/* \\ \u2014 " */ .caf\u00e9::after { content: "\u2192 /* { "; } .b { src: url( "a\u00e9" ); }';
+  const edit = (text) => `@import "tailwindcss";\n${text}${quoted}\n${other}\n/* not closed`;
+  expectRun(check(t, { editorial: edit }), 0);
 });
 
 test('the order of different tokens in one block is no drift', (t) => {
@@ -392,11 +411,8 @@ test('an unreadable form is named with its line', (t) => {
 test('CSS with !important, a doubled property or broken syntax is not checked', (t) => {
   expectRun(check(t, { editorial: swap('#17231b;', '#17231b !important;') }), 2, 'is !important');
   expectRun(check(t, { editorial: (text) => `${text}:root { --ink: #17231b; }\n` }), 2, 'is declared twice');
-  expectRun(
-    check(t, { concordia: (text) => `${text}a {\n` }),
-    2,
-    'not checked: ui/concordia-tokens/concordia-tokens.css: Unclosed block',
-  );
+  const file = 'ui/concordia-tokens/concordia-tokens.css';
+  expectRun(check(t, { concordia: (text) => `}\n${text}` }), 2, `not checked: ${file}: line 1: Invalid empty selector`);
 });
 
 test('a missing file is not checked and gets the advice', (t) => {
@@ -436,7 +452,7 @@ test('a check that cannot start exits 2, not 1', async (t) => {
   fs.cpSync(path.dirname(CHECK), path.join(dir, 'drift'), { recursive: true });
   fs.cpSync(path.join(TEST_DIR, 'lib'), path.join(dir, 'test/lib'), { recursive: true });
   fs.copyFileSync(path.join(TEST_DIR, 'expected.json'), path.join(dir, 'test/expected.json'));
-  expectRun(start(path.join(dir, 'drift/check.mjs'), '--from', dir), 2, "Cannot find package 'postcss'");
+  expectRun(start(path.join(dir, 'drift/check.mjs'), '--from', dir), 2, "Cannot find package 'lightningcss'");
 });
 
 /** Starts a local server that answers request number n with `answers[n]`. */
