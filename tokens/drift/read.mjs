@@ -283,9 +283,9 @@ function tidyAll(value) {
  * with the same selectors and at-rules, however they are written. Declarations after a nested rule belong
  * to the rule around them. `line` and `column` are those of the rule.
  */
-function customProperties(text) {
+function listProperties(text) {
   let sheet;
-  parseCss(hideFunctions(text), (parsed) => void (sheet = parsed));
+  parseCss(text, (parsed) => void (sheet = parsed));
   const found = [];
   const waiting = sheet.rules.map((rule) => ({ rule, outer: '' })).reverse();
   while (waiting.length > 0) {
@@ -301,12 +301,27 @@ function customProperties(text) {
     for (const [list, important] of [[declarations, false], [importantDeclarations, true]]) {
       for (const { property, value: custom } of list) {
         if (property !== 'custom' || !custom.name.startsWith('--')) continue;
-        found.push({ place, line, column, important, name: custom.name, value: tidyAll(custom.value) });
+        found.push({ place, line, column, important, name: custom.name, value: custom.value });
       }
     }
     for (const inner of innerRules(rule).reverse()) waiting.push({ rule: inner, outer: place });
   }
   return found;
+}
+
+/**
+ * Lists the custom properties with every value as it is written. `hideFunctions` finds names by a pattern
+ * and not as CSS does, so the text as written must declare the same properties in the same places.
+ */
+function customProperties(text) {
+  const hidden = listProperties(hideFunctions(text));
+  const written = listProperties(text);
+  const spot = (found) => found && `line ${found.line}, column ${found.column}: ${found.name}`;
+  for (let i = 0; i < Math.max(hidden.length, written.length); i += 1) {
+    if (spot(hidden[i]) === spot(written[i])) continue;
+    throw new Error(`${spot(written[i] ?? hidden[i])} is lost or added when the function names are hidden`);
+  }
+  return hidden.map((found) => ({ ...found, value: tidyAll(found.value) }));
 }
 
 /** Writes a parsed value as CSS text. */

@@ -308,6 +308,7 @@ const REFUSED = [
   ['editorial', append(':root { --\\69 nk: #000000; }'), 'line 25: unsupported escape'],
   ['editorial', append(':r\\6fot { --ink: #000000; }'), 'line 25: unsupported escape'],
   ['editorial', append('.a { src: url(/*); } :root { --ink: #000000; } /**/'), '"--ink" in ":root" is declared twice'],
+  ['editorial', append('.a { --x: f(<!--url(/*)); }\n:root { --ink: #000000; }\n.b { --x: f(g(/**/)); }'), 'line 26, column 1: --ink is lost'],
   ['editorial', append('<!-- :root { --ink: #000000; } -->'), '"--ink" in ":root" is declared twice'],
   ['editorial', append('.a { content: "\n:root { --ink: #000000; }\n"; }'), 'line 25: Unexpected token BadString'],
   ['editorial', append('.a { src: URL( a"b ); }'), 'line 25: Unexpected token BadUrl'],
