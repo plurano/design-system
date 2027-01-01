@@ -192,6 +192,13 @@ function hideFunctions(text) {
     const line = text.slice(0, wrong).split('\n').length;
     throw new Error(`line ${line}: unsupported ${text[wrong] === '\\' ? 'escape' : 'character'}`);
   }
+  // CSS may see `url(` at the end of a longer name, as in `<!--url(`. Only this function has content with
+  // rules of its own, so a changed `url(` is the one change that alters how the text after it is read.
+  const longer = text.match(/[\w\x80-\uffff-]url\(/i);
+  if (longer !== null) {
+    const line = text.slice(0, longer.index).split('\n').length;
+    throw new Error(`line ${line}: unsupported name that ends in "url("`);
+  }
   for (const [number] of text.matchAll(NUMBER)) {
     if (number.length > MAX_NUMBER || /e/i.test(number)) {
       throw new Error(`the number ${number.slice(0, 20)} is too exact to compare`);
@@ -311,15 +318,21 @@ function listProperties(text) {
 
 /**
  * Lists the custom properties with every value as it is written. `hideFunctions` finds names by a pattern
- * and not as CSS does, so the text as written must declare the same properties in the same places.
+ * and not as CSS does, so the text as written must declare the same properties in the same places, and
+ * with the same value where no name is hidden.
  */
 function customProperties(text) {
   const hidden = listProperties(hideFunctions(text));
   const written = listProperties(text);
   const spot = (found) => found && `line ${found.line}, column ${found.column}: ${found.name}`;
+  const isSame = (a, b) => {
+    if (spot(a) !== spot(b)) return false;
+    const value = JSON.stringify(a.value);
+    return value.search(HIDDEN) !== -1 || value === JSON.stringify(b.value);
+  };
   for (let i = 0; i < Math.max(hidden.length, written.length); i += 1) {
-    if (spot(hidden[i]) === spot(written[i])) continue;
-    throw new Error(`${spot(written[i] ?? hidden[i])} is lost or added when the function names are hidden`);
+    if (isSame(hidden[i], written[i])) continue;
+    throw new Error(`${spot(written[i] ?? hidden[i])} is lost, added or changed when the function names are hidden`);
   }
   return hidden.map((found) => ({ ...found, value: tidyAll(found.value) }));
 }
