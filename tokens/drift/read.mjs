@@ -20,7 +20,7 @@ const COLOR_FUNCTIONS = new Set(
 const HIDDEN = new Map([...COLOR_FUNCTIONS].map((name) => [`_${name.slice(1)}(`, `${name}(`]));
 // A CSS name with its escapes, and the bracket that makes it a function.
 const NAME = /(?:[\w\x80-\uffff-]|\\(?:[0-9a-f]{1,6}(?:\r\n|[ \t\r\n\f])?|[^0-9a-f\r\n\f]))+\(?/gi;
-const NUMBER = /(?<![#\w.])[\d.]+(?:e[+-]?\d)?/gi;
+const NUMBER = /(?<![#\w])\.?\d[\d.]*(?:e[+-]?\d)?/gi;
 // Lightning CSS keeps about seven digits of a number, so eight characters or an exponent are too many.
 const MAX_NUMBER = 7;
 // Keeps the time to match one line small.

@@ -8,7 +8,8 @@ import postcss from 'postcss';
 const SELECTOR = /^(?::root|\.dark|\[data-interface="[0-9a-z]+"\])$/;
 const MEDIA_PARAMS = /^\([a-z-]+: [a-z-]+\)$/;
 const PROPERTY = /^--[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const NUMBER = '-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?';
+// At most fourteen digits: `Number` keeps them all, so two different numbers never become equal.
+const NUMBER = '-?(?:0|[1-9][0-9]{0,5})(?:\\.[0-9]{1,8})?';
 const SCALAR = new RegExp(`^(${NUMBER})(px|rem|ms)?$`);
 const OKLCH = new RegExp(`^oklch\\((${NUMBER}) (${NUMBER}) (${NUMBER})(?: / (${NUMBER}))?\\)$`);
 const CUBIC_BEZIER = new RegExp(`^cubic-bezier\\(${NUMBER}(?:, ${NUMBER}){3}\\)$`);

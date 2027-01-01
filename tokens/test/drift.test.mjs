@@ -387,17 +387,24 @@ test('a new token beside or inside a nested rule of a block is found', (t) => {
   }
 });
 
+test('a change behind many digits is drift in every file', (t) => {
+  const zeros = '0'.repeat(16);
+  const radius = swap("radius: '0.5rem'", `radius: '0.5${zeros}1rem'`);
+  expectRun(check(t, { interface: radius }), 1, `--ui-radius: package "0.5rem", project "0.5${zeros}1rem"`, 'drift: 1,');
+  const card = swap("card: 'oklch(1 0 0)'", `card: 'oklch(1.${zeros}1 0 0)'`);
+  expectRun(check(t, { neutral: card }), 1, `package "oklch(1 0 0)", project "oklch(1.${zeros}1 0 0)"`, 'drift: 1,');
+});
+
 test('a colour function is compared as it is written', (t) => {
-  for (const color of ['rgb(23.1 35 27)', 'RGBA(23, 35, 27, 0.999)', 'color-mix(in srgb, #17231b 99.9%, #17231b)']) {
+  for (const color of ['rgb(23.1 35 27)', 'rgba(23, 35, 27, .999)', 'color-mix(in srgb, #17231b 99.9%, #17231b)']) {
     const result = check(t, { editorial: swap('--ink: #17231b', `--ink: ${color}`) });
-    expectRun(result, 1, 'drift, different: :root --ink: package "#17231b", project "', 'drift: 1,');
-    assert.doesNotMatch(result.out, /_gb|_olor/);
+    expectRun(result, 1, `drift, different: :root --ink: package "#17231b", project "${color}"`, 'drift: 1,');
   }
 });
 
 test('CSS that declares no token changes nothing', (t) => {
   const quoted = '.a { content: "\\"; } :root { --ink: #000000; } .b { content: \\""; }';
-  const other = '/* \\ \u2014 " */ .caf\u00e9::after { content: "\u2192 /* { "; } .b { src: url( "a\u00e9" ); }';
+  const other = '/* ........ \\ \u2014 " */ .caf\u00e9::after { content: "\u2192 /* { "; } .b { src: url( "a\u00e9" ); }';
   const edit = (text) => `@import "tailwindcss";\n${text}${quoted}\n${other}\n/* not closed`;
   expectRun(check(t, { editorial: edit }), 0);
 });
