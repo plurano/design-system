@@ -240,12 +240,49 @@ test('a value the reader refuses is drift that shows it', (t) => {
   }
 });
 
+test('a new block is drift for every selector function the parser knows', (t) => {
+  const selectors = [
+    'a:is(.a)',
+    'a:not(.a)',
+    'a:has(.a)',
+    'a:where(.a)',
+    'a:-webkit-any(.a)',
+    'a:-moz-any(.a)',
+    'a:nth-child(2n + 1 of .a)',
+    'a:nth-last-child(2n)',
+    'a:nth-of-type(2n)',
+    'a:nth-last-of-type(odd)',
+    'a:nth-col(2n)',
+    'a:nth-last-col(2n)',
+    ':lang(en)',
+    ':dir(rtl)',
+    ':host(.a)',
+    'a:state(a)',
+    ':active-view-transition-type(a)',
+    '::slotted(.a)',
+    '::part(a)',
+    '::highlight(a)',
+    '::cue(.a)',
+    '::cue-region(.a)',
+    '::picker(select)',
+    '::view-transition-group(a)',
+    '::view-transition-image-pair(a)',
+    '::view-transition-old(a)',
+    '::view-transition-new(*)',
+  ];
+  for (const selector of selectors) {
+    assert.equal(customProperties(`${selector} { --ink: #000000; }`).length, 1, selector);
+  }
+  const result = check(t, { editorial: (text) => `${text}:lang(en) { --ink: #000000; }\n` });
+  expectRun(result, 1, 'drift, extra: ', 'drift: 1,');
+});
+
 test('hidden function names must leave every property as it is', () => {
   const css = ':root { --a: red; --b: f(1px); }';
   assert.equal(customProperties(css).length, 2);
   const faults = {
-    a: [['--a: red;', ''], ['--a: red', '--c: red'], ['red', 'blue'], [':root', '\n:root'], [':root', ' :root']],
-    b: [[' --b: f(1px);', '']],
+    a: [['--a: red;', ''], ['--a: red', '--c: red'], ['red', 'blue'], [':root', '\n:root'], [':root', ' :root'], [':root', '.dark']],
+    b: [[' --b: f(1px);', ''], ['f(1px)', 'f(1px) !important']],
     d: [['}', '--d: 1; }']],
   };
   for (const [name, edits] of Object.entries(faults)) {

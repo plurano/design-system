@@ -15,7 +15,13 @@ import { normalizeCssValue } from '../test/lib/parse-css.mjs';
 const MAX_BRACKETS = 1000;
 // Lightning CSS rounds the numbers in functions it knows: `rgb(23.1 35 27)` becomes `#17231b`. It gets to see
 // only these names, which stand in selectors or, as `url(`, have content with rules of its own.
-const SHOWN = new Set('url is not has where nth-child nth-last-child nth-of-type nth-last-of-type'.split(' '));
+const SHOWN = new Set(
+  [
+    'url is not has where -webkit-any -moz-any nth-child nth-last-child nth-of-type nth-last-of-type nth-col nth-last-col',
+    'lang dir host state slotted part highlight cue cue-region picker active-view-transition-type view-transition-group',
+    'view-transition-image-pair view-transition-old view-transition-new',
+  ].flatMap((names) => names.split(' ')),
+);
 // Any other function name gets its first character moved to this private part of Unicode.
 const HIDE = 0xe000;
 const HIDDEN = /[\ue000-\ue07f]/g;
@@ -319,8 +325,9 @@ function listProperties(text) {
 
 /**
  * Lists the custom properties with every value as it is written. `hideFunctions` finds names by a pattern
- * and not as CSS does, so the text as written must declare the same properties in the same places, and
- * with the same value where no name is hidden. No stylesheet is known to fail this, so the tests pass a
+ * and not as CSS does, so the text as written must declare the same properties in the same order, in rules
+ * at the same line and column, and with the same rule, importance and value where no name is hidden. The
+ * parser gives no position for a declaration. No stylesheet is known to fail this, so the tests pass a
  * faulty `hide`.
  */
 export function customProperties(text, hide = hideFunctions) {
@@ -328,9 +335,11 @@ export function customProperties(text, hide = hideFunctions) {
   const written = listProperties(text);
   const spot = (found) => found && `line ${found.line}, column ${found.column}: ${found.name}`;
   const isSame = (a, b) => {
-    if (spot(a) !== spot(b)) return false;
-    const value = JSON.stringify(a.value);
-    return value.search(HIDDEN) !== -1 || value === JSON.stringify(b.value);
+    if (spot(a) !== spot(b) || a.important !== b.important) return false;
+    return ['place', 'value'].every((key) => {
+      const text = JSON.stringify(a[key]);
+      return text.search(HIDDEN) !== -1 || text === JSON.stringify(b[key]);
+    });
   };
   for (let i = 0; i < Math.max(hidden.length, written.length); i += 1) {
     if (isSame(hidden[i], written[i])) continue;
