@@ -244,7 +244,7 @@ test('hidden function names must leave every property as it is', () => {
   const css = ':root { --a: red; --b: f(1px); }';
   assert.equal(customProperties(css).length, 2);
   const faults = {
-    a: [['--a: red;', ''], ['--a: red', '--c: red'], ['red', 'blue'], [':root', '\n:root']],
+    a: [['--a: red;', ''], ['--a: red', '--c: red'], ['red', 'blue'], [':root', '\n:root'], [':root', ' :root']],
     b: [[' --b: f(1px);', '']],
     d: [['}', '--d: 1; }']],
   };
