@@ -57,8 +57,10 @@ async function readBody(body, where) {
 /** The milliseconds that an answer asks to wait, as a number of seconds or a date; else `otherwise`. */
 function retryAfter(response, otherwise) {
   const value = response.headers.get('retry-after') ?? '';
-  const wait = /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now();
-  return Number.isNaN(wait) ? otherwise : Math.max(0, wait);
+  if (/^\d+$/.test(value)) return Number(value) * 1000;
+  const date = new Date(value);
+  // Date also reads "1.5" as a day; only the date format that HTTP prescribes writes back as it was.
+  return date.toUTCString() === value && !Number.isNaN(date.getTime()) ? Math.max(0, date - Date.now()) : otherwise;
 }
 
 /** Sends one request; throws FinalError when another try is useless. */
