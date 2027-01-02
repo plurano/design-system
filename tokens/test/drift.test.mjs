@@ -838,9 +838,7 @@ test('fetch: a 500 or a dropped connection, then 200, succeeds', async (t) => {
 
 test('fetch: 429, then 200, waits as long as the server asks', async (t) => {
   // Without a usable header: one minute, as GitHub advises.
-  const cases = [['0', 0], ['7', 7000], ['60', 60000], [undefined, 60000], ['soon', 60000]];
-  // Date.parse reads each of these as a day in the past; none is a date of HTTP.
-  for (const wrong of ['1.5', '-1', '+3', '2026-01-01', 'Fri, 31 Feb 2026 00:00:00 GMT', 'Sat, 01 Jan 10000 00:00:00 GMT']) cases.push([wrong, 60000]);
+  const cases = [['0', 0], ['7', 7000], ['60', 60000], [undefined, 60000]];
   for (const [asked, wait] of cases) {
     const headers = asked === undefined ? {} : { 'Retry-After': asked };
     const server = await serve(t, [429, 'no', headers], [200, 'text']);
@@ -857,14 +855,16 @@ test('fetch: the real wait takes the time that the server asks for', async (t) =
   assert.ok(passed > 900, `${passed} ms`);
 });
 
-test('fetch: Retry-After may be a date', async (t) => {
-  const inSeconds = (seconds) => new Date(Date.now() + seconds * 1000).toUTCString();
-  const soon = await serve(t, [429, 'no', { 'Retry-After': inSeconds(30) }], [200, 'text']);
-  assert.equal(await soon.fetch(), 'text');
-  assert.ok(soon.waits[0] > 20000 && soon.waits[0] <= 30000, String(soon.waits));
-  const past = await serve(t, [429, 'no', { 'Retry-After': inSeconds(-30) }], [200, 'text']);
-  assert.equal(await past.fetch(), 'text');
-  assert.deepEqual(past.waits, [0]);
+test('fetch: a Retry-After that is not whole seconds is refused and not retried', async (t) => {
+  const dates = ['Sat, 02 Jan 2027 00:00:30 GMT', 'Saturday, 02-Jan-27 00:00:30 GMT', 'Sat Jan  2 00:00:30 2027'];
+  for (const status of [429, 503]) {
+    for (const asked of [...dates, '', 'soon', '1.5', '-1', '+3', '5, 7']) {
+      const server = await serve(t, [status, 'no', { 'Retry-After': asked }], [200, 'text']);
+      await assert.rejects(server.fetch(), new RegExp(`HTTP ${status} .*does not read`), `Retry-After: ${asked}`);
+      assert.equal(server.seen.length, 1);
+      assert.deepEqual(server.waits, []);
+    }
+  }
 });
 
 test('fetch: two 429 answers fail after one retry', async (t) => {

@@ -54,13 +54,16 @@ async function readBody(body, where) {
   return decode(Buffer.concat(chunks), where);
 }
 
-/** The milliseconds that an answer asks to wait, as a number of seconds or a date; else `otherwise`. */
-function retryAfter(response, otherwise) {
-  const value = response.headers.get('retry-after') ?? '';
-  if (/^\d+$/.test(value)) return Number(value) * 1000;
-  const date = new Date(value);
-  // Date also reads "1.5" as a day; only the date format that HTTP prescribes, always 29 characters, writes back as it was.
-  return value.length === 29 && date.toUTCString() === value && !Number.isNaN(date.getTime()) ? Math.max(0, date - Date.now()) : otherwise;
+/**
+ * The milliseconds that an answer asks to wait; `otherwise` when it does not ask. GitHub
+ * sends whole seconds. HTTP also allows three date formats; those and all other text end
+ * the try, because a wrong guess would ask again too early.
+ */
+function retryAfter(response, otherwise, message) {
+  const value = response.headers.get('retry-after');
+  if (value === null) return otherwise;
+  if (!/^\d+$/.test(value)) throw new FinalError(`${message}; the server asks to wait in a form that this check does not read`);
+  return Number(value) * 1000;
 }
 
 /** Sends one request; throws FinalError when another try is useless. */
@@ -73,7 +76,7 @@ async function request(url, timeout) {
   const message = `HTTP ${response.status} for ${url}`;
   const limited = response.status === 429;
   if (!limited && response.status < 500) throw new FinalError(message);
-  const wait = retryAfter(response, limited ? MAX_WAIT_MS : 0);
+  const wait = retryAfter(response, limited ? MAX_WAIT_MS : 0, message);
   if (wait > MAX_WAIT_MS) throw new FinalError(`${message}; the server asks to wait ${Math.ceil(wait / 1000)} s`);
   throw Object.assign(new Error(message), { wait });
 }
