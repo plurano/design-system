@@ -790,6 +790,28 @@ test('a file swapped for a named pipe during the check is refused', { skip: proc
   expectRun(result, 2, 'swapped for a pipe', 'is not a file', 'not checked: 1, drift: 0');
 });
 
+// Puts a folder in place of the source file right after the check has opened the file.
+const SWAP_AFTER_OPEN = `
+import fs from 'node:fs';
+const { open } = fs.promises;
+fs.promises.open = async (file, ...rest) => {
+  const handle = await open(file, ...rest);
+  if (String(file).endsWith(process.env.DRIFT_TEST_SWAP)) {
+    fs.rmSync(file);
+    fs.mkdirSync(file);
+    console.error('swapped for a folder');
+  }
+  return handle;
+};
+`;
+
+test('the file that was opened is checked and read, not its path', { skip: process.platform === 'win32' }, (t) => {
+  process.env.DRIFT_TEST_SWAP = relative('editorial');
+  t.after(() => delete process.env.DRIFT_TEST_SWAP);
+  const hook = `--import=data:text/javascript,${encodeURIComponent(SWAP_AFTER_OPEN)}`;
+  expectRun(check(t, {}, () => {}, [hook]), 0, 'swapped for a folder', 'not checked: 0, drift: 0');
+});
+
 test('fetch: a file that is not UTF-8 is refused and not retried', async (t) => {
   const server = await serve(t, [200, Buffer.from([0x61, 0xff])]);
   await assert.rejects(server.fetch(), /is not valid UTF-8/);

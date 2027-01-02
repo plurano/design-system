@@ -18,11 +18,25 @@ SETUP = re.compile(
 # A path filter may name the file, so that a new release starts the workflow.
 PATH_ENTRY = re.compile(r'^ +- "\.node-version"$', re.MULTILINE)
 OTHER = re.compile(r"setup-node|node-version", re.IGNORECASE)
+# The whole step up to the action: nothing such as ``if:`` may stand between.
+STEP = re.compile(
+    r"^      - name: Set up Node\.js\n(?: +#.*\n)*(?= +uses: actions/setup-node@)",
+    re.MULTILINE,
+)
+# A command that runs Node.js itself or through another tool.
+COMMAND = re.compile(r"^(?! *(?:#|- name:)).*\b(?:node|npm|npx|pnpm|corepack|make) ", re.MULTILINE)
 
 
 def takes_version_from_file(workflow: str) -> bool:
     """Tell whether a workflow names Node.js only in setup steps that read ``.node-version``."""
     return not OTHER.search(PATH_ENTRY.sub("", SETUP.sub("", workflow)))
+
+
+def sets_up_node_first(workflow: str) -> bool:
+    """Tell whether the setup step always runs and stands before every Node.js command."""
+    step = STEP.search(workflow)
+    command = COMMAND.search(workflow)
+    return bool(step and command and step.start() < command.start())
 
 
 class NodeVersionTest(unittest.TestCase):
@@ -34,11 +48,12 @@ class NodeVersionTest(unittest.TestCase):
         self.assertRegex(text, r"\A\d+\.\d+\.\d+\n\Z")
 
     def test_workflows_read_the_file(self) -> None:
-        """Both workflows that run Node.js set it up, and no workflow names its own version."""
+        """Both workflows that run Node.js set it up first, and none names its own version."""
         folder = REPO_ROOT / ".github" / "workflows"
         texts = {p.name: p.read_text(encoding="utf-8") for p in folder.glob("*.y*ml")}
         for name in ("drift.yml", "release-build.yml"):
             self.assertRegex(texts[name], SETUP)
+            self.assertTrue(sets_up_node_first(texts[name]), name)
         bad = sorted(name for name, text in texts.items() if not takes_version_from_file(text))
         self.assertEqual(bad, [])
 
@@ -49,6 +64,17 @@ class NodeVersionTest(unittest.TestCase):
         self.assertEqual(len(filters), 2)
         for paths in filters:
             self.assertIn('- ".node-version"\n', paths)
+
+    def test_late_setup_is_found(self) -> None:
+        """A command before the setup would use the version that the runner happens to have."""
+        setup = "      - name: Set up Node.js\n        # pinned\n        uses: actions/setup-node@abc\n"
+        for command in ("run: pnpm install", "run: |\n          node x.mjs", "run: make test"):
+            step = f"      - name: Check\n        {command}\n"
+            with self.subTest(command):
+                self.assertTrue(sets_up_node_first(setup + step))
+                self.assertFalse(sets_up_node_first(step + setup))
+                conditional = setup.replace("        uses:", "        if: false\n        uses:")
+                self.assertFalse(sets_up_node_first(conditional + step))
 
     def test_other_ways_are_found(self) -> None:
         """Each fixture has one fault and is otherwise the allowed step."""
