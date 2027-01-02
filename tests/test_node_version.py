@@ -42,10 +42,20 @@ def takes_version_from_file(workflow: str) -> bool:
 
 
 def sets_up_node_first(workflow: str) -> bool:
-    """Tell whether the allowed setup step stands before every Node.js command."""
-    step = SETUP.search(workflow)
-    command = COMMAND.search(workflow)
-    return bool(step and command and step.start() < command.start())
+    """Tell whether the setup step stands before the Node.js commands of every job.
+
+    Each job has a machine of its own, so the setup of another job does not count.
+    """
+    _, *jobs = re.split(r"^  [\w-]+:.*\n", workflow.partition("\njobs:\n")[2], flags=re.MULTILINE)
+    found = False
+    for job in jobs:
+        command = COMMAND.search(job)
+        if command:
+            found = True
+            step = SETUP.search(job)
+            if not step or step.start() > command.start():
+                return False
+    return found
 
 
 class NodeVersionTest(unittest.TestCase):
@@ -75,12 +85,19 @@ class NodeVersionTest(unittest.TestCase):
 
     def test_late_setup_is_found(self) -> None:
         """A command before the setup would use the version that the runner happens to have."""
+        start = "on: push\njobs:\n  one:\n    steps:\n"
         for command in ("run: pnpm install", "run: |\n          node x.mjs", "run: make test"):
             step = f"      - name: Check\n        {command}\n"
+            second = "  two:\n    steps:\n"
             with self.subTest(command):
-                self.assertTrue(sets_up_node_first(ALLOWED + step))
-                self.assertFalse(sets_up_node_first(step + ALLOWED))
-                self.assertFalse(sets_up_node_first(step))
+                self.assertTrue(sets_up_node_first(start + ALLOWED + step))
+                self.assertTrue(sets_up_node_first(start + ALLOWED + step + second + ALLOWED + step))
+                self.assertFalse(sets_up_node_first(start + step + ALLOWED))
+                self.assertFalse(sets_up_node_first(start + step))
+                self.assertFalse(sets_up_node_first(start + ALLOWED + step + second + step))
+                self.assertFalse(sets_up_node_first(start + step + second + ALLOWED + step))
+                self.assertFalse(sets_up_node_first(start + ALLOWED + second + step))
+        self.assertFalse(sets_up_node_first(start + ALLOWED))
 
     def test_other_ways_are_found(self) -> None:
         """Each fixture has one fault and is otherwise the allowed step."""
