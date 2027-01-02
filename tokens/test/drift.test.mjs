@@ -840,7 +840,7 @@ test('fetch: 429, then 200, waits as long as the server asks', async (t) => {
   // Without a usable header: one minute, as GitHub advises.
   const cases = [['0', 0], ['7', 7000], ['60', 60000], [undefined, 60000], ['soon', 60000]];
   // Date.parse reads each of these as a day in the past; none is a date of HTTP.
-  for (const wrong of ['1.5', '-1', '+3', '2026-01-01', 'Fri, 31 Feb 2026 00:00:00 GMT']) cases.push([wrong, 60000]);
+  for (const wrong of ['1.5', '-1', '+3', '2026-01-01', 'Fri, 31 Feb 2026 00:00:00 GMT', 'Sat, 01 Jan 10000 00:00:00 GMT']) cases.push([wrong, 60000]);
   for (const [asked, wait] of cases) {
     const headers = asked === undefined ? {} : { 'Retry-After': asked };
     const server = await serve(t, [429, 'no', headers], [200, 'text']);

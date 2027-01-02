@@ -59,8 +59,8 @@ function retryAfter(response, otherwise) {
   const value = response.headers.get('retry-after') ?? '';
   if (/^\d+$/.test(value)) return Number(value) * 1000;
   const date = new Date(value);
-  // Date also reads "1.5" as a day; only the date format that HTTP prescribes writes back as it was.
-  return date.toUTCString() === value && !Number.isNaN(date.getTime()) ? Math.max(0, date - Date.now()) : otherwise;
+  // Date also reads "1.5" as a day; only the date format that HTTP prescribes, always 29 characters, writes back as it was.
+  return value.length === 29 && date.toUTCString() === value && !Number.isNaN(date.getTime()) ? Math.max(0, date - Date.now()) : otherwise;
 }
 
 /** Sends one request; throws FinalError when another try is useless. */
