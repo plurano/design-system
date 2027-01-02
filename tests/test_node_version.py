@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-import copy
 from pathlib import Path
 import re
 import unittest
@@ -43,15 +42,17 @@ def problems(workflow: dict) -> list[str]:
     """
     found = []
     for name, job in workflow["jobs"].items():
-        ready = False
+        present = ready = False
         for step in job.get("steps", []):
             uses = step.get("uses", "").lower()
-            if "actions/checkout" in uses and not is_allowed_checkout(step):
-                found.append(f"{name}: another checkout")
+            if "actions/checkout" in uses:
+                present = is_allowed_checkout(step)
+                if not present:
+                    found.append(f"{name}: another checkout")
             if "setup-node" in uses:
-                ready = is_allowed_setup(step)
+                ready = present and is_allowed_setup(step)
                 if not ready:
-                    found.append(f"{name}: another setup")
+                    found.append(f"{name}: another setup or no checkout before it")
             elif COMMAND.search(step.get("run", "")) and not ready:
                 found.append(f"{name}: a command without the setup before it")
     return found
@@ -111,32 +112,46 @@ class NodeVersionTest(unittest.TestCase):
             "uses": "actions/setup-node@abc",
             "with": {"node-version-file": ".node-version"},
         }
-        check = {"run": "cd tokens\npnpm install"}
-        self.assertEqual(problems({"jobs": {"a": {"steps": [setup, check]}}}), [])
-        self.assertEqual(problems({"jobs": {"a": {"steps": [{"run": "echo"}]}, "b": {}}}), [])
-        inputs = setup["with"]
         checkout = {
             "name": "Check out repository",
             "uses": "actions/checkout@abc",
             "with": {"persist-credentials": "false"},
         }
-        self.assertEqual(problems({"jobs": {"a": {"steps": [checkout, setup, check]}}}), [])
+        check = {"run": "cd tokens\npnpm install"}
+        good = {"steps": [checkout, setup, check]}
+        jobs = {"a": good, "b": {"steps": [{"run": "echo"}]}, "c": {}}
+        self.assertEqual(problems({"jobs": jobs}), [])
+        inputs = setup["with"]
         other = {**checkout, "with": {**checkout["with"], "ref": "main"}}
         faults = {
             "another commit": [other, setup, check],
-            "no setup": [check],
-            "a late setup": [check, setup],
-            "a condition": [{**setup, "if": "false"}, check],
-            "a version of its own": [{**setup, "with": {"node-version": "26"}}, check],
-            "a second version": [{**setup, "with": {**inputs, "node-version": "26"}}, check],
-            "another file": [{**setup, "with": {"node-version-file": ".nvmrc"}}, check],
-            "no version": [{key: setup[key] for key in ("name", "uses")}, check],
-            "a second setup": [setup, {**setup, "with": {"node-version": "26"}}, check],
+            "no checkout": [setup, check],
+            "a late checkout": [setup, checkout, check],
+            "no setup": [checkout, check],
+            "a late setup": [checkout, check, setup],
+            "a condition": [checkout, {**setup, "if": "false"}, check],
+            "a version of its own": [checkout, {**setup, "with": {"node-version": "26"}}, check],
+            "a second version": [
+                checkout,
+                {**setup, "with": {**inputs, "node-version": "26"}},
+                check,
+            ],
+            "another file": [
+                checkout,
+                {**setup, "with": {"node-version-file": ".nvmrc"}},
+                check,
+            ],
+            "no version": [checkout, {key: setup[key] for key in ("name", "uses")}, check],
+            "a second setup": [
+                checkout,
+                setup,
+                {**setup, "with": {"node-version": "26"}},
+                check,
+            ],
         }
         for name, steps in faults.items():
             with self.subTest(name):
                 self.assertNotEqual(problems({"jobs": {"a": {"steps": steps}}}), [])
-                good = {"steps": [copy.deepcopy(setup), check]}
                 self.assertNotEqual(problems({"jobs": {"a": good, "b": {"steps": steps}}}), [])
 
     def test_spelling_does_not_matter(self) -> None:
@@ -151,7 +166,11 @@ class NodeVersionTest(unittest.TestCase):
         """
         found = problems(load(text))
         self.assertEqual(
-            found, ["one: another setup", "two: a command without the setup before it"]
+            found,
+            [
+                "one: another setup or no checkout before it",
+                "two: a command without the setup before it",
+            ],
         )
 
 
