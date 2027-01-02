@@ -646,16 +646,19 @@ test('a check that cannot start exits 2, not 1', async (t) => {
 /** Starts a local server that answers request number n with `answers[n]`. */
 async function serve(t, ...answers) {
   const seen = [];
+  const times = [];
   const waits = [];
   // Takes a moment, so a request sent before the end of the wait is noticed.
   const pause = async (ms) => {
     const before = seen.length;
     await sleep(100);
-    waits.push(seen.length === before ? ms : 'not waited for');
+    // One failed request stands before each wait and the next one comes after it.
+    waits.push(before === waits.length + 1 && seen.length === before ? ms : 'not waited for');
   };
   const server = http.createServer((request, response) => {
     const [status, body, headers = {}] = answers[Math.min(seen.length, answers.length - 1)];
     seen.push(request.url);
+    times.push(performance.now());
     if (status === 0) {
       request.socket.destroy();
       return;
@@ -666,7 +669,7 @@ async function serve(t, ...answers) {
   t.after(() => server.close());
   const source = { owner: 'o', repo: 'r', path: 'a/b.css' };
   const base = `http://127.0.0.1:${server.address().port}`;
-  return { seen, waits, source, base, fetch: () => fetchSource(source, base, 20000, pause) };
+  return { seen, times, waits, source, base, fetch: () => fetchSource(source, base, 20000, pause) };
 }
 
 test('fetch: 200 returns the text of the newest commit', async (t) => {
@@ -846,9 +849,8 @@ test('fetch: 429, then 200, waits as long as the server asks', async (t) => {
 
 test('fetch: the real wait takes the time that the server asks for', async (t) => {
   const server = await serve(t, [429, 'no', { 'Retry-After': '1' }], [200, 'text']);
-  const start = performance.now();
   assert.equal(await fetchSource(server.source, server.base), 'text');
-  const passed = performance.now() - start;
+  const passed = server.times[1] - server.times[0];
   assert.ok(passed > 900, `${passed} ms`);
 });
 
