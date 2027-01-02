@@ -1,5 +1,7 @@
 # A test compares this picture with the build output byte for byte.
 docs/assets/lineamentum-readme-banner.svg text eol=lf
+# The token drift check compares fetched files with these texts byte for byte.
+tokens/drift/known/*.txt text eol=lf
 
 # BEGIN praetor managed attributes (praetorctl adopt)
 # praetorctl audit hashes these files; keep their checkout bytes the same on every platform.

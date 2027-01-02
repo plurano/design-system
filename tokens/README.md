@@ -70,7 +70,7 @@ const dark = resolver.apply({ mode: "dark" });
 
 ## Build and test
 
-From the repository root, `make test-tokens` installs, lints and tests. To run the steps one by one, work inside `tokens/` with Node.js and `pnpm@12.14.0`:
+From the repository root, `make test-tokens` installs, lints and tests. To run the steps one by one, work inside `tokens/` with Node.js and the pnpm version named in `package.json`:
 
 ```bash
 pnpm install --frozen-lockfile
@@ -86,6 +86,22 @@ node --test test/equivalence.test.mjs
 node --test test/reproducibility.test.mjs
 node --test test/contrast.test.mjs
 ```
+
+## Drift check
+
+Some projects still keep their own copy of a theme. In a checkout of this repository, `pnpm run drift` in `tokens/` fetches the newest version of each copy and names every token that differs from the package: another value, missing, extra or, in CSS, set in several places that follow each other in another order. The order of different tokens inside one block changes nothing and is not reported. The known accessibility corrections are listed apart, either as still open or as taken over by the project. The files are read as text and never run.
+
+In the TypeScript files the check reads the entries of the token objects. All other text of those files must equal the known text in `drift/known/`, where a line such as `@@ lightTokens @@` stands for the entries of one object. Any other text, even a new comment, gives exit code 2. Then read the change in the project: if it changes no token and adds none, copy the new text into the file in `drift/known/`; otherwise teach `drift/read.mjs` to read it.
+
+In the CSS files the check reads the custom properties. Lightning CSS parses the files with the CSS parser of Firefox, so a token is found however the spaces, comments and brackets are written. Text that this parser must skip or repair, an import other than `tailwindcss`, and a kind of rule the files do not use today, such as `@property` or `@layer`, give exit code 2, because they can change a token without declaring it. These limits also stop on harmless text; that is intended, because a stop is seen and a missed change is not. The parser rounds long numbers, so a number of more than seven characters or with an exponent gives exit code 2. So do a backslash anywhere in the file, a longer name that ends in `url(`, and more than 1000 opening brackets. A comment, string or bracket that is still open at the end of the file ends there, as the CSS standard says. Equal numbers, times and hex colours in another spelling, such as `.5rem` for `0.5rem`, `.15s` for `150ms` or `#FFF` for `#ffffff`, other spaces or comments, and the font names `Consolas`, `Georgia` and `Palatino` with or without quotes are no drift. Any other spelling of the same value is reported: `rgb(...)` for a hex colour, or a keyword in other letter case. It finds a changed token everywhere, but a new property only in a block the theme already has, with the same selector and media query, or in a rule nested there. It does not read files that a stylesheet imports. The product name of a palette is not compared.
+
+A download that fails on the network, with a server error or because of a request limit (HTTP 429) is tried once more. The check first waits as long as the server asks, or one minute when a limit names no time. If the server asks for more than one minute, or in another form than whole seconds, the check gives that file up with exit code 2.
+
+- Exit code 0: no drift.
+- Exit code 1: drift.
+- Exit code 2: a file could not be fetched or understood, and the other files are still checked; or the check itself could not start.
+
+`pnpm run drift --from DIR` reads `DIR/<owner>/<repository>/<path>` in place of the network. The list `COPIES` in `drift/check.mjs` names the themes that are checked. When a project reads its tokens from the package, take its theme off that list. The workflow `Token drift` runs the check every Monday and on request.
 
 ## Sources
 

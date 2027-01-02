@@ -201,6 +201,9 @@ importers:
       culori:
         specifier: 4.0.2
         version: 4.0.2
+      lightningcss:
+        specifier: 1.33.0
+        version: 1.33.0
       postcss:
         specifier: 8.5.35
         version: 8.5.35

@@ -27,7 +27,8 @@
   "scripts": {
     "build": "tz build && tz build -c \"$PWD/terrazzo.interface.config.mjs\" && tz build -c \"$PWD/terrazzo.concordia.config.mjs\" && tz build -c \"$PWD/terrazzo.editorial.config.mjs\"",
     "lint": "tz check && tz check -c \"$PWD/terrazzo.interface.config.mjs\" && tz check -c \"$PWD/terrazzo.concordia.config.mjs\" && tz check -c \"$PWD/terrazzo.editorial.config.mjs\"",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "drift": "node drift/check.mjs"
   },
   "dependencies": {
     "@terrazzo/token-types": "2.11.0"
@@ -37,6 +38,7 @@
     "@terrazzo/plugin-css": "2.11.0",
     "@terrazzo/plugin-js": "2.11.0",
     "culori": "4.0.2",
+    "lightningcss": "1.33.0",
     "postcss": "8.5.35",
     "yaml": "2.9.1"
   }

@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: 2026 lusoris <lusoris@pm.me>
+# SPDX-License-Identifier: EUPL-1.2
+---
+# Token drift: compares each project's own copy of the design tokens with
+# tokens/test/expected.json and fails when a value differs or a file cannot be
+# read. It reads public files only. It runs weekly and by hand, never on a pull
+# request: a change in another repository must not block a change here.
+name: Token drift
+
+'on':
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  drift:
+    name: Compare the project copies with the package
+    # Linux only (HISS-21): the check compares the text of fetched files, so its
+    # result does not depend on the platform.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        # yamllint disable-line rule:line-length
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        # yamllint disable-line rule:line-length
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
+        with:
+          package_json_file: tokens/package.json
+
+      - name: Set up Node.js
+        # yamllint disable-line rule:line-length
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Install the packages
+        working-directory: tokens
+        run: pnpm install --frozen-lockfile
+
+      # The report goes to the log and to the run summary; pipefail keeps the
+      # exit code of the check through the pipe.
+      - name: Check for drift
+        working-directory: tokens
+        run: |
+          set -o pipefail
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          status=0
+          pnpm run drift 2>&1 | tee -a "$GITHUB_STEP_SUMMARY" || status=$?
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
