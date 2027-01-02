@@ -4,57 +4,46 @@
 
 from __future__ import annotations
 
+import copy
 from pathlib import Path
 import re
 import unittest
 
+import yaml
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
-# The one allowed way to set up Node.js: the whole step, up to the next one, and nothing else
-# in it. Everything else that names the action or a version is refused, so no other spelling
-# and no extra key such as ``if:`` has to be known here.
-SETUP = re.compile(
-    r"^      - name: Set up Node\.js\n"
-    r"(?:        #.*\n)*"
-    r"        uses: actions/setup-node@\S+(?:  #.*)?\n"
-    r"        with:\n"
-    r"          node-version-file: \.node-version\n"
-    r"(?=(?: *(?:#.*)?\n)*(?:      - |\Z))",
-    re.MULTILINE,
-)
-# A path filter may name the file, so that a new release starts the workflow.
-PATH_ENTRY = re.compile(r'^ +- "\.node-version"$', re.MULTILINE)
-OTHER = re.compile(r"setup-node|node-version", re.IGNORECASE)
+WORKFLOWS = REPO_ROOT / ".github" / "workflows"
 # A command that runs Node.js itself or through another tool.
-COMMAND = re.compile(r"^(?! *(?:#|- name:)).*\b(?:node|npm|npx|pnpm|corepack|make) ", re.MULTILINE)
-
-ALLOWED = """\
-      - name: Set up Node.js
-        # pinned
-        uses: actions/setup-node@abc  # v7
-        with:
-          node-version-file: .node-version
-"""
+COMMAND = re.compile(r"\b(?:node|npm|npx|pnpm|corepack|make)\b")
 
 
-def takes_version_from_file(workflow: str) -> bool:
-    """Tell whether a workflow names Node.js only in setup steps that read ``.node-version``."""
-    return not OTHER.search(PATH_ENTRY.sub("", SETUP.sub("", workflow)))
+def load(text: str) -> dict:
+    """Parse a workflow; every value stays text, so ``on`` and ``26`` keep their spelling."""
+    return yaml.load(text, Loader=yaml.BaseLoader)  # builds only str, list and dict
 
 
-def sets_up_node_first(workflow: str) -> bool:
-    """Tell whether the setup step stands before the Node.js commands of every job.
+def is_allowed_setup(step: dict) -> bool:
+    """Tell whether a step sets up Node.js from the file and has no other key, such as ``if``."""
+    return set(step) == {"name", "uses", "with"} and step["with"] == {
+        "node-version-file": ".node-version"
+    }
 
-    Each job has a machine of its own, so the setup of another job does not count.
+
+def problems(workflow: dict) -> list[str]:
+    """Name each job that runs or sets up Node.js in another way than the allowed one.
+
+    Each job has a machine of its own, so the setup step of another job does not count.
     """
-    _, *jobs = re.split(r"^  [\w-]+:.*\n", workflow.partition("\njobs:\n")[2], flags=re.MULTILINE)
-    found = False
-    for job in jobs:
-        command = COMMAND.search(job)
-        if command:
-            found = True
-            step = SETUP.search(job)
-            if not step or step.start() > command.start():
-                return False
+    found = []
+    for name, job in workflow["jobs"].items():
+        ready = False
+        for step in job.get("steps", []):
+            if "setup-node" in step.get("uses", "").lower():
+                ready = is_allowed_setup(step)
+                if not ready:
+                    found.append(f"{name}: another setup")
+            elif COMMAND.search(step.get("run", "")) and not ready:
+                found.append(f"{name}: a command without the setup before it")
     return found
 
 
@@ -67,62 +56,64 @@ class NodeVersionTest(unittest.TestCase):
         self.assertRegex(text, r"\A\d+\.\d+\.\d+\n\Z")
 
     def test_workflows_read_the_file(self) -> None:
-        """Both workflows that run Node.js set it up first, and none names its own version."""
-        folder = REPO_ROOT / ".github" / "workflows"
-        texts = {p.name: p.read_text(encoding="utf-8") for p in folder.glob("*.y*ml")}
-        for name in ("drift.yml", "release-build.yml"):
-            self.assertTrue(sets_up_node_first(texts[name]), name)
-        bad = sorted(name for name, text in texts.items() if not takes_version_from_file(text))
-        self.assertEqual(bad, [])
+        """Each job of each workflow that runs Node.js sets it up from the file first."""
+        files = sorted(WORKFLOWS.glob("*.y*ml"))
+        self.assertTrue(files)
+        for file in files:
+            with self.subTest(file.name):
+                self.assertEqual(problems(load(file.read_text(encoding="utf-8"))), [])
 
     def test_new_release_is_tried(self) -> None:
         """A change of the file alone starts the release build, on a pull request and on main."""
-        text = (REPO_ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-        filters = re.findall(r"^    paths:\n((?:      - .*\n)+)", text, re.MULTILINE)
-        self.assertEqual(len(filters), 2)
-        for paths in filters:
-            self.assertIn('- ".node-version"\n', paths)
-
-    def test_late_setup_is_found(self) -> None:
-        """A command before the setup would use the version that the runner happens to have."""
-        start = "on: push\njobs:\n  one:\n    steps:\n"
-        for command in ("run: pnpm install", "run: |\n          node x.mjs", "run: make test"):
-            step = f"      - name: Check\n        {command}\n"
-            second = "  two:\n    steps:\n"
-            with self.subTest(command):
-                self.assertTrue(sets_up_node_first(start + ALLOWED + step))
-                self.assertTrue(sets_up_node_first(start + ALLOWED + step + second + ALLOWED + step))
-                self.assertFalse(sets_up_node_first(start + step + ALLOWED))
-                self.assertFalse(sets_up_node_first(start + step))
-                self.assertFalse(sets_up_node_first(start + ALLOWED + step + second + step))
-                self.assertFalse(sets_up_node_first(start + step + second + ALLOWED + step))
-                self.assertFalse(sets_up_node_first(start + ALLOWED + second + step))
-        self.assertFalse(sets_up_node_first(start + ALLOWED))
+        events = load((WORKFLOWS / "release.yml").read_text(encoding="utf-8"))["on"]
+        self.assertEqual(events["push"]["branches"], ["main"])
+        self.assertEqual(set(events["pull_request"]), {"types", "paths"})
+        for event in ("push", "pull_request"):
+            paths = events[event]["paths"]
+            self.assertIn(".node-version", paths)
+            self.assertEqual([path for path in paths if path.startswith("!")], [])
 
     def test_other_ways_are_found(self) -> None:
-        """Each fixture has one fault and is otherwise the allowed step."""
-        after = "\n      # A comment\n      - name: Check\n        run: pnpm install\n"
-        self.assertTrue(takes_version_from_file(ALLOWED))
-        self.assertTrue(takes_version_from_file(ALLOWED + after + ALLOWED))
-        self.assertTrue(takes_version_from_file('    paths:\n      - ".node-version"\n'))
-        version = "          node-version-file: .node-version\n"
-        faults = {
-            "a version of its own": ALLOWED.replace("-file: .node-version", ': "26"'),
-            "a second version": ALLOWED + '          node-version: "26"\n',
-            "no version": ALLOWED.replace(version, ""),
-            "another file": ALLOWED.replace(" .node-version", " .nvmrc"),
-            "a longer file name": ALLOWED.replace(" .node-version", " .node-version-old"),
-            "an input of no step": ALLOWED.replace("with:", "env:"),
-            "a quoted key": ALLOWED.replace("uses:", "'uses':"),
-            "a second step": ALLOWED + '      - uses: "actions/setup-node@abc"\n',
-            "a condition first": ALLOWED.replace("        uses:", "        if: false\n        uses:"),
-            "a condition last": ALLOWED + "        if: false\n",
-            "a condition after a comment": ALLOWED + "\n      # A comment\n        if: false\n",
-            "another input": ALLOWED + "          check-latest: true\n",
+        """Each fixture has one fault and is otherwise the allowed job."""
+        setup = {
+            "name": "Set up Node.js",
+            "uses": "actions/setup-node@abc",
+            "with": {"node-version-file": ".node-version"},
         }
-        for name, workflow in faults.items():
+        check = {"run": "cd tokens\npnpm install"}
+        self.assertEqual(problems({"jobs": {"a": {"steps": [setup, check]}}}), [])
+        self.assertEqual(problems({"jobs": {"a": {"steps": [{"run": "echo"}]}, "b": {}}}), [])
+        inputs = setup["with"]
+        faults = {
+            "no setup": [check],
+            "a late setup": [check, setup],
+            "a condition": [{**setup, "if": "false"}, check],
+            "a version of its own": [{**setup, "with": {"node-version": "26"}}, check],
+            "a second version": [{**setup, "with": {**inputs, "node-version": "26"}}, check],
+            "another file": [{**setup, "with": {"node-version-file": ".nvmrc"}}, check],
+            "no version": [{key: setup[key] for key in ("name", "uses")}, check],
+            "a second setup": [setup, {**setup, "with": {"node-version": "26"}}, check],
+        }
+        for name, steps in faults.items():
             with self.subTest(name):
-                self.assertFalse(takes_version_from_file(workflow + after))
+                self.assertNotEqual(problems({"jobs": {"a": {"steps": steps}}}), [])
+                good = {"steps": [copy.deepcopy(setup), check]}
+                self.assertNotEqual(problems({"jobs": {"a": good, "b": {"steps": steps}}}), [])
+
+    def test_spelling_does_not_matter(self) -> None:
+        """Quoted keys and the short form of YAML are read like any other."""
+        text = """
+        "on": push
+        jobs:
+          "one": {steps: [{"uses": "actions/setup-node@abc", with: {"node-version": 26}}]}
+          'two':
+            steps:
+              - "run": node --version
+        """
+        found = problems(load(text))
+        self.assertEqual(
+            found, ["one: another setup", "two: a command without the setup before it"]
+        )
 
 
 if __name__ == "__main__":
