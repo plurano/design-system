@@ -64,14 +64,35 @@ class NodeVersionTest(unittest.TestCase):
                 self.assertEqual(problems(load(file.read_text(encoding="utf-8"))), [])
 
     def test_new_release_is_tried(self) -> None:
-        """A change of the file alone starts the release build, on a pull request and on main."""
-        events = load((WORKFLOWS / "release.yml").read_text(encoding="utf-8"))["on"]
-        self.assertEqual(events["push"]["branches"], ["main"])
-        self.assertEqual(set(events["pull_request"]), {"types", "paths"})
-        for event in ("push", "pull_request"):
-            paths = events[event]["paths"]
-            self.assertIn(".node-version", paths)
-            self.assertEqual([path for path in paths if path.startswith("!")], [])
+        """A change of the file alone starts the release build, on a pull request and on main.
+
+        The events and the trial job are compared as a whole: a change of either is decided here.
+        """
+        release = load((WORKFLOWS / "release.yml").read_text(encoding="utf-8"))
+        paths = ["tokens/**", ".github/workflows/release*.yml", "Makefile", ".node-version"]
+        types = ["opened", "synchronize", "reopened", "ready_for_review"]
+        self.assertEqual(
+            release["on"],
+            {
+                "push": {"branches": ["main"], "tags": ["v*"], "paths": paths},
+                "workflow_dispatch": "",
+                "pull_request": {"types": types, "paths": paths},
+            },
+        )
+        tag = "github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"
+        self.assertEqual(
+            release["jobs"]["dry-run"],
+            {
+                "name": "Try the release build",
+                "if": f"${{{{ !({tag}) }}}}",
+                "permissions": {"contents": "read"},
+                "uses": "./.github/workflows/release-build.yml",
+            },
+        )
+        build = load((WORKFLOWS / "release-build.yml").read_text(encoding="utf-8"))["jobs"]["build"]
+        self.assertNotIn("if", build)
+        name = "Lint, build and test the tokens"
+        self.assertIn({"name": name, "run": "make test-tokens"}, build["steps"])
 
     def test_other_ways_are_found(self) -> None:
         """Each fixture has one fault and is otherwise the allowed job."""
