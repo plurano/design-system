@@ -872,10 +872,12 @@ test('fetch: two 429 answers fail after one retry', async (t) => {
 });
 
 test('fetch: a wait of more than one minute is refused and not retried', async (t) => {
-  const server = await serve(t, [429, 'no', { 'Retry-After': '61' }]);
-  await assert.rejects(server.fetch(), /HTTP 429 .*asks to wait 61 s/);
-  assert.equal(server.seen.length, 1);
-  assert.deepEqual(server.waits, []);
+  for (const status of [429, 503]) {
+    const server = await serve(t, [status, 'no', { 'Retry-After': '61' }]);
+    await assert.rejects(server.fetch(), new RegExp(`HTTP ${status} .*asks to wait 61 s`));
+    assert.equal(server.seen.length, 1);
+    assert.deepEqual(server.waits, []);
+  }
 });
 
 test('fetch: a 503 waits only when the server asks', async (t) => {

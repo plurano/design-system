@@ -29,8 +29,15 @@ def is_allowed_setup(step: dict) -> bool:
     }
 
 
+def is_allowed_checkout(step: dict) -> bool:
+    """Tell whether a step checks out the tested commit: an input such as ``ref`` is refused."""
+    return set(step) == {"name", "uses", "with"} and step["with"] == {
+        "persist-credentials": "false"
+    }
+
+
 def problems(workflow: dict) -> list[str]:
-    """Name each job that runs or sets up Node.js in another way than the allowed one.
+    """Name each job that checks out, sets up or runs in another way than the allowed one.
 
     Each job has a machine of its own, so the setup step of another job does not count.
     """
@@ -38,7 +45,10 @@ def problems(workflow: dict) -> list[str]:
     for name, job in workflow["jobs"].items():
         ready = False
         for step in job.get("steps", []):
-            if "setup-node" in step.get("uses", "").lower():
+            uses = step.get("uses", "").lower()
+            if "actions/checkout" in uses and not is_allowed_checkout(step):
+                found.append(f"{name}: another checkout")
+            if "setup-node" in uses:
                 ready = is_allowed_setup(step)
                 if not ready:
                     found.append(f"{name}: another setup")
@@ -105,7 +115,15 @@ class NodeVersionTest(unittest.TestCase):
         self.assertEqual(problems({"jobs": {"a": {"steps": [setup, check]}}}), [])
         self.assertEqual(problems({"jobs": {"a": {"steps": [{"run": "echo"}]}, "b": {}}}), [])
         inputs = setup["with"]
+        checkout = {
+            "name": "Check out repository",
+            "uses": "actions/checkout@abc",
+            "with": {"persist-credentials": "false"},
+        }
+        self.assertEqual(problems({"jobs": {"a": {"steps": [checkout, setup, check]}}}), [])
+        other = {**checkout, "with": {**checkout["with"], "ref": "main"}}
         faults = {
+            "another commit": [other, setup, check],
             "no setup": [check],
             "a late setup": [check, setup],
             "a condition": [{**setup, "if": "false"}, check],
